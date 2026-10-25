@@ -1,0 +1,36 @@
+GRN ko warehouse se link huna chyeinn 
+
+
+
+
+Field-Level Audit Trail (1)
+
+ye kis kis ko show huga ?
+
+
+
+
+http://127.0.0.1:8000/account/procurement/rfq/create
+http://127.0.0.1:8000/account/procurement/pr/create   ⚠️ Department par select-picker hai, lekin product line par raw <select>
+
+both should like thesee firzst need to check the css 
+http://127.0.0.1:8000/account/procurement/po/create
+
+
+
+
+
+payments/create.blade.php — ⚠️ Vendor aur Invoice select par raw <select class="form-control"> hai.
+
+
+
+
+http://127.0.0.1:8000/account/procurement/settings
+
+
+last mein krengee iskoo
+http://127.0.0.1:8000/account/procurement/payments/create
+
+http://127.0.0.1:8000/account/procurement/reports/vendor-ledger
+
+http://127.0.0.1:8000/account/procurement/reports/pr

@@ -1,0 +1,31 @@
+Fix a logic bug in the DR show page. Do NOT start Phase 7. Do not run git commit or git push. Do not change StockManagerService or any inventory/PR approval logic.
+
+PROBLEM: on DR-00011 (3 GANG SHEET / CLIPSOL, demanded 9, live warehouse stock 0.00) the "Issue Stock" button is shown although nothing can be issued. In the other direction, "Create Purchase Request" is offered even when the warehouse already has the stock. Per the requirements .md the Store must issue what is available and raise a PR only for the remaining shortage.
+
+RULE (per DR item, in the DR's warehouse):
+  need        = quantity_demanded - quantity_issued (never below 0)
+  stock       = live current_stock of the product in the DR's warehouse (0 if no row)
+  issuable    = min(need, stock)
+  coveredByPR = quantity already in non-rejected, non-cancelled, non-deleted PR items of this DR item (the existing dynamic coverage)
+  purchasable = max(0, need - stock - coveredByPR)
+
+STEP 1, AUDIT (write the findings in your reply with file and line evidence): where are the current rules for the Issue Stock button (DemandRequest::canIssue), the Create Purchase Request button (canCreatePr), the Issue Stock modal (max per line), the PR create pre-fill (quantity and max) and the server-side checks in DemandRequestFulfillmentService and DemandRequestToPrService; which of them ignore live stock.
+
+STEP 2, FIX (immediately after the audit, no need to wait):
+1. Issue Stock button: shown only if the status, permission and unissued rules already in place pass AND at least one item has issuable > 0. The modal lists only items with issuable > 0 and max = issuable. The server must also reject any issue with quantity above issuable.
+2. Create Purchase Request button: shown only if the existing status and both permission rules pass AND at least one item has purchasable > 0. The PR create page pre-fills only items with purchasable > 0, quantity = purchasable, editable with max = purchasable. The server re-computes purchasable inside the transaction under lock and rejects anything above it or any item with purchasable = 0.
+3. Load the live stock of all items of a DR with ONE query (no query per item) and use it for the show page, the button checks, the modal and the PR create page.
+4. Update the wording in DR_ROADMAP.md Sections 3.4 and 3.5, Phase 5 and Phase 6 and the Coverage Checklist rows that say the PR button depends only on "demanded - issued - covered" so they describe the new rule.
+5. Do not change how statuses are set after an issue or after a PR is created.
+
+VERIFY with a transaction that you roll back (leave DR-00011 and all data unchanged), cases for one item with demanded 9:
+ a) stock 0, no PR: Issue hidden, PR visible, PR pre-fill 9
+ b) stock 9 or more: Issue visible, PR hidden
+ c) stock 4: both visible, issue max 4, PR pre-fill 5
+ d) after issuing 4 (stock 0, need 5): Issue hidden, PR visible with 5
+ e) after a PR for 5 is saved: PR hidden
+ f) stock arrives (+5): Issue visible with max 5, issuing it completes the DR
+ g) crafted requests: issue above stock and PR above purchasable are rejected by the server
+Also tell me in one line that stock is not reserved between different DRs (known limitation, do not build anything for it).
+
+Then run "php artisan view:cache" and "php artisan view:clear", list every file you changed (flag OLD files), delete scratch files outside the project, show git status, and wait.

@@ -1,0 +1,6 @@
+SweetAlert Interactive Warnings: Form submit hone se pehle check hota hai ke Vendor, Delivery Warehouse, aur Items table empty na hon. Agar koi field missing ho to user ko clear SweetAlert warning popup show hoti hai.
+
+
+
+
+ek ssues jo mujhee laga apprpoval buttonm ki pass jo text tha woo abb, missing hi

@@ -1,0 +1,19 @@
+Procurement Module mein do tarah ke PR pages hain:
+
+Operational Page (
+
+pr/index.blade.php
+):
+
+URL: http://127.0.0.1:8000/account/procurement/pr
+Yeh daily operations ke liye hai jahan team PR banati hai, manager approve karta hai, ya RFQ mein convert karta hai.
+Analytical / Printable Report (
+
+pr-report.blade.php
+):
+
+URL: http://127.0.0.1:8000/account/procurement/reports/pr
+Yeh Management, Audits, aur Financial Analytics ke liye banaya gaya hai:
+Date Range Filter: Specific dates (start_date to end_date) ke darmiyan kitni requisitions aayi hain.
+Department Filter: Specific department (e.g. IT, Admin, Production) ka requisition volume track karne ke liye.
+Print Button: Top right par Print ka button hai jisse manager/auditor iski PDF ya hard copy print nikal sake.

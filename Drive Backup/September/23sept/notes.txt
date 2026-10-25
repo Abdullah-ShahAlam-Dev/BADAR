@@ -1,0 +1,87 @@
+
+composer require inertiajs/inertia-laravel
+
+npm install vue@3 @vue/compiler-sfc @inertiajs/vue3
+
+
+composer require inertiajs/inertia-laravel --prefer-dist
+
+
+
+
+npm install vue@3 @inertiajs/vue3
+
+
+
+Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+
+@inertiajs/vue3
+│        │
+│        └── Vue 3 adapter
+│
+└── Inertia package
+
+@2.3.28
+   └── Inertia ki VERSION 2.3.28
+
+
+Laravel + Inertia 2.3.28 + Vue 3 + Laravel Mix
+
+
+
+
+resources/
+├── js/
+│   └── Pages/
+│       └── Dashboard/
+│           └── Employee.vue       ← Dashboard
+│
+└── views/
+    └── sections/
+        ├── menu.blade.php          ← OLD, abhi safe rakho
+        └── sidebar.vue             ← NEW Vue Sidebar/Menu
+
+
+menu.blade.php          ← OLD pages ke liye, untouched
+        │
+        └── old Blade pages
+
+
+HandleInertiaRequests.php
+        │
+        └── minimum sidebar data
+                    ↓
+              sidebar.vue
+                    ↓
+Employee.vue / future Vue pages
+
+
+
+resources\views\sections\topbar.blade.php  ==> orignal topbar chnages to Topbar.vue
+resources\views\layouts\app.blade.php      ==> Ye main Laravel layout/wrapper hai.
+resources/views/sections/Topbar.vue
+
+
+UPDATED FILE LOCATIONS
+app/Support/TopbarData.php  ===> Ye ek backend PHP helper/data class hai jo Topbar ke liye Laravel se required data collect karegi.(Topbar ko backend se kya data dena hai )
+resources/views/sections/Topbar.vue
+app/Http/Middleware/HandleInertiaRequests.php  ===> addthis line for inertia/vue pages kocomompropsmil sakein   'topbar' => fn () => TopbarData::build(),
+
+
+for Now
+
+                    Laravel
+                       │
+              HandleInertiaRequests
+                       │
+             ┌─────────┴─────────┐
+             ↓                   ↓
+       shared topbar        other shared data
+             │
+             ↓
+         Topbar.vue
+
+
+
+

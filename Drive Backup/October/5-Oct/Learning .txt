@@ -1,0 +1,23 @@
+Uzair said ye use huga but claude said
+
+
+C++ parser
+
+
+
+
+
+
+Nahi bhai, is feature ke liye C++ parser ki zaroorat nahi hai.
+
+Kyun: Laravel mein maatwebsite/excel (ya PhpSpreadsheet) PHP mein hi Excel/CSV padh aur bana leta hai. Products import mein aam taur par hazaron rows hoti hain, aur chunked reading ke saath ye aaram se handle ho jata hai. C++ parser ka faida tab hota jab millions of rows ki files roz import karni hon, aur wahan bhi pehle chunking/queue try karte hain.
+
+Lead ne shayad ye soch kar kaha ho:
+
+Speed ka concern: iska jawab chunking + queue hai, C++ nahi.
+PHP ka C-based extension (jaise xlswriter): ye C mein bana hota hai aur bahut fast hai, lekin server pe extension install karna padta hai. Zaroori tab hi jab maatwebsite se performance issue aaye.
+OpenSpout (streaming reader): ye bhi light aur fast option hai, bina extension ke.
+
+Meri recommendation: maatwebsite/excel + chunk reading se shuru karo. Agar tumhare data ka size (kitni rows tak import hoga) bahut bada ho, tab OpenSpout ya xlswriter dekhna.
+
+Lead se ek line mein poochh lo: "C++ parser se aapka matlab kya hai, koi specific library ya sirf speed ka concern?" Isse clear ho jayega ke wo kya soch raha tha. Aur agar wo kisi particular tool ka naam le, to mujhe bata do, main bata dunga ke wo is project mein fit hota hai ya nahi.

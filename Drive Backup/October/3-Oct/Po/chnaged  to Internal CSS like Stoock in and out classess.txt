@@ -1,0 +1,454 @@
+@extends('layouts.app')
+
+@section('content')
+    <div class="content-wrapper">
+        <div class="d-flex align-items-center justify-content-between mb-4 mt-2">
+            <div>
+                <h4 class="font-weight-bold text-dark mb-1">
+                    @if($cs)
+                        Create PO from Comparative Statement: {{ $cs->cs_number }}
+                    @else
+                        Create Purchase Order (PO)
+                    @endif
+                </h4>
+                <p class="text-muted f-13 mb-0">Issue authorized commercial purchase order with line-item and warehouse
+                    delivery controls.</p>
+            </div>
+            <div>
+                <a href="{{ route('procurement.po.index') }}" class="btn btn-outline-secondary btn-sm rounded">
+                    <i class="bi bi-arrow-left mr-1"></i>Back to Orders
+                </a>
+            </div>
+        </div>
+
+        @if($cs)
+            <div class="alert alert-info border-0 shadow-sm rounded-lg mb-4 d-flex align-items-center justify-content-between">
+                <div>
+                    <i class="bi bi-link-45deg mr-1 font-weight-bold"></i>
+                    Converted from Comparative Statement <strong>{{ $cs->cs_number }}</strong> (Awarded to:
+                    {{ $cs->selectedVendor->vendor_name ?? 'Vendor' }}, Value:
+                    {{ currency_format($cs->selectedQuotation->net_total ?? 0) }}).
+                </div>
+                <a href="{{ route('procurement.cs.show', $cs->id) }}" target="_blank" class="btn btn-sm btn-info rounded">
+                    View CS Matrix
+                </a>
+            </div>
+        @endif
+
+        <form id="createPoForm" action="{{ route('procurement.po.store') }}" method="POST">
+            @csrf
+            @if($cs)
+                <input type="hidden" name="cs_id" value="{{ $cs->id }}">
+                <input type="hidden" name="quotation_id" value="{{ $cs->selected_quotation_id }}">
+            @endif
+            <input type="hidden" name="action" id="formAction" value="submit">
+
+            <!-- PO General Details Card -->
+            <div class="card border-0 shadow-sm rounded-lg mb-4">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h6 class="font-weight-bold mb-0 text-dark">Order Information</h6>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label class="font-weight-bold f-13">PO Number <span class="text-danger">*</span></label>
+                            <input type="text" name="po_number"
+                                class="form-control form-control-sm bg-light font-weight-bold"
+                                value="{{ $generatedPoNumber }}" readonly>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="font-weight-bold f-13">PO Date <span class="text-danger">*</span></label>
+                            <input type="date" name="po_date" class="form-control form-control-sm"
+                                value="{{ now()->format('Y-m-d') }}" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="font-weight-bold f-13">Expected Delivery Date</label>
+                            <input type="date" name="expected_delivery_date" class="form-control form-control-sm"
+                                value="{{ now()->addDays(7)->format('Y-m-d') }}">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="font-weight-bold f-13">Vendor <span class="text-danger">*</span></label>
+                            <select name="vendor_id" id="vendor_id" class="form-control form-control-sm select-picker"
+                                data-live-search="true" required>
+                                <option value="">-- Select Vendor --</option>
+                                @foreach($vendors as $vendor)
+                                    <option value="{{ $vendor->id }}" {{ $selectedVendorId == $vendor->id ? 'selected' : '' }}>
+                                        {{ $vendor->vendor_name }} ({{ $vendor->company_name ?? 'Vendor' }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label class="font-weight-bold f-13">Receiving Warehouse <span
+                                    class="text-danger">*</span></label>
+                            <select name="delivery_warehouse_id" class="form-control form-control-sm" required>
+                                @foreach($warehouses as $wh)
+                                    <option value="{{ $wh->id }}">
+                                        {{ $wh->name ?? $wh->warehouse_name ?? 'Warehouse #' . $wh->id }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-8 mb-3">
+                            <label class="font-weight-bold f-13">Delivery Site Address</label>
+                            <input type="text" name="delivery_address" class="form-control form-control-sm"
+                                placeholder="Full street address and delivery instructions"
+                                value="Main Receiving Dock, Central Facility">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Line Items Card -->
+            <div class="card border-0 shadow-sm rounded-lg mb-4">
+                <div class="card-header bg-white border-bottom py-3 d-flex align-items-center justify-content-between">
+                    <h6 class="font-weight-bold mb-0 text-dark">Ordered Items & Pricing</h6>
+                    <button type="button" class="btn btn-outline-primary btn-sm rounded" id="addItemRowBtn">
+                        <i class="bi bi-plus-circle mr-1"></i>Add Another Line
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-bordered mb-0 align-middle" id="itemsTable">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th style="width: 30%;" class="f-12 font-weight-bold">Product / Item <span
+                                            class="text-danger">*</span></th>
+                                    <th style="width: 12%;" class="f-12 font-weight-bold text-right">Quantity <span
+                                            class="text-danger">*</span></th>
+                                    <th style="width: 10%;" class="f-12 font-weight-bold">Unit</th>
+                                    <th style="width: 15%;" class="f-12 font-weight-bold text-right">Unit Price <span
+                                            class="text-danger">*</span></th>
+                                    <th style="width: 10%;" class="f-12 font-weight-bold text-right">Tax Rate %</th>
+                                    <th style="width: 18%;" class="f-12 font-weight-bold text-right">Line Total</th>
+                                    <th style="width: 5%;" class="text-center"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="itemsTableBody">
+                                @if(!empty($prefilledItems))
+                                    @foreach($prefilledItems as $idx => $item)
+                                        <tr class="item-row" data-index="{{ $idx }}">
+                                            <td>
+                                                <input type="hidden" name="items[{{ $idx }}][product_id]"
+                                                    value="{{ $item['product_id'] }}">
+                                                <input type="text" name="items[{{ $idx }}][item_name]"
+                                                    class="form-control form-control-sm font-weight-bold"
+                                                    value="{{ $item['item_name'] }}" required>
+                                            </td>
+                                            <td>
+                                                <input type="number" step="0.01" min="0.01"
+                                                    name="items[{{ $idx }}][quantity_ordered]"
+                                                    class="form-control form-control-sm qty-input text-right"
+                                                    value="{{ $item['quantity_ordered'] }}" required>
+                                            </td>
+                                            <td>
+                                                <input type="text" name="items[{{ $idx }}][unit]"
+                                                    class="form-control form-control-sm unit-input" value="{{ $item['unit'] }}">
+                                            </td>
+                                            <td>
+                                                <input type="number" step="0.01" min="0" name="items[{{ $idx }}][unit_price]"
+                                                    class="form-control form-control-sm price-input text-right"
+                                                    value="{{ $item['unit_price'] }}" required>
+                                            </td>
+                                            <td>
+                                                <input type="number" step="0.01" min="0" max="100"
+                                                    name="items[{{ $idx }}][tax_rate]"
+                                                    class="form-control form-control-sm tax-rate-input text-right"
+                                                    value="{{ $item['tax_rate'] }}">
+                                            </td>
+                                            <td>
+                                                <input type="text"
+                                                    class="form-control form-control-sm row-total-input text-right font-weight-bold bg-light"
+                                                    value="{{ number_format($item['total_amount'], 2) }}" readonly>
+                                            </td>
+                                            <td class="text-center align-middle">
+                                                <button type="button" class="btn btn-sm text-danger remove-row-btn p-0"
+                                                    title="Remove item">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                @else
+                                    <tr class="item-row" data-index="0">
+                                        <td>
+                                            <select class="form-control form-control-sm product-select mb-1">
+                                                <option value="">-- Choose Existing Product (Optional) --</option>
+                                                @foreach($products as $prod)
+                                                    <option value="{{ $prod->id }}" data-name="{{ $prod->name }}"
+                                                        data-price="{{ $prod->price }}"
+                                                        data-unit="{{ $prod->unit->unit_type ?? 'Pcs' }}">
+                                                        {{ $prod->name }} ({{ currency_format($prod->price) }})
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                            <input type="hidden" name="items[0][product_id]" class="product-id-input" value="">
+                                            <input type="text" name="items[0][item_name]"
+                                                class="form-control form-control-sm item-name-input"
+                                                placeholder="Or enter custom item name" required>
+                                        </td>
+                                        <td>
+                                            <input type="number" step="0.01" min="0.01" name="items[0][quantity_ordered]"
+                                                class="form-control form-control-sm qty-input text-right" value="1.00" required>
+                                        </td>
+                                        <td>
+                                            <input type="text" name="items[0][unit]"
+                                                class="form-control form-control-sm unit-input" value="Pcs"
+                                                placeholder="Pcs, Box">
+                                        </td>
+                                        <td>
+                                            <input type="number" step="0.01" min="0" name="items[0][unit_price]"
+                                                class="form-control form-control-sm price-input text-right" value="0.00"
+                                                required>
+                                        </td>
+                                        <td>
+                                            <input type="number" step="0.01" min="0" max="100" name="items[0][tax_rate]"
+                                                class="form-control form-control-sm tax-rate-input text-right" value="0.00">
+                                        </td>
+                                        <td>
+                                            <input type="text"
+                                                class="form-control form-control-sm row-total-input text-right font-weight-bold bg-light"
+                                                value="0.00" readonly>
+                                        </td>
+                                        <td class="text-center align-middle">
+                                            <button type="button" class="btn btn-sm text-danger remove-row-btn p-0"
+                                                title="Remove item">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                @endif
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- Financial Totals Footer -->
+                <div class="card-footer bg-light p-4">
+                    <div class="row justify-content-end">
+                        <div class="col-md-5">
+                            <div class="d-flex justify-content-between mb-2 f-13">
+                                <span class="text-muted">Subtotal (Excl. Tax):</span>
+                                <span class="font-weight-bold" id="subTotalDisplay">0.00</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2 f-13">
+                                <span class="text-muted">Estimated Tax:</span>
+                                <span class="font-weight-bold" id="totalTaxDisplay">0.00</span>
+                            </div>
+                            <div class="d-flex align-items-center justify-content-between mb-2 f-13">
+                                <span class="text-muted">Discount Amount:</span>
+                                <div style="width: 140px;">
+                                    <input type="number" step="0.01" min="0" name="discount_amount" id="discountInput"
+                                        class="form-control form-control-sm text-right" value="0.00">
+                                </div>
+                            </div>
+                            <hr class="my-2">
+                            <div class="d-flex justify-content-between mb-1 f-15">
+                                <span class="font-weight-bold text-dark">Total PO Amount:</span>
+                                <span class="font-weight-bold text-primary f-17" id="grandTotalDisplay">0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Terms & Conditions Card -->
+            <div class="card border-0 shadow-sm rounded-lg mb-4">
+                <div class="card-body p-4">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="font-weight-bold f-13">Payment Terms</label>
+                            <input type="text" name="payment_terms" class="form-control form-control-sm"
+                                value="30 Days Net from GRN">
+                        </div>
+                        <div class="col-md-8 mb-3">
+                            <label class="font-weight-bold f-13">Terms & Conditions</label>
+                            <textarea name="terms_and_conditions" class="form-control form-control-sm" rows="3">1. Delivery must be accompanied by delivery challan referencing this Purchase Order number.
+    2. Goods are subject to physical inspection and quality acceptance upon delivery.
+    3. Payment will be processed after 3-way match of PO, GRN, and original commercial invoice.</textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-top py-3 d-flex align-items-center justify-content-between">
+                    <a href="{{ route('procurement.po.index') }}"
+                        class="btn btn-outline-secondary btn-sm rounded px-3">Cancel</a>
+                    <div>
+                        <button type="button" class="btn btn-secondary btn-sm rounded px-3 mr-2" id="saveDraftBtn">
+                            <i class="bi bi-file-earmark mr-1"></i>Save as Draft
+                        </button>
+                        <button type="button" class="btn btn-primary btn-sm rounded px-4 shadow-sm" id="submitPoBtn">
+                            <i class="bi bi-send mr-1"></i>Submit for Authorization
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    @push('scripts')
+        <script>
+            var rowIndex = {{ !empty($prefilledItems) ? count($prefilledItems) : 1 }};
+
+            function calculateTotals() {
+                var subTotal = 0;
+                var totalTax = 0;
+
+                $('.item-row').each(function () {
+                    var qty = parseFloat($(this).find('.qty-input').val()) || 0;
+                    var price = parseFloat($(this).find('.price-input').val()) || 0;
+                    var taxRate = parseFloat($(this).find('.tax-rate-input').val()) || 0;
+
+                    var lineSub = qty * price;
+                    var lineTax = (lineSub * taxRate) / 100;
+                    var lineTotal = lineSub + lineTax;
+
+                    $(this).find('.row-total-input').val(lineTotal.toFixed(2));
+                    subTotal += lineSub;
+                    totalTax += lineTax;
+                });
+
+                var discount = parseFloat($('#discountInput').val()) || 0;
+                var grandTotal = Math.max(0, (subTotal + totalTax) - discount);
+
+                $('#subTotalDisplay').text(subTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+                $('#totalTaxDisplay').text(totalTax.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+                $('#grandTotalDisplay').text(grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+            }
+
+            $(document).on('change', '.product-select', function () {
+                var row = $(this).closest('.item-row');
+                var selected = $(this).find(':selected');
+                var productId = $(this).val();
+
+                if (productId) {
+                    row.find('.product-id-input').val(productId);
+                    row.find('.item-name-input').val(selected.data('name'));
+                    row.find('.price-input').val(selected.data('price') || 0);
+                    row.find('.unit-input').val(selected.data('unit') || 'Pcs');
+                } else {
+                    row.find('.product-id-input').val('');
+                }
+                calculateTotals();
+            });
+
+            $(document).on('input', '.qty-input, .price-input, .tax-rate-input, #discountInput', function () {
+                calculateTotals();
+            });
+
+            $('#addItemRowBtn').click(function () {
+                var optionsHtml = '<option value="">-- Choose Existing Product (Optional) --</option>';
+                @foreach($products as $prod)
+                    optionsHtml += '<option value="{{ $prod->id }}" data-name="{{ addslashes($prod->name) }}" data-price="{{ $prod->price }}" data-unit="{{ $prod->unit->unit_type ?? 'Pcs' }}">{{ addslashes($prod->name) }} ({{ currency_format($prod->price) }})</option>';
+                @endforeach
+
+                var rowHtml = `
+                    <tr class="item-row" data-index="${rowIndex}">
+                        <td>
+                            <select class="form-control form-control-sm product-select mb-1">
+                                ${optionsHtml}
+                            </select>
+                            <input type="hidden" name="items[${rowIndex}][product_id]" class="product-id-input" value="">
+                            <input type="text" name="items[${rowIndex}][item_name]" class="form-control form-control-sm item-name-input" placeholder="Or enter custom item name" required>
+                        </td>
+                        <td>
+                            <input type="number" step="0.01" min="0.01" name="items[${rowIndex}][quantity_ordered]" class="form-control form-control-sm qty-input text-right" value="1.00" required>
+                        </td>
+                        <td>
+                            <input type="text" name="items[${rowIndex}][unit]" class="form-control form-control-sm unit-input" value="Pcs" placeholder="Pcs, Box">
+                        </td>
+                        <td>
+                            <input type="number" step="0.01" min="0" name="items[${rowIndex}][unit_price]" class="form-control form-control-sm price-input text-right" value="0.00" required>
+                        </td>
+                        <td>
+                            <input type="number" step="0.01" min="0" max="100" name="items[${rowIndex}][tax_rate]" class="form-control form-control-sm tax-rate-input text-right" value="0.00">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm row-total-input text-right font-weight-bold bg-light" value="0.00" readonly>
+                        </td>
+                        <td class="text-center align-middle">
+                            <button type="button" class="btn btn-sm text-danger remove-row-btn p-0" title="Remove item">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+
+                $('#itemsTableBody').append(rowHtml);
+                rowIndex++;
+                calculateTotals();
+            });
+
+            $(document).on('click', '.remove-row-btn', function () {
+                if ($('.item-row').length > 1) {
+                    $(this).closest('.item-row').remove();
+                    calculateTotals();
+                } else {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Cannot Remove',
+                        text: 'A Purchase Order must have at least one line item.'
+                    });
+                }
+            });
+
+            $('#saveDraftBtn').click(function () {
+                $('#formAction').val('draft');
+                submitForm();
+            });
+
+            $('#submitPoBtn').click(function () {
+                $('#formAction').val('submit');
+                submitForm();
+            });
+
+            function submitForm() {
+                var form = document.getElementById('createPoForm');
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+
+                var formData = new FormData(form);
+                var btn = ($('#formAction').val() === 'submit') ? $('#submitPoBtn') : $('#saveDraftBtn');
+                var originalText = btn.html();
+                btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin mr-1"></i>Saving...');
+
+                $.ajax({
+                    url: form.action,
+                    type: "POST",
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function (response) {
+                        btn.prop('disabled', false).html(originalText);
+                        if (response.status === 'success') {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Success',
+                                text: response.message,
+                                timer: 1500,
+                                showConfirmButton: false
+                            }).then(function () {
+                                if (response.redirectUrl) {
+                                    window.location.href = response.redirectUrl;
+                                } else {
+                                    window.location.href = "{{ route('procurement.po.index') }}";
+                                }
+                            });
+                        } else {
+                            Swal.fire('Error', response.message || 'Unable to create PO.', 'error');
+                        }
+                    },
+                    error: function (xhr) {
+                        btn.prop('disabled', false).html(originalText);
+                        var err = xhr.responseJSON ? xhr.responseJSON.message : 'An unexpected error occurred.';
+                        Swal.fire('Validation Error', err, 'error');
+                    }
+                });
+            }
+
+            $(document).ready(function () {
+                calculateTotals();
+            });
+        </script>
+    @endpush
+@endsection

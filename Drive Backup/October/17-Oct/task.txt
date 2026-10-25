@@ -1,0 +1,12 @@
+Now its important  you need to check and audit very mnor details related to that filed ok
+
+mujmhee lead ne  kxh new fileds add krne bolein hi ok
+
+product/create page pr 
+
+1. Remarks ==> without vlaidation means user na bhi bhrein tw janein dein,  is mein tmm string input wala nhi, bulkee text area jo huta hi na woo chyein
+2. Unit Type ==> isko detailed audit kroo ok then audit krwa kr mujhee is mein , jis trha "Product Category" and Brand pr laga hua hi same wsee krna hi , we need brand like Add button here annd sb kxh wsee hu jse brand mein kra hi ek popup oepn huta hi worksuit se algined ok.
+3. Condition ==> isko bhij same as Brand banana hi  ok but is mien default value brand ki trha wihtout brand  m krna yahn pr deafult value condition ki  "--"  krdena Product Category ki trhaa 
+
+
+ek new cheez brand pr sbb kxh already theek hi bs us mein na arrow  nhi ara Ui pr dropdwn ka jse Product Category mein ara hi usko dekhlen agr koio mninodr class kxh misisng hu from comapre to Product Category to add krlena takein Ui and Ux all fields ka smooth rhein to worksuit

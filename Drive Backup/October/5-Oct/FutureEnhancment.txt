@@ -1,0 +1,8 @@
+2. Warehouse ke baghair system kaise chalega?
+
+Tumhari soch sahi hai. Flow ye hai:
+
+Bulk import: products catalog mein aate hain, "ye items exist karte hain" (warehouse ke baghair).
+Stock In page: user warehouse choose karke product ka stock daalta hai.
+
+Excel mein warehouse dropdown tab hota jab hum stock import kar rahe hote. Wo alag feature hai (SKU + Warehouse + Qty), abhi scope se bahar.

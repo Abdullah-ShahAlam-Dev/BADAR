@@ -1,0 +1,80 @@
+product cereate neiunb vlidation required hi on these columns 
+warehouse, minimum stock
+ and same pagr pr  
+field brand ko input type change kroo normal text ki jagha dropdwon looun with a option of extended option same like field of product category or tax
+--------------------------------------------------
+
+web route should be
+http://127.0.0.1:8000/account/procurement/po instead of http://127.0.0.1:8000/account/procurement/purchase-orders
+
+
+http://127.0.0.1:8000/account/procurement/purchase-requisitions instead of http://127.0.0.1:8000/account/procurement/pr
+
+
+like this one http://127.0.0.1:8000/account/procurement/rfq means end mein  just short form ayein 
+
+
+----------------------------------------------------------------
+
+in pages pr CSS khraab hu rhien hi isko proper check kroo 
+http://127.0.0.1:8000/account/procurement/pr     (UPDATED URL)
+http://127.0.0.1:8000/account/procurement/invoices
+http://127.0.0.1:8000/account/procurement/payments
+
+
+
+------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIRST TELL ME KHN KHN PR RECORD SAVE YA ADD HUNE PR WHOLE PAGE LOAD HU RHIEN HAIN ?
+layout  should be loaded modaLS ONLY NOT  LOAD WHOLE PAGE
+
+-----------------------------------------------
+on this page
+http://127.0.0.1:8000/account/employees/111?tab=permissions
+
+text should be visible on UI is  proper  Procrurment instead of modules.module.procurement
+
+
+
+
+------------------------------------------------
+
+minimum stock ki filed kia hi product add krtee hui thora short way mein explpain kroo,
+
+stock add  muplites places se hu rhien hi iskoo audit kro and batoo zraa kia scenee hi  bcz product add krtee hui tw minimumm stock le leya OK WOO SAMJH ATA HI ki bhai system ka minimum stock hi woo check kreega ki bhai like contract   minimumm itna stock anaa  hamrien system mein rehna chyein jbb km huga warning bhi deega aur jo requirments email mien hi woo kreega 
+
+stock in tw existining prodycr pr huga ya nhi and oepeoig stock kia cheez hi phir ?
+=----------------------------------------------
+
+Employee A
+   ↓
+Create PR
+   ↓
+Pending Approval
+   ↓
+Admin ne Employee B means usnky respectivge deprt ka HOD  hain woo bss admin ko pata hi kon woo bss usko permision dega  HOD ko "Approve PR" permission di hui hai
+   ↓
+Employee B (HOD) → PR approve karega
+   ↓
+Approved
+   ↓
+Procurement/RFQ flow
+
+
+===================================
+Product/Warehouse issue, Procurement workflow/RBAC issues  should fetach from prject workflow

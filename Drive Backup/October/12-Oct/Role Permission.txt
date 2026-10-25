@@ -1,0 +1,91 @@
+View Purchase Requisitions
+
+None
+Create Purchase Requisition
+
+None
+Edit Purchase Requisition
+
+None
+Delete Purchase Requisition
+
+None
+Approve Purchase Requisitions
+
+None
+Manage RFQs
+
+None
+Manage Vendor Quotations
+
+None
+Manage Comparative Statement
+
+None
+Approve Comparative Statement
+
+None
+View Purchase Orders
+
+None
+Create / Edit Purchase Orders
+
+None
+Approve Purchase Orders
+
+None
+Manage Goods Receiving (GRN)
+
+None
+Manage Quality Inspection (QC)
+
+None
+Manage Purchase Invoices
+
+None
+Manage Procurement Payments
+
+None
+Manage Vendor Contracts
+
+None
+View Procurement Reports
+
+None
+Manage Procurement Settings & Matrix
+
+None
+Approve Procurement Payments
+
+None
+Reject Purchase Requisition
+
+None
+Send Back Purchase Requisition
+
+None
+Reject Comparative Statement
+
+None
+Send Back Comparative Statement
+
+None
+Reject Purchase Orders
+
+None
+Send Back Purchase Orders
+
+None
+Approve Purchase Invoices
+
+None
+Reject Purchase Invoices
+
+None
+Send Back Purchase Invoices
+
+None
+Reject Procurement Payments
+
+None
+Send Back Procurement Payments

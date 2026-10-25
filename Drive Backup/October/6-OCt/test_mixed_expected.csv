@@ -1,0 +1,30 @@
+Excel row,Case,Expected outcome,Expected reason / note
+2,Fully valid row,IMPORTED,
+3,Fully valid row,IMPORTED,
+4,Fully valid row,IMPORTED,
+5,Fully valid row,IMPORTED,
+6,Fully valid row,IMPORTED,
+7,Fully valid row,IMPORTED,
+8,Fully valid row,IMPORTED,
+9,Fully valid row,IMPORTED,
+10,"Valid, only required columns (Name, Price, Warehouse)",IMPORTED,
+11,"Valid, only required columns (Name, Price, Warehouse)",IMPORTED,
+12,"Valid, only required columns (Name, Price, Warehouse)",IMPORTED,
+13,Warehouse blank,REJECTED,Warehouse is required
+14,Warehouse does not exist,REJECTED,Warehouse 'No Such Warehouse' not found
+15,Price blank,REJECTED,Price is required
+16,Price = abc,REJECTED,Price must be a number >= 0
+17,Price = -5,REJECTED,Price must be a number >= 0
+18,Category does not exist,REJECTED,Category 'Fake Category' not found
+19,Sub category does not exist / not under the category,REJECTED,Sub Category not found or not under Category
+20,Sub category filled but Category blank,REJECTED,Sub Category needs a Category
+21,Brand does not exist,REJECTED,Brand not found
+22,Unit does not exist,REJECTED,Unit not found
+23,Minimum Stock = abc,REJECTED,Minimum Stock must be a whole number >= 0
+24,Minimum Stock = -3,REJECTED,Minimum Stock must be a whole number >= 0
+25,Minimum Stock = 2.5,REJECTED,Minimum Stock must be a whole number >= 0
+26,"Product Name blank, other columns filled",IGNORED,Rows without a Product Name are ignored silently
+27,Same name as row 2 (repeated in this file),REJECTED,Repeated in this file (row 2)
+28,Same name as row 2 but UPPERCASE,REJECTED,Names are matched case-insensitively -> repeated
+29,"Name has HTML, sub category wrong",REJECTED,"Error list must show the name as plain text (<b>bold</b> literally, NOT bold)"
+30,Name with leading/trailing spaces,IMPORTED,Name should be trimmed

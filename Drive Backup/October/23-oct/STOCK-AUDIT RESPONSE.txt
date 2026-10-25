@@ -1,0 +1,167 @@
+Ran command: `git log -n 5 --oneline`
+Ran command: `git show 6fc35167 -- Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php Modules/Procurement/Resources/views/pr/create.blade.php`
+Viewed create.blade.php:140-190
+Viewed DemandRequest.php:185-285
+Ran command: `Select-String -Path "Modules\Procurement\*.php","Modules\Procurement\**\*.php" -Pattern "canIssue|canCreatePr|loadLiveWarehouseStock"`
+Ran command: `Get-ChildItem -Path "Modules\Procurement" -Recurse -Include *.php,*.blade.php | Select-String -Pattern "canIssue|canCreatePr|loadLiveWarehouseStock"`
+Viewed index.blade.php:150-180
+Viewed show.blade.php:40-60
+Viewed show.blade.php:255-275
+Viewed DemandRequestToPrService.php:90-125
+Viewed show.blade.php:660-720
+Viewed show.blade.php:380-460
+Viewed show.blade.php:570-650
+Viewed show.blade.php:460-560
+Viewed issue_stock_modal.blade.php:1-70
+
+# Read-Only Audit: Stock-Fix Safety & Live Warehouse Stock Callers
+
+This audit was conducted strictly in **READ-ONLY** mode. No code was changed, and no git operations, migrations, or database alterations were performed.
+
+---
+
+## (a) Verification of `PurchaseRequisitionController.php` and `pr/create.blade.php`
+
+### 1. Diff Inspection (`git show 6fc35167`)
+
+```diff
+diff --git a/Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php b/Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php
+index 35ad0f03..c164df60 100644
+--- a/Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php
++++ b/Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php
+@@ -112,18 +112,20 @@ class PurchaseRequisitionController extends AccountBaseController
+                 return redirect()->route('procurement.dr.index')->with('error', 'Demand Request not found.');
+             }
+ 
++            $dr->loadLiveWarehouseStock();
++
+             if (!$dr->canCreatePr(user())) {
+                 return redirect()->route('procurement.dr.show', $dr->id)
+                     ->with('error', 'This Demand Request is not eligible for Purchase Requisition creation or all quantities have already been covered.');
+             }
+ 
+             $prefillItems = $dr->items->filter(function ($item) {
+-                return $item->uncovered_quantity > 0;
++                return $item->purchasable_quantity > 0;
+             })->values();
+ 
+             if ($prefillItems->isEmpty()) {
+                 return redirect()->route('procurement.dr.show', $dr->id)
+-                    ->with('error', 'All items for this Demand Request have already been issued or covered by Purchase Requisitions.');
++                    ->with('error', 'All items for this Demand Request have already been issued, covered by warehouse stock, or covered by Purchase Requisitions.');
+             }
+ 
+             $this->dr = $dr;
+diff --git a/Modules/Procurement/Resources/views/pr/create.blade.php b/Modules/Procurement/Resources/views/pr/create.blade.php
+index 2212ab30..3a5eecaa 100644
+--- a/Modules/Procurement/Resources/views/pr/create.blade.php
++++ b/Modules/Procurement/Resources/views/pr/create.blade.php
+@@ -152,7 +152,8 @@
+                             @foreach($prefillItems as $index => $pItem)
+                                 @php
+                                     $unitPrice = (float) ($pItem->product->price ?? 0);
+-                                    $estTotal = (float) $pItem->uncovered_quantity * $unitPrice;
++                                    $purchasableQty = (float) $pItem->purchasable_quantity;
++                                    $estTotal = $purchasableQty * $unitPrice;
+                                 @endphp
+                                 <div class="item-row bg-white rounded border p-2 mb-2" data-index="{{ $index }}">
+                                     <div class="row align-items-center mx-0">
+@@ -169,9 +170,9 @@
+                                         </div>
+                                         <div class="col-md-1 px-1 mb-2 mb-md-0">
+                                             <label class="d-md-none f-12 text-dark-grey font-weight-bold mb-1">Qty <span class="text-danger">*</span></label>
+-                                            <input type="number" step="0.01" min="0.01" max="{{ $pItem->uncovered_quantity }}" name="items[{{ $index }}][quantity]"
+-                                                class="form-control height-35 f-13 qty-input text-right" value="{{ $pItem->uncovered_quantity }}" required>
+-                                            <small class="text-muted d-block text-right f-11">Max: <strong>{{ number_format((float)$pItem->uncovered_quantity, 2) }}</strong></small>
++                                            <input type="number" step="0.01" min="0.01" max="{{ $purchasableQty }}" name="items[{{ $index }}][quantity]"
++                                                class="form-control height-35 f-13 qty-input text-right" value="{{ $purchasableQty }}" required>
++                                            <small class="text-muted d-block text-right f-11">Max: <strong>{{ number_format($purchasableQty, 2) }}</strong></small>
+                                         </div>
+                                         <div class="col-md-1 px-1 mb-2 mb-md-0">
+                                             <label class="d-md-none f-12 text-dark-grey font-weight-bold mb-1">Unit</label>
+```
+
+### 2. Confirmation of Isolation
+
+- **`PurchaseRequisitionController.php`**:
+  All modifications sit strictly inside lines 104–134:
+  ```php
+  if (request()->filled('dr_id')) {
+      // All changed lines ($dr->loadLiveWarehouseStock(), purchasable_quantity filter) sit HERE
+  }
+  ```
+  When navigating to `/account/procurement/pr/create` without `dr_id`, the condition `request()->filled('dr_id')` is `false`. The controller proceeds through standard department, employee, and product resolution with zero DR/stock modifications. The `store()` action is similarly isolated via `if ($request->filled('dr_id'))`.
+
+- **`pr/create.blade.php`**:
+  All modifications sit strictly inside lines 151–158:
+  ```blade
+  @if(isset($dr) && $dr && isset($prefillItems) && $prefillItems->isNotEmpty())
+      // All changed lines (purchasableQty, max attribute) sit HERE
+  @else
+      // Standard empty product selection rows for manual PRs
+  @endif
+  ```
+  When creating a standard PR (where `$dr` is `null`), this entire prefill loop is skipped, falling back to the standard dynamic line-item builder.
+
+**Verdict**: **CONFIRMED SAFE**. Standard PR create, edit, and store operations are 100% untouched.
+
+---
+
+## (b) Callers of `canIssue` & `canCreatePr` and Live Stock Loading
+
+### How Live Stock Is Loaded:
+In [`DemandRequest::loadLiveWarehouseStock()`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Entities/DemandRequest.php#L196-L220):
+```php
+public function loadLiveWarehouseStock(): self
+{
+    if (!$this->relationLoaded('items')) {
+        $this->load('items');
+    }
+
+    $productIds = $this->items->pluck('product_id')->filter()->unique()->values();
+
+    $stockMap = [];
+    if ($this->warehouse_id && $productIds->isNotEmpty()) {
+        $stockMap = DB::table('inventory_product_warehouse')
+            ->where('warehouse_id', $this->warehouse_id)
+            ->whereIn('product_id', $productIds)
+            ->pluck('current_stock', 'product_id')
+            ->all();
+    }
+
+    foreach ($this->items as $item) {
+        $item->live_warehouse_stock = (float) ($stockMap[$item->product_id] ?? 0.0);
+    }
+
+    $this->live_stock_loaded = true;
+
+    return $this;
+}
+```
+1. **Single Bulk Query**: It collects all unique `product_id` values from the DR items and runs **one single `WHERE warehouse_id = ? AND product_id IN (...)` query** against `inventory_product_warehouse`. It **never** issues one query per item.
+2. **Self-Healing Guard**: Both `canIssue()` (lines 244–246) and `canCreatePr()` (lines 276–278) contain:
+   ```php
+   if (!isset($this->live_stock_loaded) || !$this->live_stock_loaded) {
+       $this->loadLiveWarehouseStock();
+   }
+   ```
+   If a caller loads live stock beforehand, the method uses the loaded stock with zero queries. If a caller does not load live stock beforehand, the model loads it by itself in **one single query** and sets `$this->live_stock_loaded = true`.
+
+---
+
+### Comprehensive Caller Inventory:
+
+| Caller Location | Method Called | Live Stock Loaded First? | Query Behavior & Performance |
+| :--- | :--- | :---: | :--- |
+| [`DemandRequestController@show`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/DemandRequestController.php#L286-L292) | `canIssue()`, `canCreatePr()` | **YES** | Controller explicitly executes `$this->demandRequest->loadLiveWarehouseStock()` on line 286 (**1 single query**). When lines 289 and 292 call `canIssue()` and `canCreatePr()`, `$this->live_stock_loaded` is `true`, executing with **0 extra queries**. |
+| [`DemandRequestController@index`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/DemandRequestController.php#L33-L96) | *(Neither)* | **N/A** | Neither `canIssue()` nor `canCreatePr()` is called on index. Only basic status and creator edit/submit/delete options are shown. **0 stock queries executed**, avoiding N+1 overhead on paginated lists. |
+| [`DemandRequestController@issueStock`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/DemandRequestController.php#L357) | `canIssue()` | **Model Auto-Loads** | Not called beforehand in controller; `canIssue()` evaluates `!$this->live_stock_loaded` and runs `loadLiveWarehouseStock()` automatically in **1 single bulk query** across all product IDs. |
+| [`PurchaseRequisitionController@create`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php#L115-L117) | `canCreatePr()` | **YES** | Controller explicitly calls `$dr->loadLiveWarehouseStock()` on line 115 (**1 single query**). `canCreatePr(user())` on line 117 executes with **0 extra queries**. |
+| [`DemandRequestToPrService@validateAndPrepareForPrCreate`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Services/DemandRequestToPrService.php#L36-L38) | `canCreatePr()` | **YES** | Service explicitly executes `$dr->loadLiveWarehouseStock()` on line 36 (**1 single query**). `canCreatePr($user)` on line 38 executes with **0 extra queries**. |
+| [`DemandRequestToPrService@createPrFromDr`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Services/DemandRequestToPrService.php#L90-L107) | `canCreatePr()` | **YES** | Service queries and locks stock for all DR items in **1 single query** (`whereIn('product_id', $productIds)->lockForUpdate()`), assigns `live_warehouse_stock`, and sets `$lockedDr->live_stock_loaded = true`. `canCreatePr($user)` on line 107 executes with **0 extra queries**. |
+| **Top Action Bar Buttons** ([`dr/show.blade.php:45,51`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/show.blade.php#L45)) | `@if($canIssue)`, `@if($canCreatePr)` | **Precalculated** | Evaluates variables `$canIssue` and `$canCreatePr` computed by controller. **0 queries executed in view**. |
+| **"+ Create PR" Button in Linked PR Card** ([`dr/show.blade.php:261`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/show.blade.php#L261)) | `@if($canCreatePr)` | **Precalculated** | Reuses the exact same `$canCreatePr` controller variable. **0 queries executed in view**. |
+| **Issue Stock Modal** ([`issue_stock_modal.blade.php:33`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/modals/issue_stock_modal.blade.php#L33)) | Filters `issuable_quantity > 0` | **Pre-loaded** | Modal loops over `$demandRequest->items` which already hold `live_warehouse_stock` from controller step 286. Calculating `issuable_quantity` runs 100% in-memory with **0 queries**. |
+
+### Summary
+Across every code path, live warehouse stock is queried **at most once per DR request** via a single `whereIn` query. Under no circumstances does any caller trigger one query per item.

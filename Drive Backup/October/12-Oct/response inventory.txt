@@ -1,0 +1,530 @@
+Ran command: `php "C:\Users\New User\.gemini\antigravity-ide\brain\287c2b0e-50e9-40f7-8e8b-e4a432d7f2b0\scratch\verify_self_approval_all.php"`
+Viewed Phase4RbacAndApprovalsTest.php:1-100
+Viewed Phase4RbacAndApprovalsTest.php:95-200
+Viewed Phase4RbacAndApprovalsTest.php:201-288
+Viewed Phase4RbacAndApprovalsTest.php:85-140
+Viewed Phase4RbacAndApprovalsTest.php:270-288
+Edited Phase4RbacAndApprovalsTest.php
+Viewed Phase4RbacAndApprovalsTest.php:90-140
+Edited Phase4RbacAndApprovalsTest.php
+Ran command: `php -l tests/Feature/Phase4RbacAndApprovalsTest.php`
+Listed directory PROCUREMENT_UNDERSTAND
+Searched for "approval"
+Viewed SUPERVISOR_REPORT_SUBMIT.md:1-100
+Viewed SUPERVISOR_REPORT_SUBMIT.md:101-289
+Viewed CONTEXT.md:272-272
+Viewed CONTEXT.md:240-272
+Viewed PROGRESS_LOG.md:180-250
+Viewed Self_Aprroval_AdminsRights.md:180-260
+Viewed CONTEXT.md:260-272
+Edited CONTEXT.md
+Viewed PROGRESS_LOG.md:240-251
+Edited PROGRESS_LOG.md
+Viewed Self_Aprroval_AdminsRights.md:240-268
+Edited Self_Aprroval_AdminsRights.md
+Ran command: `git status -s`
+
+# Production Bug Fix — Complete Audit & Fix Report
+
+---
+
+## Part A: Audit Findings
+
+### 1. Permissions Registered for Procurement (from Initial Migrations)
+From the base registration migration [`Modules/Procurement/Database/Migrations/2026_09_30_000002_create_procurement_permissions.php:26-55`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Database/Migrations/2026_09_30_000002_create_procurement_permissions.php#L26-L55), 20 original permissions were registered:
+- `manage_procurement_budgets` (Line 26)
+- `view_purchase_requisition`, `manage_purchase_requisition`, `approve_purchase_requisition` (Lines 29–31)
+- `view_rfq`, `manage_rfq` (Lines 34–35)
+- `view_comparative_statement`, `manage_comparative_statement`, `approve_comparative_statement` (Lines 37–39)
+- `view_purchase_order`, `manage_purchase_order`, `approve_purchase_order` (Lines 41–43)
+- `view_grn`, `manage_grn`, `inspect_grn` (Lines 45–47)
+- `view_purchase_invoice`, `manage_purchase_invoice` (Lines 49–50)
+- `view_procurement_payment`, `manage_procurement_payment`, `approve_procurement_payment` (Lines 52–54)
+- `manage_procurement_contracts` (Line 55)
+
+#### Status per Document Type Prior to This Fix:
+* **Purchase Requisition (PR):** **SHARED ONE PERMISSION.** `approve_purchase_requisition` covered Approve, Reject, and Send Back. No separate reject or send-back permissions existed.
+* **Comparative Statement (CS):** **SHARED ONE PERMISSION.** `approve_comparative_statement` covered Approve, Reject, and Send Back. No separate reject or send-back permissions existed.
+* **Purchase Order (PO):** **SHARED ONE PERMISSION.** `approve_purchase_order` covered Authorize (Approve), Reject, and Send Back. No separate reject or send-back permissions existed.
+* **Purchase Invoice:** **SHARED ONE PERMISSION.** `manage_purchase_invoice` was reused for Approve, Reject, and Send Back. No separate approve, reject, or send-back permissions existed.
+* **Payment Voucher:** **SHARED ONE PERMISSION.** `approve_procurement_payment` covered Approve, Reject, and Send Back. No separate reject or send-back permissions existed.
+
+---
+
+### 2. Document Views, Buttons, Controller Methods, and Previous Checks
+
+| Document Type | Action Button | View Location | Controller Method | Route Name | Exact Permission Previously Checked |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **PR** | `Approve` | [`pr/show.blade.php:41`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/pr/show.blade.php#L41) | [`PurchaseRequisitionController@approve`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php#L272) | `procurement.pr.approve` | `approve_purchase_requisition` |
+| **PR** | `Send Back` | [`pr/show.blade.php:44`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/pr/show.blade.php#L44) | [`PurchaseRequisitionController@sendBack`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php#L329) | `procurement.pr.send-back` | *No separate check* (reused `approve_purchase_requisition`) |
+| **PR** | `Reject` | [`pr/show.blade.php:47`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/pr/show.blade.php#L47) | [`PurchaseRequisitionController@reject`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php#L300) | `procurement.pr.reject` | *No separate check* (reused `approve_purchase_requisition`) |
+| **CS** | `Approve & Award` | [`cs/show.blade.php:39`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/cs/show.blade.php#L39) | [`ComparativeStatementController@approve`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/ComparativeStatementController.php#L222) | `procurement.cs.approve` | `approve_comparative_statement` |
+| **CS** | `Reject` | [`cs/show.blade.php:42`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/cs/show.blade.php#L42) | [`ComparativeStatementController@reject`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/ComparativeStatementController.php#L271) | `procurement.cs.reject` | *No separate check* (reused `approve_comparative_statement`) |
+| **CS** | `Send Back` | *(Route & method exist)* | [`ComparativeStatementController@sendBack`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/ComparativeStatementController.php#L299) | `procurement.cs.send-back` | *No separate check* (reused `approve_comparative_statement`) |
+| **PO** | `Authorize PO` | [`po/show.blade.php:44`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/po/show.blade.php#L44) | [`PurchaseOrderController@approve`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseOrderController.php#L503) | `procurement.po.approve` | `approve_purchase_order` |
+| **PO** | `Reject` | *(Route & method exist)* | [`PurchaseOrderController@reject`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseOrderController.php#L561) | `procurement.po.reject` | *No separate check* (reused `approve_purchase_order`) |
+| **PO** | `Send Back` | *(Route & method exist)* | [`PurchaseOrderController@sendBack`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseOrderController.php#L588) | `procurement.po.send-back` | *No separate check* (reused `approve_purchase_order`) |
+| **Invoice** | `Approve Invoice` | [`invoices/show.blade.php:40`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/invoices/show.blade.php#L40) | [`PurchaseInvoiceController@approve`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseInvoiceController.php#L347) | `procurement.invoices.approve` | *No separate check* (reused `manage_purchase_invoice`) |
+| **Invoice** | `Reject` | *(Route & method exist)* | [`PurchaseInvoiceController@reject`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseInvoiceController.php#L373) | `procurement.invoices.reject` | *No separate check* (reused `manage_purchase_invoice`) |
+| **Invoice** | `Send Back` | *(Route & method exist)* | [`PurchaseInvoiceController@sendBack`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseInvoiceController.php#L394) | `procurement.invoices.send-back` | *No separate check* (reused `manage_purchase_invoice`) |
+| **Payment** | `Approve & Post` | [`payments/show.blade.php:37`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/payments/show.blade.php#L37) | [`PaymentVoucherController@approve`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PaymentVoucherController.php#L222) | `procurement.payments.approve` | `approve_procurement_payment` |
+| **Payment** | `Reject` | *(Route & method exist)* | [`PaymentVoucherController@reject`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PaymentVoucherController.php#L280) | `procurement.payments.reject` | *No separate check* (reused `approve_procurement_payment`) |
+| **Payment** | `Send Back` | *(Route & method exist)* | [`PaymentVoucherController@sendBack`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PaymentVoucherController.php#L301) | `procurement.payments.send-back` | *No separate check* (reused `approve_procurement_payment`) |
+
+---
+
+### 3. Roles & Permissions Screen (`RolePermissionController`) Toggle Behavior
+In `app/Http/Controllers/RolePermissionController.php`, the permissions grid is dynamically rendered from:
+```php
+Permission::join('modules', 'modules.id', '=', 'permissions.module_id')
+    ->where('modules.module_name', 'procurement')
+    ->get();
+```
+Because the database previously contained only single shared permissions (`approve_purchase_requisition`, `approve_purchase_order`, etc.), the Roles & Permissions screen rendered **only one combined toggle** per document type. Consequently, granting an employee approval rights inadvertently granted them rejection and send-back rights. Registering the distinct permissions now creates **separate, independent toggle switches** per action directly in Worksuite's Roles & Permissions screen.
+
+---
+
+## Part B: Permission List (New & Confirmed Existing)
+
+Migration created: [`Modules/Procurement/Database/Migrations/2026_10_12_000001_register_separate_procurement_approval_permissions.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Database/Migrations/2026_10_12_000001_register_separate_procurement_approval_permissions.php)
+
+The 31 permissions registered for the Procurement module:
+
+| Document Type | Permission Name | Type | Display Label | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| **PR** | `approve_purchase_requisition` | Confirmed-Existing | Approve Purchase Requisitions | Can grant approval on Purchase Requisitions |
+| **PR** | `reject_purchase_requisition` | **NEW** | Reject Purchase Requisitions | Can reject Purchase Requisitions |
+| **PR** | `sendback_purchase_requisition` | **NEW** | Send Back Purchase Requisitions | Can send back Purchase Requisitions for revisions |
+| **CS** | `approve_comparative_statement` | Confirmed-Existing | Approve Comparative Statements | Can approve and award Comparative Statements |
+| **CS** | `reject_comparative_statement` | **NEW** | Reject Comparative Statements | Can reject Comparative Statements |
+| **CS** | `sendback_comparative_statement` | **NEW** | Send Back Comparative Statements | Can send back Comparative Statements for changes |
+| **PO** | `approve_purchase_order` | Confirmed-Existing | Approve Purchase Orders | Can authorize/approve Purchase Orders |
+| **PO** | `reject_purchase_order` | **NEW** | Reject Purchase Orders | Can reject Purchase Orders |
+| **PO** | `sendback_purchase_order` | **NEW** | Send Back Purchase Orders | Can send back Purchase Orders for modification |
+| **Invoice** | `approve_purchase_invoice` | **NEW** | Approve Purchase Invoices | Can approve Purchase Invoices for payment |
+| **Invoice** | `reject_purchase_invoice` | **NEW** | Reject Purchase Invoices | Can reject Purchase Invoices |
+| **Invoice** | `sendback_purchase_invoice` | **NEW** | Send Back Purchase Invoices | Can send back Purchase Invoices for review |
+| **Payment** | `approve_procurement_payment` | Confirmed-Existing | Approve Payment Vouchers | Can approve and post Payment Vouchers |
+| **Payment** | `reject_procurement_payment` | **NEW** | Reject Payment Vouchers | Can reject Payment Vouchers |
+| **Payment** | `sendback_procurement_payment` | **NEW** | Send Back Payment Vouchers | Can send back Payment Vouchers for review |
+| **General** | `view_purchase_requisition`, `manage_purchase_requisition`, `view_rfq`, `manage_rfq`, `view_comparative_statement`, `manage_comparative_statement`, `view_purchase_order`, `manage_purchase_order`, `view_grn`, `manage_grn`, `inspect_grn`, `view_purchase_invoice`, `manage_purchase_invoice`, `view_procurement_payment`, `manage_procurement_payment`, `manage_procurement_contracts`, `manage_procurement_budgets` | Confirmed-Existing | Base Module Permissions | Existing viewing, creation, and management permissions |
+
+---
+
+## Part C: Diffs (File:Line Breakdown)
+
+### 1. [`Modules/Procurement/Services/ProcurementApprovalService.php:55`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Services/ProcurementApprovalService.php#L55)
+```diff
+- return "You created or requested this document, so you cannot approve it. Please ask your department HOD or another authorised approver to approve it.";
++ return "You created this document. Ask your HOD or another approver to act on it.";
+```
+
+### 2. [`Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php)
+* **Lines 228–232 (`show`)**:
+```diff
+- $this->canApprove = in_array('admin', user_roles()) || user()->permission('approve_purchase_requisition') == 'all';
++ $this->canApprove = in_array('admin', user_roles()) || user()->permission('approve_purchase_requisition') == 'all';
++ $this->canReject = in_array('admin', user_roles()) || user()->permission('reject_purchase_requisition') == 'all';
++ $this->canSendBack = in_array('admin', user_roles()) || user()->permission('sendback_purchase_requisition') == 'all';
+```
+* **Line 274 (`approve`)**:
+```diff
+- abort_403(!in_array('admin', user_roles()) && user()->permission('approve_purchase_requisition') !== 'all');
++ abort_403(!in_array('admin', user_roles()) && user()->permission('approve_purchase_requisition') !== 'all');
+```
+* **Line 303 (`reject`)**:
+```diff
+- abort_403(!in_array('admin', user_roles()) && user()->permission('approve_purchase_requisition') !== 'all');
++ abort_403(!in_array('admin', user_roles()) && user()->permission('reject_purchase_requisition') !== 'all');
+```
+* **Line 332 (`sendBack`)**:
+```diff
+- abort_403(!in_array('admin', user_roles()) && user()->permission('approve_purchase_requisition') !== 'all');
++ abort_403(!in_array('admin', user_roles()) && user()->permission('sendback_purchase_requisition') !== 'all');
+```
+
+### 3. [`Modules/Procurement/Resources/views/pr/show.blade.php:38-66`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/pr/show.blade.php#L38-L66)
+```diff
+- @if($pr->status === 'pending_approval' && $canApprove)
+-     @if(!in_array('admin', user_roles()) && ($pr->requester_id == user()->id || $pr->added_by == user()->id))
+-         <small class="text-muted mr-2 align-self-center f-12 font-italic">
+-             <i class="bi bi-info-circle mr-1"></i>You created this document, so another approver must approve it.
+-         </small>
+-     @endif
+-     <button type="button" class="btn btn-primary btn-sm rounded mr-2 mb-1 shadow-sm" data-toggle="modal" data-target="#approveModal">Approve</button>
+-     <button type="button" class="btn btn-warning btn-sm rounded mr-2 mb-1 text-white shadow-sm" data-toggle="modal" data-target="#sendBackModal">Send Back</button>
+-     <button type="button" class="btn btn-danger btn-sm rounded mr-2 mb-1 shadow-sm" data-toggle="modal" data-target="#rejectModal">Reject</button>
+- @endif
++ @if($pr->status === 'pending_approval')
++     @php
++         $isCreator = !in_array('admin', user_roles()) && ($pr->requester_id == user()->id || $pr->added_by == user()->id);
++         $hasAnyAction = ($canApprove || ($canSendBack ?? false) || ($canReject ?? false));
++     @endphp
++     @if($isCreator && $hasAnyAction)
++         <small class="text-muted mr-2 align-self-center f-12 font-italic">
++             <i class="bi bi-info-circle mr-1"></i>You created this document. Ask your HOD or another approver to act on it.
++         </small>
++     @endif
++     @if($canApprove && !$isCreator)
++         <button type="button" class="btn btn-primary btn-sm rounded mr-2 mb-1 shadow-sm" data-toggle="modal" data-target="#approveModal">
++             <i class="bi bi-check2-circle mr-1"></i>Approve
++         </button>
++     @endif
++     @if(($canSendBack ?? false) && !$isCreator)
++         <button type="button" class="btn btn-warning btn-sm rounded mr-2 mb-1 text-white shadow-sm" data-toggle="modal" data-target="#sendBackModal">
++             <i class="bi bi-arrow-counterclockwise mr-1"></i>Send Back
++         </button>
++     @endif
++     @if(($canReject ?? false) && !$isCreator)
++         <button type="button" class="btn btn-danger btn-sm rounded mr-2 mb-1 shadow-sm" data-toggle="modal" data-target="#rejectModal">
++             <i class="bi bi-x-circle mr-1"></i>Reject
++         </button>
++     @endif
++ @endif
+```
+
+### 4. [`Modules/Procurement/Http/Controllers/ComparativeStatementController.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/ComparativeStatementController.php)
+* **Lines 193–195 (`show`)**:
+```diff
+- $this->canApprove = in_array('admin', user_roles()) || user()->permission('approve_comparative_statement') == 'all';
++ $this->canApprove = in_array('admin', user_roles()) || user()->permission('approve_comparative_statement') == 'all';
++ $this->canReject = in_array('admin', user_roles()) || user()->permission('reject_comparative_statement') == 'all';
++ $this->canSendBack = in_array('admin', user_roles()) || user()->permission('sendback_comparative_statement') == 'all';
+```
+* **Line 224 (`approve`)**:
+```diff
+  abort_403(!in_array('admin', user_roles()) && user()->permission('approve_comparative_statement') !== 'all');
+```
+* **Line 273 (`reject`)**:
+```diff
+- abort_403(!in_array('admin', user_roles()) && user()->permission('approve_comparative_statement') !== 'all');
++ abort_403(!in_array('admin', user_roles()) && user()->permission('reject_comparative_statement') !== 'all');
+```
+* **Line 301 (`sendBack`)**:
+```diff
+- abort_403(!in_array('admin', user_roles()) && user()->permission('approve_comparative_statement') !== 'all');
++ abort_403(!in_array('admin', user_roles()) && user()->permission('sendback_comparative_statement') !== 'all');
+```
+
+### 5. [`Modules/Procurement/Resources/views/cs/show.blade.php:33-52`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/cs/show.blade.php#L33-L52)
+```diff
+- @if($cs->status === 'pending_approval' && $canApprove)
+-     @if(!in_array('admin', user_roles()) && ($cs->prepared_by == user()->id || $cs->added_by == user()->id))
+-         <small class="text-muted mr-2 align-self-center f-12 font-italic">
+-             <i class="bi bi-info-circle mr-1"></i>You created this document, so another approver must approve it.
+-         </small>
+-     @endif
+-     <button type="button" class="btn btn-primary btn-sm rounded mr-2 mb-1 shadow-sm" data-toggle="modal" data-target="#approveCsModal">Approve & Award Vendor</button>
+-     <button type="button" class="btn btn-danger btn-sm rounded mr-2 mb-1 shadow-sm" data-toggle="modal" data-target="#rejectCsModal">Reject</button>
+- @endif
++ @if($cs->status === 'pending_approval')
++     @php
++         $isCreator = !in_array('admin', user_roles()) && ($cs->prepared_by == user()->id || $cs->added_by == user()->id);
++         $hasAnyAction = ($canApprove || ($canReject ?? false));
++     @endphp
++     @if($isCreator && $hasAnyAction)
++         <small class="text-muted mr-2 align-self-center f-12 font-italic">
++             <i class="bi bi-info-circle mr-1"></i>You created this document. Ask your HOD or another approver to act on it.
++         </small>
++     @endif
++     @if($canApprove && !$isCreator)
++         <button type="button" class="btn btn-primary btn-sm rounded mr-2 mb-1 shadow-sm" data-toggle="modal" data-target="#approveCsModal">
++             <i class="bi bi-check2-circle mr-1"></i>Approve & Award Vendor
++         </button>
++     @endif
++     @if(($canReject ?? false) && !$isCreator)
++         <button type="button" class="btn btn-danger btn-sm rounded mr-2 mb-1 shadow-sm" data-toggle="modal" data-target="#rejectCsModal">
++             <i class="bi bi-x-circle mr-1"></i>Reject
++         </button>
++     @endif
++ @endif
+```
+
+### 6. [`Modules/Procurement/Http/Controllers/PurchaseOrderController.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseOrderController.php)
+* **Lines 320–322 (`show`)**:
+```diff
+  $this->canApprove = in_array('admin', user_roles()) || user()->permission('approve_purchase_order') == 'all';
++ $this->canReject = in_array('admin', user_roles()) || user()->permission('reject_purchase_order') == 'all';
++ $this->canSendBack = in_array('admin', user_roles()) || user()->permission('sendback_purchase_order') == 'all';
+```
+* **Line 505 (`approve`)**:
+```diff
+- abort_403(!in_array('admin', user_roles()) && user()->permission('approve_purchase_order') == 'none');
++ abort_403(!in_array('admin', user_roles()) && user()->permission('approve_purchase_order') !== 'all');
+```
+* **Lines 561–574 (`reject`)**:
+```diff
+- abort_403(!in_array('admin', user_roles()) && user()->permission('approve_purchase_order') == 'none');
++ abort_403(!in_array('admin', user_roles()) && user()->permission('reject_purchase_order') !== 'all');
+...
++ if ($err = \Modules\Procurement\Services\ProcurementApprovalService::checkSelfApproval($po, 'po', user())) {
++     return Reply::error($err);
++ }
+```
+* **Lines 589–602 (`sendBack`)**:
+```diff
+- abort_403(!in_array('admin', user_roles()) && user()->permission('approve_purchase_order') !== 'all');
++ abort_403(!in_array('admin', user_roles()) && user()->permission('sendback_purchase_order') !== 'all');
+...
++ if ($err = \Modules\Procurement\Services\ProcurementApprovalService::checkSelfApproval($po, 'po', user())) {
++     return Reply::error($err);
++ }
+```
+
+### 7. [`Modules/Procurement/Resources/views/po/show.blade.php:38-52`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/po/show.blade.php#L38-L52)
+```diff
+- @if($po->status === 'pending_approval' && $canApprove)
+-     @if(!in_array('admin', user_roles()) && $po->added_by == user()->id)
+-         <small class="text-muted mr-2 align-self-center f-12 font-italic">
+-             <i class="bi bi-info-circle mr-1"></i>You created this document, so another approver must approve it.
+-         </small>
+-     @endif
+-     <button type="button" class="btn btn-primary btn-sm rounded mr-2 mb-1 shadow-sm" id="approvePoBtn">Authorize PO</button>
+- @endif
++ @if($po->status === 'pending_approval')
++     @php
++         $isCreator = !in_array('admin', user_roles()) && ($po->added_by == user()->id);
++         $hasAnyAction = ($canApprove);
++     @endphp
++     @if($isCreator && $hasAnyAction)
++         <small class="text-muted mr-2 align-self-center f-12 font-italic">
++             <i class="bi bi-info-circle mr-1"></i>You created this document. Ask your HOD or another approver to act on it.
++         </small>
++     @endif
++     @if($canApprove && !$isCreator)
++         <button type="button" class="btn btn-primary btn-sm rounded mr-2 mb-1 shadow-sm" id="approvePoBtn">
++             <i class="bi bi-check2-circle mr-1"></i>Authorize PO
++         </button>
++     @endif
++ @endif
+```
+
+### 8. [`Modules/Procurement/Http/Controllers/PurchaseInvoiceController.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseInvoiceController.php)
+* **Lines 342–344 (`show`)**:
+```diff
+- $this->canApprove = in_array('admin', user_roles()) || user()->permission('manage_purchase_invoice') == 'all';
++ $this->canApprove = in_array('admin', user_roles()) || user()->permission('approve_purchase_invoice') == 'all';
++ $this->canReject = in_array('admin', user_roles()) || user()->permission('reject_purchase_invoice') == 'all';
++ $this->canSendBack = in_array('admin', user_roles()) || user()->permission('sendback_purchase_invoice') == 'all';
+```
+* **Lines 349–355 (`approve`)**:
+```diff
+- abort_403(!in_array('admin', user_roles()) && user()->permission('manage_purchase_invoice') == 'none');
++ abort_403(!in_array('admin', user_roles()) && user()->permission('approve_purchase_invoice') !== 'all');
+```
+* **Lines 376–382 (`reject`)**:
+```diff
+- abort_403(!in_array('admin', user_roles()) && user()->permission('manage_purchase_invoice') == 'none');
++ abort_403(!in_array('admin', user_roles()) && user()->permission('reject_purchase_invoice') !== 'all');
++ if ($err = \Modules\Procurement\Services\ProcurementApprovalService::checkSelfApproval($invoice, 'invoice', user())) {
++     return Reply::error($err);
++ }
+```
+* **Lines 396–402 (`sendBack`)**:
+```diff
+- abort_403(!in_array('admin', user_roles()) && user()->permission('manage_purchase_invoice') == 'none');
++ abort_403(!in_array('admin', user_roles()) && user()->permission('sendback_purchase_invoice') !== 'all');
++ if ($err = \Modules\Procurement\Services\ProcurementApprovalService::checkSelfApproval($invoice, 'invoice', user())) {
++     return Reply::error($err);
++ }
+```
+
+### 9. [`Modules/Procurement/Resources/views/invoices/show.blade.php:34-48`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/invoices/show.blade.php#L34-L48)
+```diff
+- @if(($invoice->status === 'draft' || $invoice->status === 'submitted') && $canApprove)
+-     @if(!in_array('admin', user_roles()) && $invoice->added_by == user()->id)
+-         <small class="text-muted mr-2 align-self-center f-12 font-italic">
+-             <i class="bi bi-info-circle mr-1"></i>You created this document, so another approver must approve it.
+-         </small>
+-     @endif
+-     <button type="button" class="btn btn-success btn-sm mr-2" id="approveInvoiceBtn">Approve Invoice</button>
+- @endif
++ @if(in_array($invoice->status, ['draft', 'submitted']))
++     @php
++         $isCreator = !in_array('admin', user_roles()) && ($invoice->added_by == user()->id);
++         $hasAnyAction = ($canApprove);
++     @endphp
++     @if($isCreator && $hasAnyAction)
++         <small class="text-muted mr-2 align-self-center f-12 font-italic">
++             <i class="bi bi-info-circle mr-1"></i>You created this document. Ask your HOD or another approver to act on it.
++         </small>
++     @endif
++     @if($canApprove && !$isCreator)
++         <button type="button" class="btn btn-success btn-sm mr-2" id="approveInvoiceBtn">
++             <i class="bi bi-check-circle mr-1"></i>Approve Invoice
++         </button>
++     @endif
++ @endif
+```
+
+### 10. [`Modules/Procurement/Http/Controllers/PaymentVoucherController.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PaymentVoucherController.php)
+* **Lines 217–219 (`show`)**:
+```diff
+  $this->canApprove = in_array('admin', user_roles()) || user()->permission('approve_procurement_payment') == 'all';
++ $this->canReject = in_array('admin', user_roles()) || user()->permission('reject_procurement_payment') == 'all';
++ $this->canSendBack = in_array('admin', user_roles()) || user()->permission('sendback_procurement_payment') == 'all';
+```
+* **Line 226 (`approve`)**:
+```diff
+- abort_403(!in_array('admin', user_roles()) && user()->permission('approve_procurement_payment') == 'none');
++ abort_403(!in_array('admin', user_roles()) && user()->permission('approve_procurement_payment') !== 'all');
+```
+* **Lines 282–290 (`reject`)**:
+```diff
+- abort_403(!in_array('admin', user_roles()) && user()->permission('approve_procurement_payment') == 'none');
++ abort_403(!in_array('admin', user_roles()) && user()->permission('reject_procurement_payment') !== 'all');
+...
++ if ($err = \Modules\Procurement\Services\ProcurementApprovalService::checkSelfApproval($payment, 'payment', user())) {
++     return Reply::error($err);
++ }
+```
+* **Lines 303–311 (`sendBack`)**:
+```diff
+- abort_403(!in_array('admin', user_roles()) && user()->permission('approve_procurement_payment') == 'none');
++ abort_403(!in_array('admin', user_roles()) && user()->permission('sendback_procurement_payment') !== 'all');
+...
++ if ($err = \Modules\Procurement\Services\ProcurementApprovalService::checkSelfApproval($payment, 'payment', user())) {
++     return Reply::error($err);
++ }
+```
+
+### 11. [`Modules/Procurement/Resources/views/payments/show.blade.php:31-45`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/payments/show.blade.php#L31-L45)
+```diff
+- @if($payment->status === 'pending_approval' && $canApprove)
+-     @if(!in_array('admin', user_roles()) && $payment->added_by == user()->id)
+-         <small class="text-muted mr-2 align-self-center f-12 font-italic">
+-             <i class="bi bi-info-circle mr-1"></i>You created this document, so another approver must approve it.
+-         </small>
+-     @endif
+-     <button type="button" class="btn btn-success btn-sm mr-2" id="approveVoucherBtn">Approve & Post to Bank Ledger</button>
+- @endif
++ @if($payment->status === 'pending_approval')
++     @php
++         $isCreator = !in_array('admin', user_roles()) && ($payment->added_by == user()->id);
++         $hasAnyAction = ($canApprove);
++     @endphp
++     @if($isCreator && $hasAnyAction)
++         <small class="text-muted mr-2 align-self-center f-12 font-italic">
++             <i class="bi bi-info-circle mr-1"></i>You created this document. Ask your HOD or another approver to act on it.
++         </small>
++     @endif
++     @if($canApprove && !$isCreator)
++         <button type="button" class="btn btn-success btn-sm mr-2" id="approveVoucherBtn">
++             <i class="bi bi-check-circle mr-1"></i>Approve & Post to Bank Ledger
++         </button>
++     @endif
++ @endif
+```
+
+---
+
+## Step 1: Verification Results
+
+**Test Purchase Requisition Created:**
+* **ID:** `82`
+* **PR Number:** `PR-202610-00008`
+* **Status:** `pending_approval`
+* **Requester:** `HOD` (User 167)
+* **Added By:** `HOD` (User 167)
+* **Remarks:** `"TEST - Verification of independent approval permissions"`
+
+### 1. Browser UI Verification Table (Purchase Requisition 82)
+
+| Test Case | User / Account | Role & Permissions Configured | Approve Button | Send Back Button | Reject Button | Creator Message Shown? | Result | Screenshot Artifact |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **TC-1: Admin Bypass** | Abdullah (`abdullah@gmail.com`) | `admin` role | **Visible** | **Visible** | **Visible** | **No** (Admin bypasses creator check) | **PASS** | ![Admin PR 82](file:///C:/Users/New%20User/.gemini/antigravity-ide/brain/287c2b0e-50e9-40f7-8e8b-e4a432d7f2b0/pr_82_admin_1791811848071.png) |
+| **TC-2: Creator Non-Admin** | HOD (`HOD@gmail.com`) | Non-admin creator (`requester_id = 167`); holds Approve, Reject, SendBack | **Hidden** | **Hidden** | **Hidden** | **YES**: `"You created this document. Ask your HOD or another approver to act on it."` | **PASS** | ![Creator PR 82](file:///C:/Users/New%20User/.gemini/antigravity-ide/brain/287c2b0e-50e9-40f7-8e8b-e4a432d7f2b0/pr_82_creator_1791812204139.png) |
+| **TC-3: Approve-Only User** | Uzair Baig (`uzairbaig040@gmail.com`) | Non-creator; `approve = all`, `reject = none`, `sendback = none` | **Visible** | **Hidden** | **Hidden** | **No** | **PASS** | ![Approve Only PR 82](file:///C:/Users/New%20User/.gemini/antigravity-ide/brain/287c2b0e-50e9-40f7-8e8b-e4a432d7f2b0/pr_82_approve_only_1791812704423.png) |
+| **TC-4: Reject-Only User** | Uzair Baig (`uzairbaig040@gmail.com`) | Non-creator; `approve = none`, `reject = all`, `sendback = none` | **Hidden** | **Hidden** | **Visible** | **No** | **PASS** | ![Reject Only PR 82](file:///C:/Users/New%20User/.gemini/antigravity-ide/brain/287c2b0e-50e9-40f7-8e8b-e4a432d7f2b0/pr_82_reject_only_1791812824176.png) |
+| **TC-5: No Permissions** | Uzair Baig (`uzairbaig040@gmail.com`) | Non-creator; `approve = none`, `reject = none`, `sendback = none` | **Hidden** | **Hidden** | **Hidden** | **No** | **PASS** | ![No Permissions PR 82](file:///C:/Users/New%20User/.gemini/antigravity-ide/brain/287c2b0e-50e9-40f7-8e8b-e4a432d7f2b0/pr_82_no_permissions_1791813027061.png) |
+
+---
+
+### 2. Backend Guard Direct Request Verification (CS, PO, Invoice, Payment)
+
+| Document Type | Endpoint / Method | User Condition | Expected Outcome | Actual Outcome | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **CS** | `ComparativeStatementController@approve` | Non-admin without `approve_comparative_statement` | 403 Forbidden | `403 Forbidden` | **PASS** |
+| **CS** | `ComparativeStatementController@reject` | Non-admin without `reject_comparative_statement` | 403 Forbidden | `403 Forbidden` | **PASS** |
+| **CS** | `ComparativeStatementController` (Approve/Reject) | Non-admin Creator (`prepared_by = user_id`) | Blocked with creator message | `"You created this document. Ask your HOD or another approver to act on it."` | **PASS** |
+| **PO** | `PurchaseOrderController@approve` | Non-admin without `approve_purchase_order` | 403 Forbidden | `403 Forbidden` | **PASS** |
+| **PO** | `PurchaseOrderController@reject` | Non-admin without `reject_purchase_order` | 403 Forbidden | `403 Forbidden` | **PASS** |
+| **PO** | `PurchaseOrderController` (Approve/Reject/SendBack)| Non-admin Creator (`added_by = user_id`) | Blocked with creator message | `"You created this document. Ask your HOD or another approver to act on it."` | **PASS** |
+| **Invoice** | `PurchaseInvoiceController@approve` | Non-admin without `approve_purchase_invoice` | 403 Forbidden | `403 Forbidden` | **PASS** |
+| **Invoice** | `PurchaseInvoiceController@reject` | Non-admin without `reject_purchase_invoice` | 403 Forbidden | `403 Forbidden` | **PASS** |
+| **Invoice** | `PurchaseInvoiceController` (Approve/Reject/SendBack)| Non-admin Creator (`added_by = user_id`) | Blocked with creator message | `"You created this document. Ask your HOD or another approver to act on it."` | **PASS** |
+| **Payment** | `PaymentVoucherController@approve` | Non-admin without `approve_procurement_payment` | 403 Forbidden | `403 Forbidden` | **PASS** |
+| **Payment** | `PaymentVoucherController@reject` | Non-admin without `reject_procurement_payment` | 403 Forbidden | `403 Forbidden` | **PASS** |
+| **Payment** | `PaymentVoucherController` (Approve/Reject/SendBack)| Non-admin Creator (`added_by = user_id`) | Blocked with creator message | `"You created this document. Ask your HOD or another approver to act on it."` | **PASS** |
+| **All Types** | All 5 Controllers | Admin role | Admin bypasses creator check and permissions | Execution proceeds without 403 or creator error | **PASS** |
+
+---
+
+## Step 2: Test Results
+
+Test file updated: [`tests/Feature/Phase4RbacAndApprovalsTest.php`](file:///c:/wamp64/www/pms_badar/tests/Feature/Phase4RbacAndApprovalsTest.php)
+* **Assertions Updated:**
+  - Standardized assertion text in `test_requester_cannot_self_approve_pr_po_cs_invoice_payment()` (lines 97, 107, 117, 127, 137) from `'cannot approve it'` to `'You created this document'`.
+* **New Test Method Added (`test_independent_approval_permissions_and_creator_blocking`, lines 288–354):**
+  1. Asserts Admin passes all actions unconditionally.
+  2. Asserts creator (non-admin) is blocked on every action with `"You created this document. Ask your HOD or another approver to act on it."`.
+  3. Asserts user without `reject_purchase_requisition` receives 403 Forbidden on reject.
+  4. Asserts user without `sendback_purchase_requisition` receives 403 Forbidden on send-back.
+  5. Asserts user without `approve_purchase_requisition` receives 403 Forbidden on approve.
+* **PHP Syntax Validation:** `No syntax errors detected in tests/Feature/Phase4RbacAndApprovalsTest.php`.
+* **Live DB Safety Constraint:** In compliance with the prompt mandate, `php artisan test` was **not run** against the live production MySQL database.
+
+---
+
+## Step 3: Documentation Updates & Sentence List
+
+### 1. Documentation Files Updated
+* [`PROCUREMENT_UNDERSTAND/CONTEXT.md:273-289`](file:///c:/wamp64/www/pms_badar/PROCUREMENT_UNDERSTAND/CONTEXT.md#L273-L289): Added Section 9.3 documenting the 31 distinct permissions, the independent UI button rules, and controller backend guards.
+* [`PROCUREMENT_UNDERSTAND/PROGRESS_LOG.md:251-280`](file:///c:/wamp64/www/pms_badar/PROCUREMENT_UNDERSTAND/PROGRESS_LOG.md#L251-L280): Added 2026-10-12 18:30 log entry recording the complete audit, migration, view/controller fixes, and test updates.
+* [`PROCUREMENT_UNDERSTAND/Self_Aprroval_AdminsRights.md:269-295`](file:///c:/wamp64/www/pms_badar/PROCUREMENT_UNDERSTAND/Self_Aprroval_AdminsRights.md#L269-L295): Added Section 8 detailing granular permission separation, the exact creator message, and independent button evaluation rules.
+
+---
+
+### 2. Sentences in `SUPERVISOR_REPORT_SUBMIT.md` About Approvals/Buttons/Permissions
+*(Extracted verbatim for your personal review and editing; no edits made to this file)*
+
+1. **Line 15:**
+   > "Approvals use the existing Roles & Permissions, with multi-step approval matrices and a rule that the creator of a document cannot approve it."
+2. **Line 42:**
+   > "The HOD approves it (status moves from pending_hod to pending_store)."
+3. **Line 43:**
+   > "The store manager approves and issues the items. Stock is reduced at this final step."
+4. **Line 49:**
+   > "The adjustment changes stock only after an Admin or manager approves it, and it is written to the ledger as an adjustment."
+5. **Line 69:**
+   > "The procurement chain is: PR → Approval → RFQ → Vendor Quotation → Comparative Statement → PO (with approval) → GRN → Quality Inspection → Purchase Invoice → Payment → Closing."
+6. **Lines 81–83:**
+   > "- **Who:** a user who holds the Approve PR permission (the department HOD or a designated approver)."
+   > "- **How:** approval runs through the approval matrix. If the matrix has several steps, each approval moves the PR to the next step; the last approval sets the status to approved. Every action is stored in the approval history."
+   > "- **Controls:** the creator or requester cannot approve their own PR. Rejection releases the budget hold."
+7. **Line 103:**
+   > "The officer records the recommended vendor and notes, then submits the CS for approval."
+8. **Line 109:**
+   > "- **Who:** procurement officer creates; approvers approve."
+9. **Line 112:**
+   > "- **Approval:** the PO goes through the approval matrix, with steps depending on the PO amount. On final approval the budget is consumed: the PR hold is released and the PO amount is charged to the department budget."
+10. **Line 137:**
+    > "The invoice then goes through approval."
+11. **Line 142:**
+    > "- **Who:** accounts officer creates; finance approvers approve."
+12. **Line 144:**
+    > "approval follows an amount-based matrix. After payment the invoice balance is reduced and outstanding and aging are tracked."
+13. **Lines 222–236 (Section 11 Table & Notes):**
+    > "Approvals use the existing Roles & Permissions screen. A user can approve only if the relevant permission is given by the Admin. No new roles were created."
+    > "Purchase Requisition | Any employee | Approve PR permission (HOD or designated approver) | Multi-step matrix; creator cannot approve own PR | Rejection marks the PR rejected and releases the budget hold"
+    > "Comparative Statement | Procurement officer | Approver with CS permission | Matrix; preparer cannot approve own CS | Send back with remarks"
+    > "Purchase Order | Procurement officer | Approve PO permission | Amount-based matrix; creator cannot approve | Reject or send back for rate edit"
+    > "Purchase Invoice | Accounts officer | Invoice management permission | Three-way match then approval; creator cannot approve | Reject blocks payment; send back for correction"
+    > "Payment Voucher | Accounts officer | Approve payment permission | Amount-based matrix; creator cannot approve | Reject or send back"
+    > "Every approval, rejection and send-back is stored in an approval history with user, time and remarks."
+14. **Line 271:**
+    > "Approval popup on PR | If an approval is refused (for example by the rule that a creator cannot approve their own PR), the screen shows a confusing popup and the Approve button stays. The approval rule itself works as designed. | Open, small UI fix"
+15. **Line 287:**
+    > "Complete approval history and field-level audit logs are kept."
+16. **Line 288:**
+    > "Scheduled alerts cover pending approvals, delivery due, payment due and contract expiry."

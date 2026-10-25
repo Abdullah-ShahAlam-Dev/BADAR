@@ -1,0 +1,121 @@
+## Objective
+
+Existing Worksuite Laravel + Blade application mein **sirf 1 selected page ko Vue.js mein migrate karna hai using Inertia.js**.
+
+Full project ko Vue/Inertia mein migrate nahi karna. Existing application architecture aur baqi Blade pages as-is rehni chahiye.
+
+## Technical Requirements
+
+### 1. Vue.js + Inertia.js
+
+* Selected page ko Vue.js component mein migrate karna hai.
+* Page ko Laravel ke andar **Inertia.js** ke through render karna hai.
+* Vue ko separate server/application ke taur par run nahi karna.
+* Existing Laravel application hi frontend aur backend dono serve karegi.
+
+### 2. Existing Backend ko Reuse Karna
+
+* Existing Laravel controller, models, services, repositories aur business logic ko maximum possible extent tak reuse karna hai.
+* Existing backend logic ko unnecessarily rewrite nahi karna.
+* New REST API architecture create nahi karni.
+* Axios/fetch based separate API layer sirf tab create ki jaye jab technically unavoidable ho.
+* Required data Laravel controller se Inertia props ke through Vue component ko provide kiya jaye.
+
+### 3. Controller Changes
+
+Existing controller ko unnecessarily disturb nahi karna.
+
+Current Blade response:
+
+```php
+return view('page.index', $data);
+```
+
+ko required case mein Inertia response mein convert kiya ja sakta hai:
+
+```php
+return Inertia::render('Page/Index', $data);
+```
+
+Existing queries, authorization, validation aur business logic ko preserve karna hai.
+
+### 4. Page Functionality
+
+Migrated Vue page mein existing page ki tamam relevant functionality maintain honi chahiye, including:
+
+* Forms
+* Validation
+* Search
+* Filters
+* Sorting
+* Pagination
+* Modals
+* Dropdowns
+* AJAX interactions
+* Permissions
+* Status changes
+* CRUD actions
+
+Jo functionality current page mein available hai, migration ke baad bhi properly work karni chahiye.
+
+### 5. UI / Design
+
+* Existing Worksuite UI/design ko maintain karna hai.
+* Page ka layout unnecessarily change nahi karna.
+* Existing theme/components/styles ko reuse karna hai wherever possible.
+* Desktop aur mobile responsive behavior maintain karna hai.
+
+### 6. Routing
+
+* Existing Laravel route ko preferably maintain karna hai.
+* New frontend routing/SPA routing introduce nahi karni.
+* Inertia page Laravel route/controller ke through accessible honi chahiye.
+
+### 7. Data Handling
+
+* Required data Laravel controller se Inertia props ke through Vue ko pass kiya jaye.
+* Existing models/queries ko reuse kiya jaye.
+* Duplicate business logic Vue mein nahi likhni.
+* Sensitive/internal backend data frontend ko expose nahi karna.
+
+### 8. Scope Control
+
+**STRICTLY ONE PAGE ONLY.**
+
+Developer ko:
+
+* Full Worksuite migration nahi karni.
+* Baqi Blade pages ko Vue mein convert nahi karna.
+* Complete REST API layer nahi banani.
+* Separate Vue application/server nahi banana.
+* Existing backend architecture ko unnecessarily refactor nahi karna.
+
+### 9. Code Quality
+
+* Vue component clean aur maintainable hona chahiye.
+* Components ko unnecessarily monolithic na banaya jaye.
+* Existing project coding conventions follow ki jayein.
+* Duplicate code avoid kiya jaye.
+* Console errors/warnings nahi hone chahiye.
+* Production build successfully complete hona chahiye.
+
+## Acceptance Criteria
+
+Task complete tab consider hoga jab:
+
+1. Selected page successfully Vue.js + Inertia.js par run kare.
+2. Page existing Laravel application ke andar hi serve ho.
+3. Separate Vue/Node production server ki requirement na ho.
+4. Existing controller/business logic maximum possible extent tak reuse ho.
+5. Existing page ki functionality preserve ho.
+6. Existing permissions/authentication preserve hon.
+7. Existing UI/design aur responsiveness maintain ho.
+8. Required data Inertia props ke through properly load ho.
+9. Baqi Worksuite pages/features unaffected rahen.
+10. No major console, runtime ya build errors hon.
+
+## Important Note
+
+**Developer should first inspect the existing Worksuite/Laravel version and frontend setup before implementation. If Inertia.js is not already installed, install and configure it with the minimum required project changes.**
+
+The implementation should remain **incremental and isolated to the selected page**.

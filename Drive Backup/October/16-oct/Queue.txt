@@ -1,0 +1,19 @@
+http://127.0.0.1:8000/account/procurement/budgets
+is pr Allocate button waly otpion se jo mein al;locate kr raha hu tw kia ye whein same cheez hi jo 
+is page pr approval tab ara hi ?
+http://127.0.0.1:8000/account/procurement/settings
+
+ye check kro agr tw  dono samee cheez hi means whnn se jo Allocate budget ka specdials rights
+==============================================================
+http://127.0.0.1:8000/account/procurement/document-chain
+
+is pr OWNED PR check krna hi sbkii kio arein hi even ye PR ki page se ara hi but sbb records kio arein hi ?
+
+
+===========================================================
+
+Workorder ki trha Z index issues Pr create kli popup pr bhi  agayaa hi 
+
+
+
+2nd ye ki bhai tune claude ki instracutioon ko  kse samjha tha  for dahboard  i wanna ki bhai procurment dashbaord jo haina apna iskoo tmm module se parently on off krlenge iska apnee koi child  se on off na hu means all child like pr rfq off hune pr  if module procurment on hain tw  dahbaord  on huna chayien na 

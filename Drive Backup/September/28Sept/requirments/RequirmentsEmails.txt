@@ -1,0 +1,561 @@
+Procurement Module Complete Flow
+Objective
+Procurement Module ka purpose company ki purchasing process ko properly manage karna hy from request till payment & delivery.
+
+Flow:
+
+Department Request → Approval → RFQ → Quotation Comparison → Purchase Order → Goods Receive → Invoice → Payment
+
+1. Vendor Management
+Vendor Master
+Sab vendors ka complete record maintain hoga.
+
+Fields
+Vendor Code
+Vendor Name
+Company Name
+NTN / STRN
+Contact Person
+Phone
+Email
+Address
+City
+Country
+Category
+Bank Details
+Payment Terms
+Status
+Features
+✔ Vendor Documents Upload
+
+✔ Blacklist Vendor Option
+
+✔ Vendor Performance Tracking
+
+✔ Vendor Rating System
+
+2. Item / Product Master
+Centralized product database.
+
+Fields
+Product Code
+Product Name
+Category
+Brand
+Unit
+Description
+Minimum Stock
+Preferred Vendor
+Controls
+✔ Duplicate Product Block
+
+✔ Store Controlled Product Creation
+
+3. Purchase Requisition (PR)
+Departments apni required items ki request create karenge.
+
+Workflow
+Requester → HOD Approval → Procurement Department
+
+PR Fields
+PR Number
+Request Date
+Department
+Required Date
+Priority
+Item Details
+Quantity
+Remarks
+Attachment
+PR Status
+Draft
+Pending Approval
+Approved
+Rejected
+Converted to RFQ
+Closed
+Features
+✔ Multi Item Request
+
+✔ Attachment Support
+
+✔ Budget Check
+
+✔ Approval History
+
+4. Approval Workflow Engine
+Dynamic approval system.
+
+Example Flow
+Requester → HOD → Finance → Procurement Manager
+
+Features
+✔ Multi Level Approval
+
+✔ Approval by Amount
+
+✔ Send Back Option
+
+✔ Escalation System
+
+✔ Email Notifications
+
+5. RFQ (Request For Quotation)
+Procurement vendors se quotations mangwaye ga.
+
+RFQ Fields
+RFQ Number
+PR Reference
+Vendor List
+Items
+Required Date
+Terms & Conditions
+Features
+✔ Multiple Vendors
+
+✔ Email RFQ
+
+✔ Vendor Portal Option
+
+✔ RFQ Deadline
+
+6. Vendor Quotation Module
+Vendor quotations enter hongi.
+
+Fields
+Vendor
+RFQ Reference
+Item
+Unit Price
+Qty
+Tax
+Delivery Time
+Warranty
+Payment Terms
+Features
+✔ Multiple Quotations Compare
+
+✔ Attachment Upload
+
+✔ Currency Support
+
+7. Comparative Statement (CS)
+System quotation comparison generate karega.
+
+Comparison Parameters
+Lowest Price
+Delivery Time
+Warranty
+Vendor Rating
+Previous Purchase History
+Features
+✔ Auto Lowest Price Highlight
+
+✔ Recommendation Section
+
+✔ Approval Workflow
+
+8. Purchase Order (PO)
+Approved quotation ke against PO issue hoga.
+
+PO Fields
+PO Number
+Vendor
+Delivery Address
+Items
+Qty
+Rate
+Tax
+Discount
+Total Amount
+Delivery Date
+Payment Terms
+PO Status
+Draft
+Approved
+Sent to Vendor
+Partial Received
+Fully Received
+Closed
+Cancelled
+Features
+✔ PDF PO Generate
+
+✔ Email Vendor
+
+✔ Partial Delivery Support
+
+✔ Revision History
+
+9. Goods Receiving Note (GRN)
+Jab goods receive hon.
+
+Workflow
+Store Department Receive Karega
+
+GRN Fields
+GRN Number
+PO Reference
+Vendor
+Received Qty
+Rejected Qty
+Damage Qty
+Warehouse
+Features
+✔ Partial Receiving
+
+✔ Quality Inspection
+
+✔ Barcode Scanning
+
+✔ Auto Inventory Update
+
+Effects
+✔ Stock Increase
+
+✔ Inventory Ledger Update
+
+10. Quality Inspection
+Received items verify honge.
+
+Fields
+Inspection Status
+Accepted Qty
+Rejected Qty
+Remarks
+Status
+Passed
+Failed
+Partial Pass
+11. Purchase Invoice Module
+Vendor invoice entry.
+
+Fields
+Invoice Number
+Vendor
+PO Reference
+GRN Reference
+Invoice Date
+Tax
+Amount
+Features
+✔ Invoice Matching
+
+✔ Duplicate Invoice Check
+
+12. Payment Management
+Accounts Department payment release karega.
+
+Payment Types
+Advance Payment
+Partial Payment
+Full Payment
+Fields
+Payment Voucher
+Vendor
+Invoice Reference
+Payment Method
+Bank
+Amount
+Features
+✔ Outstanding Tracking
+
+✔ Aging Report
+
+✔ Payment Approval
+
+13. Contract Management
+Long term vendor agreements.
+
+Fields
+Contract Number
+Vendor
+Validity
+Renewal Date
+Terms
+14. Inventory Integration
+Procurement directly Inventory se connected hoga.
+
+Effects
+PO → GRN → Inventory Increase
+
+15. Budget Control
+Departments ka budget track hoga.
+
+Features
+✔ Budget Allocation
+
+✔ Budget Consumption
+
+✔ Over Budget Alert
+
+16. Approval Matrix
+PR Approval
+Requester → HOD
+
+RFQ Approval
+Procurement Manager
+
+PO Approval
+Finance → Management
+
+Payment Approval
+Accounts → Finance Head
+
+17. Reports
+Procurement Reports
+PR Report
+RFQ Report
+PO Report
+GRN Report
+Vendor Comparison
+Financial Reports
+Pending Payments
+Vendor Ledger
+Purchase Summary
+Inventory Reports
+Received Stock
+Pending Deliveries
+Vendor Reports
+Vendor Performance
+Delivery Delays
+Purchase History
+18. Notifications & Alerts
+✔ Pending Approval Alert
+
+✔ PO Delivery Due Alert
+
+✔ GRN Pending Alert
+
+✔ Payment Due Alert
+
+✔ Contract Expiry Alert
+
+19. Roles & Permissions
+Admin
+Full Access
+
+Requester
+Create PR
+
+HOD
+Approve Requests
+
+Procurement Officer
+RFQ / PO Management
+
+Store Department
+GRN / Inventory
+
+Finance
+Budget & Payment
+
+Auditor
+Reports Only
+
+20. Important Controls
+✔ Duplicate PO Block
+
+✔ Duplicate Invoice Block
+
+✔ Negative Stock Block
+
+✔ Audit Logs Maintain
+
+✔ Approval History Maintain
+
+✔ Every Transaction Traceable
+
+✔ Attachment Support
+
+✔ Revision Tracking
+
+✔ Partial Receiving Support
+
+✔ Partial Payment Support
+
+21. Complete Procurement Flow
+Department Request
+
+↓
+
+HOD Approval
+
+↓
+
+Procurement Review
+
+↓
+
+RFQ Creation
+
+↓
+
+Vendor Quotations
+
+↓
+
+Quotation Comparison
+
+↓
+
+PO Approval
+
+↓
+
+PO Issued
+
+↓
+
+Goods Receive (GRN)
+
+↓
+
+Quality Inspection
+
+↓
+
+Invoice Entry
+
+↓
+
+Payment Process
+
+↓
+
+PO Closed
+
+System me tamam documents ka proper reference-based relation maintain hona chahiye taa ke har transaction traceable ho aur ek document se dusre document ka complete linkage available ho.
+
+Requirement
+Har module/document ka unique reference number hoga aur next document previous document ke reference ke against create hoga.
+
+Example Procurement Flow
+PR-0001
+
+↓
+
+RFQ-0001 (Against PR-0001)
+
+↓
+
+PO-0001 (Against RFQ-0001)
+
+↓
+
+GRN-0001 (Against PO-0001)
+
+↓
+
+INV-0001 (Against GRN-0001)
+
+↓
+
+PAY-0001 (Against INV-0001)
+
+Relation Mechanism
+Parent Child Relation
+Har document me:
+
+Parent Document Type
+Parent Document ID
+Parent Reference Number
+save hoga.
+
+Example
+Purchase Order Table
+po_id
+po_number
+rfq_id
+rfq_number
+GRN Table
+grn_id
+grn_number
+po_id
+po_number
+Payment Table
+payment_id
+invoice_id
+System Features
+1. Complete Traceability
+User kisi bhi document ko open kare to:
+
+Previous document
+Next document
+Complete chain
+show honi chahiye.
+
+2. Reference Navigation
+User directly:
+
+PR → RFQ → PO → GRN → Invoice → Payment
+
+open kar sake.
+
+3. Partial Relation Support
+Aik PO se multiple GRNs ban sakte hain.
+
+Aik Invoice multiple GRNs ke against ho sakti hy.
+
+4. Document Status Auto Update
+Example
+Agar:
+
+PO quantity 100 hy
+GRN me 60 receive hui
+To PO Status:
+
+✔ Partial Received
+
+Remaining:
+
+✔ 40 Pending
+
+5. Closing Control
+Document tab tak close na ho:
+
+Jab tak next process complete na ho
+Ya authorized settlement na ho
+Gate Pass Relation Example
+Outward Gate Pass
+GP-OUT-001
+
+Return Entry
+GP-RET-001
+
+Relation:
+
+parent_gatepass_id
+parent_gatepass_number
+System track kare:
+
+✔ Kon sa item kis Gate Pass se gaya
+
+✔ Kis Return document se wapis aya
+
+✔ Pending qty kitni hy
+
+UI Requirements
+Document Screen Pe
+Related Documents Tab
+Parent Document
+Child Documents
+Linked Transactions
+Audit & Reporting
+Reports
+Document Flow Report
+Pending Relation Report
+Open vs Closed Documents
+Missing Return Items
+Important Controls
+✔ Invalid Reference Allowed Na Ho
+
+✔ Deleted Document ka Relation Break Na Ho
+
+✔ Quantity Validation Ho
+
+✔ Partial Relation Supported Ho
+
+✔ Complete Audit Trail Maintain Ho
+
+✔ One Click Document Tracking Ho

@@ -1,0 +1,364 @@
+Viewed DemandRequest.php:170-231
+Viewed DemandRequestItem.php:1-100
+Viewed DemandRequestItem.php:100-137
+Viewed DemandRequestController.php:270-300
+Searched for "canIssue"
+Viewed show.blade.php:40-90
+Searched for "issueStockModal"
+Viewed show.blade.php:550-740
+Viewed show.blade.php:450-550
+Viewed issue_stock_modal.blade.php:1-99
+Viewed DemandRequestFulfillmentService.php:1-100
+Viewed DemandRequestToPrService.php:1-100
+Viewed DemandRequestToPrService.php:101-145
+Searched for "prefillItems"
+Viewed create.blade.php:150-220
+Viewed PurchaseRequisitionController.php:100-135
+Ran command: `php artisan tinker --execute="`$dr = Modules\Procurement\Entities\DemandRequest::where('dr_number', 'DR-00011')->with(['items.product'])->first(); echo 'DR: ' . `$dr->dr_number . ' Status: ' . `$dr->status . ' Warehouse: ' . `$dr->warehouse_id . PHP_EOL; foreach (`$dr->items as `$i) { `$stock = DB::table('inventory_product_warehouse')->where('warehouse_id', `$dr->warehouse_id)->where('product_id', `$i->product_id)->value('current_stock'); echo 'Item: ' . `$i->item_name . ' Demanded: ' . `$i->quantity_demanded . ' Issued: ' . `$i->quantity_issued . ' Stock: ' . (`$stock ?? 'none') . ' CoveredPR: ' . `$i->quantity_covered_by_pr . ' Uncovered: ' . `$i->uncovered_quantity . PHP_EOL; }"`
+Searched for "canIssue"
+Searched for "canCreatePr"
+Viewed show.blade.php:250-275
+Searched for "uncovered_quantity"
+Searched for "uncovered"
+Searched for "3.4"
+Searched for "Coverage Checklist"
+Viewed DR_ROADMAP.md:780-850
+Searched for "Phase 5"
+Searched for "Phase 5"
+Viewed DR_ROADMAP.md:1-100
+Viewed DR_ROADMAP.md:200-300
+Viewed DR_ROADMAP.md:301-450
+Viewed DR_ROADMAP.md:550-750
+Viewed DemandRequestItem.php:85-110
+Ran command: `git status`
+Viewed DemandRequestItem.php:1-137
+Viewed DemandRequest.php:170-231
+Searched for "inventory_product_warehouse"
+Viewed DemandRequestController.php:145-325
+Viewed DemandRequestController.php:326-375
+Viewed show.blade.php:1-100
+Searched for "issue_stock_modal"
+Viewed issue_stock_modal.blade.php:1-99
+Viewed DemandRequestFulfillmentService.php:1-140
+Viewed PurchaseRequisitionController.php:100-160
+Viewed DemandRequestToPrService.php:1-140
+Viewed create.blade.php:145-200
+Searched for "canCreatePr"
+Searched for "3.4"
+Listed directory Requirments
+Searched for "Phase 5"
+Viewed DR_ROADMAP.md:1-50
+Viewed DR_ROADMAP.md:235-265
+Viewed DR_ROADMAP.md:355-385
+Viewed DR_ROADMAP.md:630-685
+Viewed DR_ROADMAP.md:790-835
+Edited DemandRequestItem.php
+Viewed DemandRequest.php:170-231
+Viewed DemandRequest.php:1-40
+Edited DemandRequest.php
+Viewed DemandRequest.php:180-232
+Edited DemandRequest.php
+Viewed DemandRequestController.php:280-308
+Edited DemandRequestController.php
+Viewed issue_stock_modal.blade.php:25-85
+Edited issue_stock_modal.blade.php
+Viewed DemandRequestFulfillmentService.php:50-80
+Edited DemandRequestFulfillmentService.php
+Viewed PurchaseRequisitionController.php:100-135
+Edited PurchaseRequisitionController.php
+Viewed DemandRequestToPrService.php:20-55
+Viewed DemandRequestToPrService.php:80-135
+Edited DemandRequestToPrService.php
+Viewed DemandRequestToPrService.php:80-135
+Edited DemandRequestToPrService.php
+Viewed create.blade.php:150-180
+Searched for "uncovered_quantity"
+Edited create.blade.php
+Viewed DR_ROADMAP.md:245-258
+Viewed DR_ROADMAP.md:355-375
+Viewed DR_ROADMAP.md:630-685
+Viewed DR_ROADMAP.md:800-825
+Edited DR_ROADMAP.md
+Viewed DR_ROADMAP.md:248-254
+Edited DR_ROADMAP.md
+Ran command: `powershell -Command "(Get-Content -Raw 'C:\Users\New User\Desktop\Abdullah\New folder\Requirments\DR_ROADMAP.md').Contains(\"`r`n\")"`
+Ran command: `python -c "
+with open(r'C:\Users\New User\Desktop\Abdullah\New folder\Requirments\DR_ROADMAP.md', 'r', encoding='utf-8') as f:
+    c = f.read()
+print('CRLF in c:', '\r\n' in c)
+"`
+Ran command: `php -r "echo file_exists('C:/Users/New User/Desktop/Abdullah/New folder/Requirments/DR_ROADMAP.md') ? 'YES' : 'NO';"`
+Ran command: `php -r "$c = file_get_contents('C:/Users/New User/Desktop/Abdullah/New folder/Requirments/DR_ROADMAP.md'); echo strpos($c, \"\r\n\") !== false ? 'HAS_CRLF' : 'NO_CRLF';"`
+Ran command: `php -r "`$c = file_get_contents('C:/Users/New User/Desktop/Abdullah/New folder/Requirments/DR_ROADMAP.md'); echo strpos(`$c, \"\r\n\") !== false ? 'HAS_CRLF' : 'NO_CRLF';"`
+Created update_roadmap.php
+Ran command: `php "C:\Users\New User\.gemini\antigravity-ide\brain\b8013b54-0ffc-4b5c-9bc6-31b6fd77d051\scratch\update_roadmap.php"`
+Viewed DR_ROADMAP.md:245-255
+Created update_roadmap.php
+Ran command: `php "C:\Users\New User\.gemini\antigravity-ide\brain\b8013b54-0ffc-4b5c-9bc6-31b6fd77d051\scratch\update_roadmap.php"`
+Viewed DR_ROADMAP.md:245-255
+Viewed DR_ROADMAP.md:355-375
+Viewed DR_ROADMAP.md:630-680
+Viewed DR_ROADMAP.md:800-820
+Created test_dr_logic.php
+Ran command: `php "C:\Users\New User\.gemini\antigravity-ide\brain\b8013b54-0ffc-4b5c-9bc6-31b6fd77d051\scratch\test_dr_logic.php"`
+Edited test_dr_logic.php
+Ran command: `php "C:\Users\New User\.gemini\antigravity-ide\brain\b8013b54-0ffc-4b5c-9bc6-31b6fd77d051\scratch\test_dr_logic.php"`
+Viewed DemandRequestToPrService.php:130-180
+Viewed DemandRequestToPrService.php:181-215
+Viewed ProcurementPrItem.php:1-56
+Viewed DemandRequest.php:110-140
+Viewed DemandRequest.php:90-115
+Ran command: `php -r "
+require 'c:/wamp64/www/pms_badar/vendor/autoload.php';
+\$app = require_once 'c:/wamp64/www/pms_badar/bootstrap/app.php';
+\$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+\$dr = Modules\Procurement\Entities\DemandRequest::where('dr_number', 'DR-00011')->first();
+\$admin = App\Models\User::whereHas('roles', fn(\$q) => \$q->where('name', 'admin'))->first();
+echo 'DR company_id: ' . \$dr->company_id . PHP_EOL;
+echo 'Admin company_id: ' . \$admin->company_id . PHP_EOL;
+echo 'company() helper: ' . (company() ? company()->id : 'NULL') . PHP_EOL;
+"`
+Viewed DemandRequestToPrService.php:215-255
+Edited test_dr_logic.php
+Ran command: `php "C:\Users\New User\.gemini\antigravity-ide\brain\b8013b54-0ffc-4b5c-9bc6-31b6fd77d051\scratch\test_dr_logic.php"`
+Viewed DemandRequest.php:15-45
+Viewed DemandRequestItem.php:20-35
+Edited DemandRequest.php
+Edited DemandRequestItem.php
+Ran command: `php "C:\Users\New User\.gemini\antigravity-ide\brain\b8013b54-0ffc-4b5c-9bc6-31b6fd77d051\scratch\test_dr_logic.php"`
+Edited test_dr_logic.php
+Ran command: `php "C:\Users\New User\.gemini\antigravity-ide\brain\b8013b54-0ffc-4b5c-9bc6-31b6fd77d051\scratch\test_dr_logic.php"`
+Edited test_dr_logic.php
+Ran command: `php "C:\Users\New User\.gemini\antigravity-ide\brain\b8013b54-0ffc-4b5c-9bc6-31b6fd77d051\scratch\test_dr_logic.php"`
+Ran command: `php -r "
+require 'c:/wamp64/www/pms_badar/vendor/autoload.php';
+\$app = require_once 'c:/wamp64/www/pms_badar/bootstrap/app.php';
+\$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+\$dr = Modules\Procurement\Entities\DemandRequest::with('items')->where('dr_number', 'DR-00011')->first();
+echo 'DR: ' . \$dr->dr_number . ' | Status: ' . \$dr->status . PHP_EOL;
+foreach (\$dr->items as \$i) {
+    echo 'Item: ' . \$i->item_name . ' | Demanded: ' . \$i->quantity_demanded . ' | Issued: ' . \$i->quantity_issued . PHP_EOL;
+}
+"`
+Ran command: `php artisan tinker --execute="\$dr = \Modules\Procurement\Entities\DemandRequest::with('items')->where('dr_number', 'DR-00011')->first(); echo 'DR: ' . \$dr->dr_number . ' | Status: ' . \$dr->status . ' | Demanded: ' . \$dr->items->first()->quantity_demanded . ' | Issued: ' . \$dr->items->first()->quantity_issued . PHP_EOL;"`
+Ran command: `php artisan tinker --execute="echo json_encode(DB::table('demand_requests')->where('dr_number', 'DR-00011')->first()); echo json_encode(DB::table('demand_request_items')->where('demand_request_id', 28)->get());"`
+Ran command: `php artisan tinker --execute="echo json_encode(DB::table('inventory_product_warehouse')->where('product_id', 3088)->where('warehouse_id', 2)->first());"`
+Ran command: `php artisan tinker --execute="\$dr = Modules\Procurement\Entities\DemandRequest::withItemMetrics()->find(28); \$admin = App\Models\User::first(); auth()->login(\$admin); \$dr->loadLiveWarehouseStock(); echo 'canIssue: ' . (\$dr->canIssue(\$admin) ? 'YES' : 'NO') . ' | canCreatePr: ' . (\$dr->canCreatePr(\$admin) ? 'YES' : 'NO') . ' | issuable: ' . \$dr->items->first()->issuable_quantity . ' | purchasable: ' . \$dr->items->first()->purchasable_quantity . PHP_EOL;"`
+Ran command: `php artisan tinker --execute="\$dr = Modules\\Procurement\\Entities\\DemandRequest::withItemMetrics()->find(28); \$dr->loadLiveWarehouseStock(); \$admin = App\\Models\\User::first(); auth()->login(\$admin); echo 'canIssue: ' . (\$dr->canIssue(\$admin) ? 'YES' : 'NO') . ' | canCreatePr: ' . (\$dr->canCreatePr(\$admin) ? 'YES' : 'NO') . ' | issuable: ' . \$dr->items->first()->issuable_quantity . ' | purchasable: ' . \$dr->items->first()->purchasable_quantity;"`
+Ran command: `powershell -Command "Remove-Item -Path 'C:\Users\New User\.gemini\antigravity-ide\brain\b8013b54-0ffc-4b5c-9bc6-31b6fd77d051\scratch\*' -Force -ErrorAction SilentlyContinue"`
+Ran command: `php artisan view:cache`
+Used tool: manage_task
+Used tool: schedule
+
+I am waiting for `php artisan view:cache` to complete.
+
+Used tool: manage_task
+Viewed task-4406.log
+Used tool: manage_task
+Used tool: manage_task
+Ran command: `php artisan view:cache`
+Used tool: schedule
+
+I am waiting for `php artisan view:cache` to finish.
+
+Used tool: manage_task
+Viewed task-4421.log
+Used tool: manage_task
+Listed directory views
+Used tool: manage_task
+Used tool: manage_task
+Ran command: `php artisan view:clear`
+Viewed task-4440.log
+Used tool: manage_task
+Ran command: `php artisan view:cache`
+Used tool: schedule
+
+I am waiting for `php artisan view:cache` to complete.
+
+Used tool: manage_task
+Ran command: `powershell -Command "(Get-ChildItem 'storage/framework/views').Count"`
+Used tool: manage_task
+Viewed task-4453.log:1-2
+Used tool: manage_task
+Used tool: schedule
+
+I am waiting for `php artisan view:cache` to complete.
+
+Used tool: manage_task
+Ran command: `(Get-ChildItem 'storage/framework/views').Count`
+Viewed task-4467.log:1-2
+Ran command: `php artisan view:clear`
+Ran command: `git status`
+Ran command: `powershell -Command "Get-ChildItem -Path 'C:\Users\New User\.gemini\antigravity-ide\brain\b8013b54-0ffc-4b5c-9bc6-31b6fd77d051\scratch' -ErrorAction SilentlyContinue"`
+Ran command: `git diff --stat`
+Ran command: `php -l Modules/Procurement/Entities/DemandRequest.php; php -l Modules/Procurement/Entities/DemandRequestItem.php; php -l Modules/Procurement/Http/Controllers/DemandRequestController.php; php -l Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php; php -l Modules/Procurement/Services/DemandRequestFulfillmentService.php; php -l Modules/Procurement/Services/DemandRequestToPrService.php`
+
+### STEP 1: AUDIT FINDINGS
+
+Here is the audit of where the current rules were located and which of them were ignoring live stock:
+
+1. **Issue Stock Button (`DemandRequest::canIssue`)**:
+   - **File & Lines**: [`Modules/Procurement/Entities/DemandRequest.php:193-208`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Entities/DemandRequest.php#L193-L208)
+   - **Current Rule**: Checked `$hasPermission && $eligibleStatus && $this->has_unissued_items`.
+   - **Assessment**: **IGNORED LIVE STOCK**. `has_unissued_items` ([lines 176-181](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Entities/DemandRequest.php#L176-L181)) only evaluated `remaining_quantity_to_issue > 0` (`demanded - issued > 0`). It never verified whether warehouse stock was available. Hence, on DR-00011 where stock was `0.00`, the button was displayed.
+
+2. **Create Purchase Request Button (`DemandRequest::canCreatePr`)**:
+   - **File & Lines**: [`Modules/Procurement/Entities/DemandRequest.php:213-229`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Entities/DemandRequest.php#L213-L229)
+   - **Current Rule**: Checked `$hasStorePermission && $hasPrAddPermission && $eligibleStatus && $this->has_uncovered_pr_items`.
+   - **Assessment**: **IGNORED LIVE STOCK**. `has_uncovered_pr_items` ([lines 183-188](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Entities/DemandRequest.php#L183-L188)) only evaluated `uncovered_quantity > 0` (`demanded - issued - coveredByPR > 0`). Even if the warehouse had 100% of the stock ready to issue, this returned `true` and offered the PR button.
+
+3. **Issue Stock Modal (Max per line & items listed)**:
+   - **File & Lines**: [`Modules/Procurement/Resources/views/dr/modals/issue_stock_modal.blade.php:32-79`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/modals/issue_stock_modal.blade.php#L32-L79)
+   - **Current Rule**: Calculated `$maxIssuable = min($liveStock, $remaining)`, but looped over **all items** (`@foreach($demandRequest->items as $item)`). For lines with `maxIssuable == 0`, it displayed disabled badges ("No Stock" or "Fully Issued") instead of filtering them out.
+   - **Assessment**: **PARTIALLY AWARE of live stock for max input, but failed to filter the list**: allowed items with `issuable == 0` to be rendered in the table.
+
+4. **PR Create Pre-Fill (Quantity & Max)**:
+   - **File & Lines**:
+     - [`Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php:120-122`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php#L120-L122)
+     - [`Modules/Procurement/Services/DemandRequestToPrService.php:40-42`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Services/DemandRequestToPrService.php#L40-L42)
+     - [`Modules/Procurement/Resources/views/pr/create.blade.php:153-175`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/pr/create.blade.php#L153-L175)
+   - **Current Rule**: Pre-populated line items using `$item->uncovered_quantity` (`demanded - issued - coveredByPR`), with input `value` and `max` set directly to `uncovered_quantity`.
+   - **Assessment**: **IGNORED LIVE STOCK**. Ignored whether warehouse stock already satisfied all or part of the demand.
+
+5. **Server-Side Checks**:
+   - **`DemandRequestFulfillmentService::issueStock`**:
+     - **File & Lines**: [`Modules/Procurement/Services/DemandRequestFulfillmentService.php:57-73`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Services/DemandRequestFulfillmentService.php#L57-L73)
+     - **Assessment**: Locked warehouse stock row and checked `$qtyToIssue > $availableStock` and `$qtyToIssue > $remainingToIssue`, but did not compute `issuable = min(need, stock)` upfront or reject when `issuable <= 0`.
+   - **`DemandRequestToPrService::createPrFromDr`**:
+     - **File & Lines**: [`Modules/Procurement/Services/DemandRequestToPrService.php:104-112`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Services/DemandRequestToPrService.php#L104-L112)
+     - **Assessment**: **IGNORED LIVE STOCK**. Re-checked only `$qty > $drItem->uncovered_quantity`. It did not check current warehouse stock under lock, permitting PR creation for items that the warehouse already had in stock.
+
+---
+
+### STEP 2: IMPLEMENTATION DETAILS
+
+1. **Centralized Formula Implementation in Entities**:
+   - Added `need_quantity`, `issuable_quantity`, and `purchasable_quantity` accessors to [`DemandRequestItem.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Entities/DemandRequestItem.php#L88-L124):
+     $$\text{need} = \max(0, \text{demanded} - \text{issued})$$
+     $$\text{issuable} = \min(\text{need}, \text{stock})$$
+     $$\text{purchasable} = \max(0, \text{need} - \text{stock} - \text{coveredByPR})$$
+   - Added single-query stock loader `loadLiveWarehouseStock()` to [`DemandRequest.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Entities/DemandRequest.php#L191-L220) which queries `inventory_product_warehouse` in **one database round-trip** for all distinct DR products.
+   - Updated `DemandRequest::canIssue()` to verify that status/permissions pass, unissued items remain, AND at least one item has `issuable_quantity > 0`.
+   - Updated `DemandRequest::canCreatePr()` to verify that status/both permissions pass AND at least one item has `purchasable_quantity > 0`.
+
+2. **Issue Stock Button, Modal & Fulfillment Service**:
+   - In [`DemandRequestController::show`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/DemandRequestController.php#L285-L290), replaced per-action and manual queries with `$this->demandRequest->loadLiveWarehouseStock()`, gating `$canIssue` and `$canCreatePr` with accurate live stock data.
+   - In [`issue_stock_modal.blade.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/modals/issue_stock_modal.blade.php#L32-L78), filtered lines to only items where `$item->issuable_quantity > 0` with input `max = $item->issuable_quantity`.
+   - In [`DemandRequestFulfillmentService::issueStock`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Services/DemandRequestFulfillmentService.php#L63-L80), calculated `$issuable = min($need, $availableStock)` under lock and rejected any issue request with quantity above `$issuable` or when `$issuable <= 0`.
+
+3. **Create Purchase Request Button, PR Create Form & Server Guard**:
+   - In [`PurchaseRequisitionController::create`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php#L114-L126) and [`DemandRequestToPrService::validateAndPrepareForPrCreate`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Services/DemandRequestToPrService.php#L35-L46), loaded live warehouse stock and filtered pre-filled items to only lines where `$item->purchasable_quantity > 0`.
+   - In [`pr/create.blade.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/pr/create.blade.php#L152-L175), set the pre-fill quantity, estimated total, and `max` input attribute to `$pItem->purchasable_quantity`.
+   - In [`DemandRequestToPrService::createPrFromDr`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Services/DemandRequestToPrService.php#L88-L135), locked `inventory_product_warehouse` rows for all items in one query inside the transaction, re-computed `$purchasable = $drItem->purchasable_quantity`, and rejected any item with `$purchasable <= 0` or `$qty > $purchasable`.
+
+4. **Preserved Existing Status Transition Logic**:
+   - DR status transitions after stock issuance (`completed`, `partially_issued`, `pending_purchase`) and after PR creation (`pending_purchase`) were left unchanged.
+
+5. **Updated Documentation in `DR_ROADMAP.md`**:
+   - Updated **Section 3.4** (lines 250-251), **Section 3.5** (lines 360-370), **Phase 5** (line 637), **Phase 6** (lines 668-679), and **Table 1 Coverage Checklist rows 17, 28, 32** to accurately reflect that PR generation and button visibility depend on purchasable shortage ($\max(0, \text{demanded} - \text{issued} - \text{stock} - \text{coveredByPR})$) and stock issuance depends on issuable stock ($\min(\text{need}, \text{stock})$).
+
+> Stock is not reserved between different DRs (known limitation, do not build anything for it).
+
+---
+
+### VERIFICATION RESULTS (TRANSACTION ROLLED BACK)
+
+Executed transaction-isolated verification test against DR-00011 (Demanded: 9.00, Item: "3 GANG SHEET / CLIPSOL"):
+
+```
+--- STARTING VERIFICATION TEST (WITH ROLLBACK) ---
+Authenticated as: Administrator (ID: 1)
+Loaded DR: DR-00011 (ID: 28, Status: pending_store_review, Warehouse: 2)
+Item: 3 GANG SHEET / CLIPSOL (ID: 26, Product ID: 3088, Demanded: 9.00, Issued: 0)
+
+[Case a] Stock 0, no PR:
+  Issue button visible: NO (HIDDEN) (issuable: 0)
+  PR button visible:    YES (VISIBLE) (purchasable: 9)
+  PR pre-fill quantity: 9
+
+[Case b] Stock 9 or more (setting stock = 10):
+  Issue button visible: YES (VISIBLE) (issuable: 9)
+  PR button visible:    NO (HIDDEN) (purchasable: 0)
+
+[Case c] Stock 4:
+  Issue button visible: YES (VISIBLE) (issuable max: 4)
+  PR button visible:    YES (VISIBLE) (purchasable pre-fill: 5)
+
+[Case d] After issuing 4 (stock 0, need 5):
+  DR Status: partially_issued, Issued: 4, Need: 5, Live Stock: 0
+  Issue button visible: NO (HIDDEN) (issuable: 0)
+  PR button visible:    YES (VISIBLE) (purchasable pre-fill: 5)
+
+[Case e] After a PR for 5 is saved:
+  PR create response: {"status":"success","message":"Purchase Requisition submitted for approval successfully against DR-00011.","redirectUrl":"http:\/\/127.0.0.1:8000\/account\/procurement\/pr\/137"}
+  DR Status: pending_purchase, Covered By PR: 5, Purchasable: 0
+  PR button visible:    NO (HIDDEN)
+  Issue button visible: NO (HIDDEN)
+
+[Case f] Stock arrives (+5 in warehouse):
+  Issue button visible: YES (VISIBLE) (max issuable: 5)
+  PR button visible:    NO (HIDDEN)
+  Issuing the remaining 5 stock...
+  DR Status after issue: completed (Total Issued: 9 / 9.00)
+
+[Case g] Crafted requests server-side rejection tests:
+  [g.1 Server Rejected Issue > Stock]: Cannot issue 5 for 'Crafted Product'. Maximum issuable quantity is 3 (need: 10, available stock: 3).
+  [g.2 Server Rejected Issue with 0 stock]: Cannot issue stock for 'Crafted Product'. Issuable quantity is 0.00 (need: 10, available stock: 0).
+  [g.3 Server Rejected PR > Purchasable Shortage]: Requested quantity (5) for 'Crafted Product' exceeds the purchasable shortage (3).
+  [g.4 Server Rejected PR with Purchasable = 0]: This Demand Request is not eligible for Purchase Requisition creation or all quantities have already been covered.
+
+ALL TEST CASES a) TO g) PASSED PERFECTLY!
+
+>>> TRANSACTION ROLLED BACK SUCCESSFULLY. Database left 100% unchanged. <<<
+```
+
+Verified DR-00011 in MySQL database immediately following test:
+- `id: 28, dr_number: DR-00011, status: pending_store_review, quantity_demanded: 9.00, quantity_issued: 0.00` (100% unchanged).
+
+---
+
+### COMMANDS RUN
+
+1. `php artisan view:cache` $\rightarrow$ `INFO Blade templates cached successfully.`
+2. `php artisan view:clear` $\rightarrow$ `INFO Compiled views cleared successfully.`
+
+---
+
+### MODIFIED FILES
+
+- [`Modules/Procurement/Entities/DemandRequest.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Entities/DemandRequest.php) *(OLD file)*: Added `loadLiveWarehouseStock()` and updated `canIssue()` / `canCreatePr()`.
+- [`Modules/Procurement/Entities/DemandRequestItem.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Entities/DemandRequestItem.php) *(OLD file)*: Added `live_warehouse_stock`, `need_quantity`, `issuable_quantity`, and `purchasable_quantity`.
+- [`Modules/Procurement/Http/Controllers/DemandRequestController.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/DemandRequestController.php) *(OLD file)*: Updated `show()` to load live stock in single query before checking buttons.
+- [`Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php) *(OLD file)*: Updated `create()` to load live stock and filter prefill items to `purchasable_quantity > 0`.
+- [`Modules/Procurement/Resources/views/dr/modals/issue_stock_modal.blade.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/modals/issue_stock_modal.blade.php) *(OLD file)*: Modal now lists only lines with `issuable_quantity > 0` and sets input max to `issuable_quantity`.
+- [`Modules/Procurement/Resources/views/pr/create.blade.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/pr/create.blade.php) *(OLD file)*: Pre-fill input value, max, and estimated total updated to `purchasable_quantity`.
+- [`Modules/Procurement/Services/DemandRequestFulfillmentService.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Services/DemandRequestFulfillmentService.php) *(OLD file)*: Rejects any issue with quantity above `issuable` or when `issuable <= 0` under row lock.
+- [`Modules/Procurement/Services/DemandRequestToPrService.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Services/DemandRequestToPrService.php) *(OLD file)*: Locks warehouse stock in one query and rejects any PR creation above purchasable shortage or with purchasable = 0.
+- [`C:\Users\New User\Desktop\Abdullah\New folder\Requirments\DR_ROADMAP.md`](file:///C:/Users/New%20User/Desktop/Abdullah/New%20folder/Requirments/DR_ROADMAP.md) *(OLD file outside project)*: Updated Sections 3.4, 3.5, Phase 5, Phase 6, and Table 1 Checklist rows 17, 28, 32.
+
+*Scratch files outside the project in `brain/scratch/` were deleted.*
+
+---
+
+### GIT STATUS
+
+```
+On branch procurement-module
+Your branch is up to date with 'origin/procurement-module'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   Modules/Procurement/Entities/DemandRequest.php
+	modified:   Modules/Procurement/Entities/DemandRequestItem.php
+	modified:   Modules/Procurement/Http/Controllers/DemandRequestController.php
+	modified:   Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php
+	modified:   Modules/Procurement/Resources/views/dr/modals/issue_stock_modal.blade.php
+	modified:   Modules/Procurement/Resources/views/pr/create.blade.php
+	modified:   Modules/Procurement/Services/DemandRequestFulfillmentService.php
+	modified:   Modules/Procurement/Services/DemandRequestToPrService.php
+
+no changes added to commit (use "git add" and/or "git commit -a")
+```
+
+Phase 7 has not been started. No git commits or pushes were run. Standing by for your instructions.

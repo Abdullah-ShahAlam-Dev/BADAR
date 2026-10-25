@@ -1,0 +1,17 @@
+Worksuite Component Lagane ke baad kya hoga:
+Exact Boundary Lock: Dropdown ka menu input box ki chaorai (width) se 1 pixel bhi bahar nahi niklega.
+Auto Truncation (...): COMPUTERS AND PRINTERS jese lambe naam automatically COMPUTERS AND PR... ban kar input field ke andar fit ho jayenge.
+Hover Tooltip Active: Jab user kisi option par mouse le jayega, to poora naam tooltip mein show hoga.
+Live Search Bar: Dropdown ke andar chhota sa search bar bhi aa jayega jis se category/store dhoondna aur asaan ho jayega.
+
+
+
+FOR CHILD transfer titlte attribute to call hover 
+$(document).on('mouseenter', '#createPoForm .bootstrap-select .dropdown-menu li a', function () {
+    if (!$(this).attr('title')) {
+        var fullText = $(this).find('span.text').text().trim();
+        if (fullText) {
+            $(this).attr('title', fullText); // Native browser title attribute!
+        }
+    }
+});

@@ -1,0 +1,3 @@
+http://127.0.0.1:8000/account/procurement/rfq/33
+
+is mein check kroo men gtest kr raha tha  tw pata chla mul;ti quotes enter hi nhi kr raha system

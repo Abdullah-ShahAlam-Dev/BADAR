@@ -1,0 +1,5 @@
+in prodcut Create
+
+Brand 
+Minimum Stock
+Preferred Vendor

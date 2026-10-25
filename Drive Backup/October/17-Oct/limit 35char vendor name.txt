@@ -1,0 +1,5 @@
+$vendor->vendor_name 
+
+chnaged to 
+
+\Illuminate\Support\Str::limit($vendor->vendor_name, 35)

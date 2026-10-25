@@ -1,0 +1,21 @@
+Cs mein approve and reject hi send beck nhi ok, ye theek hi i guess huna bhi nhi chyein bcz  send back yaa nhi hurta logicalaly ki prioce a comapre kr ki direct approve krengee
+http://127.0.0.1:8000/account/procurement/po/100 sirf authorize hi ok means reject bhi nih ye account departmenet dekheega mere accoiding ok, abb yahn reject ka option huna chyein ya nhi kahir iskoo dkeh lengee agr need huge tw baad mein laaga dengee ok
+
+filhaal nhi hi tw bhi koi msla nhi 
+
+
+
+Ye dono audits useful hain aur ek **naya inconsistency pakadti hain** jo pehle discuss nahi hui thi:
+
+**Naya masla jo yahan nikla:** Pehle hamne Reject aur Send Back ko "sirf PR" tak check kiya tha, lekin ab dekh rahe hain ke:
+- **CS** mein sirf **Approve + Reject** hai, Send Back nahi.
+- **PO, Invoice, Payment** mein sirf **Approve** hai — Reject bhi nahi, Send Back bhi nahi.
+
+Ye teen possibilities ban sakti hain:
+1. **Design ka hissa hai** — jaise PO ek baar "Authorize" ho gaya to usko reject karne ka matlab nahi, usko cancel/close karna hi tareeqa hai. Email mein bhi PO ka alag "Revision History" feature tha, shayad reject ki jagah revision/resend ka flow hai.
+2. **Adhoora development hai** — kisi ne PR/CS tak Reject/Send Back implement kiya, baaki documents mein time ki kami se nahi kiya.
+3. **Galat assumption hai ke zaroorat nahi** — lekin asal mein zaroorat hai (jaise agar vendor PO ka rate maan hi na kare, to officer ko PO reject/send-back karne ka option chahiye).
+
+**Ye abhi decide mat karo khud — lead se pooch lo, kyunki ye tumhare scope se bahar ka design decision hai.** Email dobara dekho (section 8: PO Status list mein `Draft, Approved, Sent to Vendor, Partial Received, Fully Received, Closed, Cancelled` hai — **Rejected status email mein hi nahi hai PO ke liye!**). Yaani ye **email ke mutabiq sahi hai** — PO reject nahi hota, cancel hota hai. Invoice aur Payment ke liye bhi email dobara check karo (section 11, 12), agar unka koi "rejected" status likha hi nahi hai to yehi design intentional hai.
+
+**Short answer:** ye abhi tumhare liye "bug" nahi, "samajhne wali cheez" hai — jaisa tumne khud likha "for the knowledge sharing." Theek hai, is par koi fix prompt abhi mat bhejo. Pehle email ke statuses dobara dekh lo, phir agar confirm ho jaye ke reject/send-back genuinely missing hai jahan hona chahiye, tab chhota sa targeted prompt banayenge — abhi "approval wala kaam jo kal karwaya" (permission-based button visibility) ke saath isko mat mix karo, warna scope phir se phail jayega.

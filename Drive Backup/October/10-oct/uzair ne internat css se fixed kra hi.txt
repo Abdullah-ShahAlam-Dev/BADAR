@@ -1,0 +1,19 @@
+
+
+tasks/ajax/create.blade.php
+ye lagyaa hua hi devloper ne 
+
+{{-- PRODUCTS SECTION (WORK ORDER MODULE COMPATIBLE) --}}
+<style>
+    .task-product-row .bootstrap-select .dropdown-menu {
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+    .task-product-row .bootstrap-select .dropdown-menu li a span.text {
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        display: block !important;
+        max-width: 100% !important;
+    }
+</style>

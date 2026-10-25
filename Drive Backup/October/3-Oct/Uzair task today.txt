@@ -1,0 +1,21 @@
+Uzair KI REQUIRES STTUS KI ACCORDING 
+
+ko  column name change krn ahi  and ek UX ki andr Text ahyeiun jsee image mein hhi 
+
+
+inventory product pr hi
+
+
+Import & Export  chyein product page p bulk import krnee ko and ye already laga hu whein se reference le sktein hi on  this
+https://betapms.badarexposolutions.cloud/account/tasks
+
+
+
+
+another thing Quil js jo reports pr hi woo kio crash kr rhein hi ?
+
+on this page global 
+
+bootstrap ki js 
+on this url 3 jagha lgein hui thien 
+https://betapms.badarexposolutions.cloud/account/daily-reports/create

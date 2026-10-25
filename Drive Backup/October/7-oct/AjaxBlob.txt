@@ -1,0 +1,4 @@
+Apne Team Lead ko batane ke liye (Short & Solid Answer):
+Aap apne lead ko bas itna batayein:
+
+"Maine file export ke liye AJAX Blob (fetch API) implement kiya hai. Standard iframe ya window.location se humein accurately pata nahi chalta ke download kab complete hui, is liye humein fixed timeouts (e.g. 5 seconds) par rely karna parta tha jo badhi files ke liye fail ho jatay the. AJAX Blob ke zariye file background mein generate hoti hai (with credentials: same-origin for auth), aur button par loading spinner exactly tab tak ghoomta hai jab tak server 100% data bhej na de. Jaise hi file aati hai, hum JS se blob download trigger karte hain aur spinner band kar dete hain. Is se 0% page reload hota hai aur UX bilkul perfect rehta hai."

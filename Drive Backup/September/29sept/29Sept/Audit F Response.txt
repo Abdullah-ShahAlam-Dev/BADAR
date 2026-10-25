@@ -1,0 +1,198 @@
+Searched for "Schema::create('vendors'"
+Searched for "'vendors'"
+Viewed 2026_05_18_000002_create_work_order_tables.php:15-60
+Viewed 2026_09_27_000002_enhance_vendors_and_products_for_procurement.php:1-60
+Viewed 2026_09_28_000013_add_contact_person_and_country_id_to_vendors.php:1-40
+Searched for "'city'"
+Searched for "'city'"
+Listed directory vendors
+Listed directory ajax
+Viewed create.blade.php:1-140
+Viewed edit.blade.php:1-165
+Viewed table.blade.php:1-88
+Viewed index.blade.php:1-60
+Viewed index.blade.php:1-60
+Viewed show.blade.php:50-130
+Viewed show.blade.php:1-100
+Viewed show.blade.php:100-180
+Viewed show.blade.php:130-220
+Searched for "procurement.vendors"
+Searched for "procurement.vendors"
+Searched for "ProcurementVendor"
+Searched for "ProcurementVendor"
+Viewed ProcurementVendor.php:1-41
+Searched for "generateCode"
+Searched for "generateCode"
+Viewed Vendor.php:80-103
+Viewed StoreVendor.php:1-32
+Viewed UpdateVendor.php:1-32
+
+# AUDIT F: Single Vendor Master Consolidation Report
+
+> **Mode:** Strict READ-ONLY Audit. Kisi bhi file, migration, ya database record me koi tabdeeli nahi ki gayi hai.
+
+---
+
+## 1. Email Requirement Fields vs Database vs `/account/vendors` Screens
+
+| # | Required Vendor Master Field | `vendors` Table me Column? | `/account/vendors/create` & `edit` Form me? | `/account/vendors` Index Table me Column? | Status & Notes |
+|---|---|---|---|---|---|
+| **1** | **`vendor_code`** | ✅ `vendor_code` (varchar 50) | ✅ [ajax/create:10](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/create.blade.php#L10), [ajax/edit:10](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/edit.blade.php#L10) | ✅ [ajax/table:21](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/table.blade.php#L21) (`Code` badge) | **100% Present** in form & table. |
+| **2** | **`vendor_name`** | ✅ `vendor_name` (varchar 255) | ✅ [ajax/create:14](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/create.blade.php#L14), [ajax/edit:14](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/edit.blade.php#L14) | ✅ [ajax/table:27](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/table.blade.php#L27) | **100% Present** (Required). |
+| **3** | **`company_name`** | ✅ `company_name` (varchar 255) | ✅ [ajax/create:18](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/create.blade.php#L18), [ajax/edit:18](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/edit.blade.php#L18) | ✅ [ajax/table:31](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/table.blade.php#L31) | **100% Present**. |
+| **4** | **`contact_person`** | ✅ `contact_person` (varchar 255) | ✅ [ajax/create:22](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/create.blade.php#L22), [ajax/edit:22](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/edit.blade.php#L22) | ⚠️ Show view me hai; list table me Mobile/Email ke sath grouped hai. | **Present**. |
+| **5** | **`phone` / `mobile`** | ✅ `mobile`, `alternate_mobile`, `country_phonecode` | ✅ [ajax/create:42-77](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/create.blade.php#L42) | ✅ [ajax/table:33](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/table.blade.php#L33) (`Contact` column) | **100% Present** with country phonecode flags. |
+| **6** | **`email`** | ✅ `email` (varchar 255) | ✅ [ajax/create:79](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/create.blade.php#L79), [ajax/edit:79](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/edit.blade.php#L79) | ✅ [ajax/table:35](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/table.blade.php#L35) | **100% Present**. |
+| **7** | **`ntn`** | ✅ `ntn` (varchar 30) | ✅ [ajax/create:95](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/create.blade.php#L95), [ajax/edit:95](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/edit.blade.php#L95) | ⚠️ Show drawer me hai; index table search filter me searchable hai. | **Present**. |
+| **8** | **`strn`** | ✅ `strn` (varchar 50) | ✅ [ajax/create:99](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/create.blade.php#L99), [ajax/edit:99](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/edit.blade.php#L99) | ⚠️ Show drawer me hai. | **Present**. |
+| **9** | **`category`** | ✅ `category` (varchar 100) | ✅ [ajax/create:83](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/create.blade.php#L83), [ajax/edit:83](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/edit.blade.php#L83) | ✅ [ajax/table:38](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/table.blade.php#L38) (`Category` column) | **100% Present** in form & table. |
+| **10** | **`country`** | ✅ `country_id` (foreign key) | ✅ [ajax/create:30](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/create.blade.php#L30), [ajax/edit:30](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/edit.blade.php#L30) | ⚠️ Show drawer me hai. | **Present** (Dropdown with flag icons). |
+| **11** | **`address`** | ✅ `office_address` (text) | ✅ [ajax/create:103](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/create.blade.php#L103), [ajax/edit:103](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/edit.blade.php#L103) | ⚠️ Show drawer me hai. | **Present**. |
+| **12** | **`city`** | ❌ Database me separate column nahi hai (address me include hota hai) | ❌ Form me separate field nahi hai | ❌ | **MISSING COLUMN:** Table me `office_address` hai lekin `city` column exist nahi karta. Agar distinct city filter chahiye to column add karna hoga. |
+| **13** | **`bank_details`** | ✅ `bank_details` (text) | ✅ [ajax/create:107](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/create.blade.php#L107), [ajax/edit:107](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/edit.blade.php#L107) | ⚠️ Show drawer me hai. | **Present**. |
+| **14** | **`payment_terms`** | ✅ `payment_terms` (text) | ✅ [ajax/create:111](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/create.blade.php#L111), [ajax/edit:111](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/edit.blade.php#L111) | ⚠️ Show drawer me hai. | **Present**. |
+| **15** | **`status`** | ✅ `status` (`active`, `inactive`) | ✅ [ajax/create:119](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/create.blade.php#L119), [ajax/edit:119](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/edit.blade.php#L119) | ✅ [ajax/table:49](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/ajax/table.blade.php#L49) (`Active`/`Inactive` badge) | **100% Present**. |
+
+---
+
+## 2. Features Comparison (`/account/vendors` vs `/account/procurement/vendors`)
+
+| Feature | Original `/account/vendors` (WorkOrder) | `/account/procurement/vendors` (Procurement) | Sirf Procurement Screen me Kya Hai (Gap Analysis) |
+|---|---|---|---|
+| **Document Upload** | ✅ **Full Support:**<br>- Create & Edit me file attachment input.<br>- Edit me attached documents table + download + delete.<br>- Show drawer me documents preview list.<br>- Backend: `VendorController@uploadDocument` & `@deleteDocument`. | ✅ Full Support:<br>- Show screen par "Upload Document" modal.<br>- Table of documents + download + delete. | **None (Feature Parity Exists).** Dono `ProcurementDocumentFile` table use karte hain. |
+| **Blacklist / Whitelist** | ✅ **Full Support:**<br>- Show drawer me "Blacklist / Remove Blacklist" button + modal.<br>- Table me Clean / Blacklisted badge.<br>- Filter me "Blacklist Status" (Clean Only / Blacklisted Only).<br>- Backend: `VendorController@toggleBlacklist`. | ✅ Full Support:<br>- Show screen par toggle button + reason modal.<br>- Red alert banner if blacklisted.<br>- Filter me status dropdown. | **None (Feature Parity Exists).** Dono `is_blacklisted` aur `blacklist_reason` use karte hain. |
+| **Rating (1.0 to 5.0)** | ✅ **Full Support:**<br>- Create & Edit me Initial Rating input.<br>- Table me `★ 5.0` yellow star rating column.<br>- Backend: `VendorController@updateRating`. | ✅ Full Support:<br>- Show screen par dedicated "Vendor Rating" card with inline update form.<br>- Table me star rating column. | `/account/vendors` me show drawer ke andar rating update form nahi hai (sirf star badge dikhta hai; edit modal se update hota hai). |
+| **Performance Tracking** | ⚠️ Work Order history list dikhti hai. | ⚠️ Quick Meta (Created By / Created On) card dikhta hai. | **Gap in Both:** Kisi bhi screen par RFQ win rate, on-time delivery %, ya PO volume metrics embed nahi hain. |
+| **Page Layout & UX** | Worksuite Standard:<br>- Action bar buttons<br>- AJAX Right Drawer (`openRightModal`) for create, edit, show | Custom Bootstrap:<br>- Standalone Full-Page Header Card<br>- Full page show/create/edit | Procurement screen ka **"Vendor Master" Banner Card** (Icon + Title + Subtitle + Action Button) visual look me superior hai. |
+
+---
+
+## 3. Header Card Snippet (From `procurement::vendors.index`)
+
+### Blade File Location
+[Modules/Procurement/Resources/views/vendors/index.blade.php:6-24](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/vendors/index.blade.php#L6-L24)
+
+### HTML / Blade Snippet
+```blade
+<!-- Vendor Master Header Card -->
+<div class="row mb-4 mt-3">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm rounded-lg">
+            <div class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <h4 class="font-weight-bold text-dark mb-1">
+                        <i class="bi bi-people text-primary mr-2"></i>Vendor Master
+                    </h4>
+                    <p class="text-muted mb-0">Centralized Supplier Directory, Performance Ratings, Blacklist & Document Management</p>
+                </div>
+                <div class="mt-2 mt-md-0">
+                    <a href="{{ route('vendors.create') }}" class="btn btn-primary rounded openRightModal">
+                        <i class="bi bi-plus-lg mr-1"></i>Add New Vendor
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+```
+
+---
+
+## 4. Usage of `procurement.vendors.*` & Impact of Redirection
+
+### A. All References in Codebase
+
+| File | Line | Usage | Post-Redirect Impact |
+|---|---|---|---|
+| [Modules/Procurement/Resources/views/sections/sidebar.blade.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/sections/sidebar.blade.php#L10) | 10-11 | `<x-sub-menu-item :link="route('procurement.vendors.index')" :text="'Vendor Master'" ...>` | Redirect ke baad user seedha `/account/vendors` par chala jayega. Link ko `route('vendors.index')` par point karna cleaner hai. |
+| [Modules/Procurement/Routes/web.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Routes/web.php#L37-L48) | 37-48 | Route definitions for `procurement.vendors.*` | In routes ko `route('vendors.*')` par 301/302 redirect me convert kiya jayega. |
+| [Modules/Procurement/Http/Controllers/VendorMasterController.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/VendorMasterController.php#L143) | 143, 202 | Redirect URLs after store/update | Obsolete ho jayega kyunki forms ab `VendorController` par submit honge. |
+| [Modules/Procurement/Resources/views/vendors/*](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/vendors) | Multiple | Entire directory of 5 blade files | Dead views ban jayenge; inki jagah `workorder::vendors` render hoga. |
+
+### B. Procurement Relationships & Controllers Usage (`ProcurementVendor`)
+- **Controllers:** `RfqController`, `VendorQuotationController`, `ComparativeStatementController`, `PurchaseOrderController`, `GoodsReceivedNoteController`, `PurchaseInvoiceController`, `PaymentVoucherController`, `VendorContractController`, `ProcurementReportController`.
+- **Entity:** Ye sabhi controllers `use Modules\Procurement\Entities\ProcurementVendor as Vendor;` use karte hain.
+- `ProcurementVendor` class [`Modules/Procurement/Entities/ProcurementVendor.php:9`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Entities/ProcurementVendor.php#L9) **seedha `Modules\WorkOrder\Entities\Vendor` ko extend karti hai** aur MySQL table `vendors` hit karti hai!
+- **Redirect ke baad koi bhi RFQ, PO, CS, Invoice, ya Report NAHI TOOTEGA**, kyunki database record ek hi table me hai aur Eloquent models ek doosre se fully inherited hain!
+
+### C. Potential Breakage & Risks to Watch:
+1. **Permission Check Mismatch (Important!):**
+   - `/account/procurement/vendors` sirf `in_array('procurement', user_modules())` check karta tha.
+   - `/account/vendors` checks `user()->permission('view_vendor') != 'none'`.
+   - **Risk:** Agar kisi Procurement Officer ko Roles & Permissions me `view_vendor` permission allow nahi ki gayi to redirection ke baad use **403 Forbidden** milega!
+   - **Requirement:** Admin ko confirm karna hoga ke Procurement roles ko `view_vendor`, `add_vendor`, `edit_vendor` permission assigned ho.
+
+---
+
+## 5. Vendor Code Generation & Unique Constraints
+
+### A. Vendor Code Generation Logic
+Defined in [`Modules\WorkOrder\Entities\Vendor.php:86-101`](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Entities/Vendor.php#L86):
+```php
+public static function generateCode($companyId): string
+{
+    $last = static::where('company_id', $companyId)
+        ->whereNotNull('vendor_code')
+        ->orderByDesc('id')
+        ->value('vendor_code');
+
+    if ($last && preg_match('/VND-(\d+)/', $last, $matches)) {
+        $num = intval($matches[1]) + 1;
+    } else {
+        $count = static::where('company_id', $companyId)->count();
+        $num = $count + 1;
+    }
+
+    return sprintf('VND-%05d', $num);
+}
+```
+- **Pattern:** `VND-00001`, `VND-00002`, etc.
+- **Concurrency Defect:** Database lock (`lockForUpdate()`) nahi hai. Agar 2 user ek sath "Add Vendor" kholein to duplicate code suggest ho sakta hai.
+
+### B. Unique Constraints Status (`vendor_code`, `ntn`)
+
+| Field | Database Index in `vendors` Table | Form Request Validation Rule ([StoreVendor.php](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Http/Requests/StoreVendor.php#L19)) | Can User Save Duplicate? |
+|---|---|---|---|
+| **`vendor_code`** | Index only (`$table->string('vendor_code')->index()`), **NO UNIQUE CONSTRAINT** | `'vendor_code' => 'nullable\|string\|max:100'` (**NO UNIQUE RULE**) | ❌ **YES (Duplicate allowed!)** |
+| **`ntn`** | Standard column, **NO UNIQUE CONSTRAINT** | `'ntn' => 'nullable\|string\|max:50'` (**NO UNIQUE RULE**) | ❌ **YES (Duplicate allowed!)** |
+
+---
+
+## 6. Minimal Migration Plan (Zero-Downtime & Safe)
+
+### Phase 1: Route Redirection (Zero Database Touch)
+1. **Redirect Procurement Vendor Routes to WorkOrder Vendor Routes:**
+   In [Modules/Procurement/Routes/web.php:37-48](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Routes/web.php#L37):
+   ```php
+   // Forward all legacy procurement vendor routes to unified WorkOrder Vendor Master
+   Route::get('vendors', fn() => redirect()->route('vendors.index'))->name('vendors.index');
+   Route::get('vendors/create', fn() => redirect()->route('vendors.create'))->name('vendors.create');
+   Route::get('vendors/{id}', fn($id) => redirect()->route('vendors.show', $id))->name('vendors.show');
+   Route::get('vendors/{id}/edit', fn($id) => redirect()->route('vendors.edit', $id))->name('vendors.edit');
+   ```
+
+2. **Update Procurement Sidebar Menu:**
+   In [Modules/Procurement/Resources/views/sections/sidebar.blade.php:10](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/sections/sidebar.blade.php#L10):
+   Change `:link="route('procurement.vendors.index')"` to `:link="route('vendors.index')"`.
+
+### Phase 2: UI Unification (Adopt Executive Header Card)
+1. In [Modules/WorkOrder/Resources/views/vendors/index.blade.php](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Resources/views/vendors/index.blade.php):
+   Embed the **"Vendor Master" Header Card** (Section 3 snippet) at the top of the content wrapper so `/account/vendors` looks identical to the enterprise Procurement master screen.
+
+### Phase 3: Integrity & Constraints Hardening
+1. In [Modules/WorkOrder/Http/Requests/StoreVendor.php](file:///c:/wamp64/www/pms_badar/Modules/WorkOrder/Http/Requests/StoreVendor.php) & `UpdateVendor.php`:
+   Add unique validation rules:
+   ```php
+   'vendor_code' => ['nullable', 'string', 'max:50', Rule::unique('vendors')->where('company_id', company()->id)->ignore($this->vendor ?? null)],
+   'ntn'         => ['nullable', 'string', 'max:50', Rule::unique('vendors')->where('company_id', company()->id)->ignore($this->vendor ?? null)],
+   ```
+2. Database migration to add unique compound indexes:
+   `$table->unique(['company_id', 'vendor_code'], 'unique_company_vendor_code');`
+   `$table->unique(['company_id', 'ntn'], 'unique_company_vendor_ntn');`
+
+3. Permissions confirmation: Ensure roles `Procurement Officer`, `Store Manager`, and `Admin` have `view_vendor`, `add_vendor`, and `edit_vendor` permissions enabled.
+
+---
+
+### Confirmation
+> **READ-ONLY CONFIRMATION:** Koi bhi file create, edit, ya delete **nahi** ki gayi hai. Koi migration ya seeder run **nahi** kiya gaya hai. Repository 100% untouched state me hai.

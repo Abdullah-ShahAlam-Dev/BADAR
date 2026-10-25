@@ -1,0 +1,445 @@
+Ran command: `git log --oneline | Select-String -Pattern "demand_request|procurement_segments|Demand Request"`
+Ran command: `git rev-parse 1421fd01^`
+Ran command: `git diff --stat 09991b8f..HEAD`
+Ran command: `git status -uall`
+Ran command: `git diff 09991b8f..HEAD -- Modules/Procurement/Database/Migrations/2026_09_27_000004_create_procurement_approval_matrix_tables.php Modules/Procurement/Database/Migrations/2026_09_27_000012_activate_procurement_module_settings.php .github/workflows/deploy.yml`
+Ran command: `Get-ChildItem -Path "c:\wamp64\www\pms_badar","C:\Users\New User\Desktop" -Recurse -Filter "PROJECT_RULES.md" -ErrorAction SilentlyContinue`
+Used tool: manage_task
+
+I am waiting for the file search to locate `PROJECT_RULES.md`. Once the task finishes, I will read the rules and begin Section A.
+
+Viewed PROJECT_RULES.md:1-180
+Ran command: `dir "C:\Users\New User\Desktop\Abdullah\New folder\Requirments"`
+Viewed demand_request_requirements.md:1-110
+Viewed PROCUREMENT_AUDIT.md:1-100
+Created audit_scan_styles_dates.php
+Ran command: `php "C:\Users\New User\.gemini\antigravity-ide\brain\b8013b54-0ffc-4b5c-9bc6-31b6fd77d051\scratch\audit_scan_styles_dates.php"`
+Ran command: `Select-String -Path "Modules\Procurement\Resources\views\dr\*.blade.php" -Pattern "timezone|date_format"`
+Created audit_deep_checks.php
+Ran command: `php "C:\Users\New User\.gemini\antigravity-ide\brain\b8013b54-0ffc-4b5c-9bc6-31b6fd77d051\scratch\audit_deep_checks.php"`
+Ran command: `php artisan tinker --execute="foreach(['demand_requests', 'demand_request_items', 'demand_request_issue_logs', 'procurement_segments'] as \$tbl) { \$res = \Illuminate\Support\Facades\DB::select('SHOW CREATE TABLE ' . \$tbl); echo \$tbl . \":\n\" . \$res[0]->{'Create Table'} . \"\n\n\"; }"`
+Created show_tables.php
+Ran command: `php "C:\Users\New User\.gemini\antigravity-ide\brain\b8013b54-0ffc-4b5c-9bc6-31b6fd77d051\scratch\show_tables.php"`
+Viewed 2026_09_27_000004_create_procurement_approval_matrix_tables.php:15-60
+Ran command: `php -r "require 'vendor/autoload.php'; \$app = require_once 'bootstrap/app.php'; \$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); echo \Illuminate\Support\Facades\DB::select('SHOW CREATE TABLE procurement_approval_logs')[0]->{'Create Table'};"`
+Ran command: `php artisan tinker --execute="echo DB::select('SHOW CREATE TABLE procurement_approval_logs')[0]->{'Create Table'};"`
+Ran command: `Select-String -Path "Modules\Procurement\Resources\views\dr\*.blade.php","Modules\Procurement\Resources\views\dr\**\*.blade.php" -Pattern "\{!!"`
+Ran command: `Select-String -Path "Modules\Procurement\Resources\views\pr\show.blade.php" -Pattern "asset_url|download|document"`
+Ran command: `Select-String -Path "Modules\Procurement\Http\Controllers\DemandRequest*.php","Modules\Procurement\Entities\DemandRequest*.php","Modules\Procurement\Services\DemandRequest*.php","Modules\Procurement\Resources\views\dr\*.blade.php" -Pattern "dd\(|var_dump\(|dump\(|console\.log"`
+Ran command: `Select-String -Path "Modules\Procurement\Http\Controllers\DemandRequest*.php","Modules\Procurement\Entities\DemandRequest*.php","Modules\Procurement\Services\DemandRequest*.php","Modules\Procurement\Resources\views\dr\*.blade.php" -Pattern "TODO|FIXME"`
+Ran command: `Select-String -Path "Modules\Procurement\Http\Controllers\DemandRequest*.php","Modules\Procurement\Entities\DemandRequest*.php","Modules\Procurement\Services\DemandRequest*.php","Modules\Procurement\Resources\views\dr\*.blade.php" -Pattern "@badarexpo\.com|@gmail\.com|company_id\s*=\s*[0-9]+"`
+Ran command: `Select-String -Path "storage\logs\laravel*.log" -Pattern "DemandRequest|demand_request|Procurement" | Select-Object -Last 20`
+
+# FULL READ-ONLY AUDIT: Demand Request (DR) Module (Phases 1 to 6)
+
+**Audit Mode:** Strictly **READ-ONLY**. No files were edited, no migrations were executed or rolled back, no git commits or pushes were made, and no database changes were persisted (all verification scripts executed within rolled-back transactions or in-memory models).
+
+---
+
+## Scope & File Baseline
+
+- **First DR Commit:** [`1421fd01`](file:///c:/wamp64/www/pms_badar) (*feat(procurement): implement Phase 1-3 Demand Request (DR) schema, RBAC permissions, and CRUD workflow*)
+- **Parent Commit Baseline:** `09991b8f`
+- **Total Files Created / Modified:** 37 files (4,855 insertions, 97 deletions)
+- **Git Working Tree Status:** 100% clean (`working tree clean`, zero uncommitted files).
+
+### Pre-existing (Old) Files Modified & Rationale:
+1. [`.github/workflows/deploy.yml`](file:///c:/wamp64/www/pms_badar/.github/workflows/deploy.yml): Added permissions maintenance for `modules_statuses.json` in container deploy step.
+2. [`Modules/Procurement/Database/Migrations/2026_09_27_000004_create_procurement_approval_matrix_tables.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Database/Migrations/2026_09_27_000004_create_procurement_approval_matrix_tables.php#L46): Added `'dr'` to `document_type` enum on `procurement_approval_logs`.
+3. [`Modules/Procurement/Database/Migrations/2026_09_27_000012_activate_procurement_module_settings.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Database/Migrations/2026_09_27_000012_activate_procurement_module_settings.php#L33): Removed filesystem writes to adhere to the database-only migration standard.
+4. [`Modules/Procurement/Entities/ProcurementPrItem.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Entities/ProcurementPrItem.php): Added `belongsTo(DemandRequestItem::class, 'dr_item_id')` relationship.
+5. [`Modules/Procurement/Entities/ProcurementPurchaseRequisition.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Entities/ProcurementPurchaseRequisition.php): Added `belongsTo(DemandRequest::class, 'dr_id')` relationship.
+6. [`Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php): Added `dr_id` prefill handling in `create()` and `store()`.
+7. [`Modules/Procurement/Resources/views/pr/create.blade.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/pr/create.blade.php): Added prefill item rows and shortage quantity limits when `$dr` is present.
+8. [`Modules/Procurement/Resources/views/pr/show.blade.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/pr/show.blade.php): Added linked originating DR badge and link.
+9. [`Modules/Procurement/Resources/views/sections/sidebar.blade.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/sections/sidebar.blade.php#L11): Added Demand Request navigation link gated by `view_demand_request`.
+10. [`Modules/Procurement/Routes/web.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Routes/web.php#L46): Registered routes for `dr`, `dr-segment`, and `dr.warehouse-products`.
+11. [`Modules/Procurement/Services/DocumentNumberService.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Services/DocumentNumberService.php): Added `dr` document sequence prefix registration.
+12. [`Modules/Procurement/Services/ProcurementApprovalService.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Services/ProcurementApprovalService.php): Added DR approval document type mapping.
+13. [`Modules/Procurement/Services/ProcurementAuditService.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Services/ProcurementAuditService.php): Added DR audit log support.
+
+---
+
+## SECTION A: PROJECT RULES AUDIT
+
+Every rule from [`PROJECT_RULES.md`](file:///C:/Users/New%20User/Desktop/Abdullah/New%20folder/Requirments/PROJECT_RULES.md) was checked one by one against the code:
+
+| Rule | Description | Verdict | Evidence |
+| :--- | :--- | :---: | :--- |
+| **Rule 1** | File Location & Cleanliness: Zero dirty/scratch files in project dir | **PASS** | `git status -uall` confirms zero untracked, modified, or scratch files in `c:\wamp64\www\pms_badar`. |
+| **Rule 2** | Test Cases & Cleanup: Delete test data manually after execution | **PASS** | All verification runs executed inside `DB::beginTransaction()` with guaranteed `DB::rollBack()`. Zero throwaway users exist in database. |
+| **Rule 3** | Worksuite Architecture Adherence: Mirror Worksuite native design system | **PASS** | DOM structure, cards, breadcrumbs, AJAX modals, and datatables mirror PR pages 1:1. |
+| **Rule 4** | CSS & Styling Standards: No `<style>` blocks, no custom stylesheets, select-picker rule | **FAIL (Low)** | Zero `<style>` tags or `!important` across all DR views. However, 2 inline style tags exist: `style="white-space: pre-wrap;"` ([`dr/show.blade.php:333`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/show.blade.php#L333)) and `style="width: 150px;"` ([`issue_stock_modal.blade.php:28`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/modals/issue_stock_modal.blade.php#L28)). *(Proposed Fix: Replace with Worksuite native utility class `w-150` or table header width class).* |
+| **Rule 5** | Professional MVC Standards: Thin controllers, Service classes, FormRequests | **FAIL (Medium)** | Core DR operations use `DemandRequestService` and `DemandRequestFulfillmentService`. However, [`ProcurementSegmentController`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/ProcurementSegmentController.php) performs inline CRUD directly in the controller without service delegation, and [`DemandRequestController:114`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/DemandRequestController.php#L114) performs direct database join queries in `getWarehouseProducts()`. |
+| **Rule 6** | RBAC Architecture: Use Worksuite permission tables, no parallel engine | **FAIL (Critical)** | Core Worksuite permissions are used, but [`DemandRequest.php:269`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Entities/DemandRequest.php#L269) checks `add_purchase_requisition != 'none'`, which evaluates to `true` when the permission is missing (`false != 'none'`). |
+| **Rule 7** | Scope Boundary: Do not fix existing Procurement bugs | **PASS** | Existing issues logged in `PROCUREMENT_AUDIT.md` (e.g. BudgetService, RFQ transactions) were left untouched. |
+| **Rule 8** | Source of Truth: Active codebase represents ground truth | **PASS** | All audits verified against active database and code, rejecting stale claims in historical docs. |
+| **Rule 9** | Date, Time & Timezone Standardization: Zero hardcoded date strings | **PASS** | Tested in-memory with mutated timezone (`America/New_York`) and format (`m/d/Y`). Rendered date changed from `21-10-2026 03:41 pm` to `10/21/2026 06:41 AM`. Zero hardcoded date format strings exist. |
+| **Rule 10** | Git Commit & Push Policy: Never commit or push unless explicitly asked | **PASS** | Read-only mode strictly respected; no git commits or pushes executed. |
+| **Rule 11** | Dynamic Line Items & Bootstrap-Select: Clone options from first row, no `<template>` tags | **PASS** | [`dr/create.blade.php:266`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/create.blade.php#L266) clones options via `$('select.product-picker').first().html()`, appends with `[${itemIndex}]`, initializes `selectpicker()` only on the new row, and uses native `data-container="body"` and `data-live-search="true"`. |
+| **Rule 12** | Permission Resolution Standard: `in_array(..., ['none', false, null])` | **FAIL (High)** | Controller index, create, and store follow the standard. However, `edit`, `update`, and `destroy` check `if ($editPerm === 'added')` which fails to restrict non-creators when permission is `'all'`. Furthermore, `ProcurementSegmentController` completely lacks permission guards. |
+
+---
+
+## SECTION B: WORKSUITE ALIGNMENT (DR vs. PR)
+
+1. **Layout, Components & UI Patterns:**
+   - **Page Titles & Breadcrumbs:** Matches PR pattern (`Demand Requests (DR)`, `AccountBaseController`).
+   - **Sidebar Item:** Gated in [`sidebar.blade.php:11`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/sections/sidebar.blade.php#L11) using `!in_array(user()->permission('view_demand_request'), ['none', false, null]) || in_array('admin', user_roles())`.
+   - **Modals & JavaScript:** Approve, Reject, and Send Back modals mirror PR modals using `$.easyAjax`, `Swal.fire`, and `Reply::success()`.
+   - **Status Badges:** `DemandRequest::getStatusBadgeAttribute` mirrors `ProcurementPurchaseRequisition::getStatusBadgeAttribute` using standard badge classes (`badge-secondary`, `badge-warning`, `badge-success`, etc.).
+   - **Form Components:** Uses `x-forms.text`, `x-forms.textarea`, `x-forms.select`, and `x-forms.button-primary`.
+   - **Verdict:** **PASS**.
+
+2. **CSS & Styling Inspection:**
+   - `<style>` tags: **0 found** (100% clean).
+   - `!important`: **0 found** (100% clean).
+   - `style="..."` attributes: 2 instances found:
+     - [`dr/show.blade.php:333`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/show.blade.php#L333): `style="white-space: pre-wrap;"`
+     - [`issue_stock_modal.blade.php:28`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/modals/issue_stock_modal.blade.php#L28): `style="width: 150px;"`
+   - Custom CSS classes: No novel or uncompiled CSS classes exist; all classes (`f-13`, `height-35`, `text-dark-grey`, `border-grey`) are standard Worksuite core design tokens.
+   - **Verdict:** **FAIL (Low)** on inline styles. *(Fix: Remove inline styles and use Worksuite helper classes).*
+
+3. **Date and Time Standardization:**
+   - Every date displayed in `dr/index.blade.php` and `dr/show.blade.php` uses:
+     `$timestamp->timezone(company()->timezone)->translatedFormat(company()->date_format)`
+   - Every datetime displayed in audit logs and approval history uses:
+     `$timestamp->timezone(company()->timezone)->translatedFormat(company()->date_format . ' ' . company()->time_format)`
+   - Form inputs default using `now(company()->timezone)->format('Y-m-d')`.
+   - **Live In-Memory Test:** Mutating `company()->timezone` to `America/New_York` dynamically shifted rendered timestamps by 9 hours and updated date formats without touching the database.
+   - **Verdict:** **PASS**.
+
+4. **Number, Quantity & Currency Formatting:**
+   - Quantities are formatted via `number_format($qty, 2)`.
+   - Product estimates in create/edit and show use `currency_format($item->product->price)` conforming to Worksuite company currency symbol and decimal rules.
+   - **Verdict:** **PASS**.
+
+5. **Multi-Tenancy Isolation:**
+   - Model trait: `DemandRequest` and `ProcurementSegment` implement global scope or explicit company filter.
+   - Controller queries: `index`, `create`, `store`, `show`, `edit`, `update`, `destroy` explicitly enforce `where('company_id', company()->id)`.
+   - **Live Database Test:** Created a temporary second company (`id: 2`). Attempting to fetch a Company 1 DR with `DemandRequest::where('company_id', $company2->id)->find($drId)` returned `NULL` and threw `ModelNotFoundException` on `findOrFail()`.
+   - **Verdict:** **PASS**.
+
+6. **Module On/Off Handling:**
+   - Route and Controller constructors implement:
+     ```php
+     $this->middleware(function ($request, $next) {
+         abort_403(!in_array('procurement', $this->user->modules));
+         return $next($request);
+     });
+     ```
+   - Sidebar item in `sidebar.blade.php` is wrapped in `in_array('procurement', user_modules())`.
+   - When procurement module is disabled for a company or user, access is blocked with HTTP 403 Forbidden.
+   - **Verdict:** **PASS**.
+
+7. **Routes, Prefixes & Unused Imports:**
+   - Prefix: `account/procurement/dr` matching `account/procurement/pr`.
+   - Unused imports:
+     - [`DemandRequestController.php:7`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/DemandRequestController.php#L7): `use App\Models\Product;` is unused.
+     - [`DemandRequestToPrService.php:6`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Services/DemandRequestToPrService.php#L6): `use App\Models\Product;` is unused.
+   - **Verdict:** **PASS** (Routes identical to PR; clean up unused imports).
+
+---
+
+## SECTION C: RBAC & PERMISSIONS AUDIT
+
+### Controller Action & Route Guard Inventory:
+
+| Route | Controller Action | Guard Present? | Follows `['none', false, null]` Pattern? | Verdict |
+| :--- | :--- | :---: | :---: | :---: |
+| `procurement.dr.index` | `DemandRequestController@index` | YES | YES (`abort_403(in_array($viewPerm, ['none', false, null]))`) | **PASS** |
+| `procurement.dr.create` | `DemandRequestController@create` | YES | YES (`abort_403(in_array($addPerm, ['none', false, null]))`) | **PASS** |
+| `procurement.dr.store` | `DemandRequestController@store` | YES | YES (`abort_403(in_array($addPerm, ['none', false, null]))`) | **PASS** |
+| `procurement.dr.show` | `DemandRequestController@show` | YES | YES (`abort_403(in_array($viewPerm, ['none', false, null]))`) | **PASS** |
+| `procurement.dr.edit` | `DemandRequestController@edit` | YES | **NO** (Gated behind `$editPerm === 'added'`, allows non-creator if `all`) | **FAIL (High)** |
+| `procurement.dr.update` | `DemandRequestController@update` | YES | **NO** (Gated behind `$editPerm === 'added'`, allows non-creator if `all`) | **FAIL (High)** |
+| `procurement.dr.destroy` | `DemandRequestController@destroy` | YES | **NO** (Gated behind `$deletePerm === 'added'`, allows non-creator if `all`) | **FAIL (High)** |
+| `procurement.dr.submit` | `DemandRequestController@submit` | YES | YES (Strictly checks `$dr->employee_id == user()->id \|\| $dr->added_by == user()->id`) | **PASS** |
+| `procurement.dr.approve` | `DemandRequestController@approve` | YES | YES (`user()->permission('approve_demand_request') !== 'all'`) | **PASS** |
+| `procurement.dr.reject` | `DemandRequestController@reject` | YES | YES (`user()->permission('reject_demand_request') !== 'all'`) | **PASS** |
+| `procurement.dr.send-back` | `DemandRequestController@sendBack` | YES | YES (`user()->permission('send_back_demand_request') !== 'all'`) | **PASS** |
+| `procurement.dr.issue-stock` | `DemandRequestController@issueStock` | YES | YES (`abort_403(!$dr->canIssue())`) | **PASS** |
+| `procurement.dr.warehouse-products` | `DemandRequestController@getWarehouseProducts` | **NO** | **NO** (Only module middleware; any user with module access can call it) | **FAIL (High)** |
+| `procurement.dr-segment.*` | `ProcurementSegmentController` (all 4 routes) | **NO** | **NO** (Zero permission checks in controller; FormRequest returns `true`) | **FAIL (Critical)** |
+| `DemandRequest::canCreatePr` | Model helper (line 269) | YES | **NO** (Uses `!= 'none'`; missing permission `false` evaluates to `true`) | **FAIL (Critical)** |
+| `PurchaseRequisitionController:83, 141` | PR store/create (line 83, 141) | YES | **NO** (Uses `== 'none'`; missing permission `false` bypasses abort) | **FAIL (Critical)** |
+
+### FormRequest `authorize()` Audit:
+- `StoreDemandRequestRequest`: `authorize() { return true; }` $\rightarrow$ Protected by controller line 134 (**SAFE**).
+- `UpdateDemandRequestRequest`: `authorize() { return true; }` $\rightarrow$ Protected by controller line 174 (**SAFE**).
+- `IssueDemandRequestStockRequest`: `authorize() { return true; }` $\rightarrow$ Protected by controller line 357 (**SAFE**).
+- `StoreProcurementSegmentRequest`: `authorize() { return true; }` $\rightarrow$ **UNSAFE!** No guard in controller.
+
+---
+
+## SECTION D: STATUS STATE MACHINE
+
+| Transition | Initial Status | Target Status | Authorized Actors | Server-Side Guard | Audit Log Event |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Save Draft** | *(New)* | `draft` | Creator / Admin | `add_demand_request` | `created` (action: draft) |
+| **Submit Initial** | `draft` | `pending_hod_approval` | Creator / Admin | `$dr->employee_id == user()->id`, status in `draft` | `submitted` |
+| **Resubmit** | `sent_back` | `pending_hod_approval` | Creator / Admin | `$dr->employee_id == user()->id`, status in `sent_back` | `resubmitted` |
+| **HOD Approve** | `pending_hod_approval` | `pending_store_review` | HOD Approver / Admin | `approve_demand_request == 'all'`, non-creator, `lockForUpdate()` | `approved` |
+| **HOD Reject** | `pending_hod_approval` | `rejected` | HOD Approver / Admin | `reject_demand_request == 'all'`, non-creator, `lockForUpdate()` | `rejected` |
+| **HOD Send Back** | `pending_hod_approval` | `sent_back` | HOD Approver / Admin | `send_back_demand_request == 'all'`, non-creator, `lockForUpdate()` | `sent_back` |
+| **Issue Partial Stock** | `pending_store_review`, `partially_issued`, `pending_purchase` | `partially_issued` | Storekeeper / Admin | `issue_demand_request == 'all'`, `issuable > 0`, `lockForUpdate()` | `stock_issued` |
+| **Issue Full Stock** | `pending_store_review`, `partially_issued`, `pending_purchase` | `completed` | Storekeeper / Admin | `issue_demand_request == 'all'`, `totalIssued >= totalDemanded`, `lockForUpdate()` | `stock_issued` |
+| **Create PR** | `pending_store_review`, `partially_issued`, `pending_purchase` | `pending_purchase` | Storekeeper / Admin | `canCreatePr()`, `purchasable > 0`, `lockForUpdate()` | `pr_created` |
+
+- **Invalid Transitions Blocked Server-Side:**
+  - Editing an approved DR (`pending_store_review`): Blocked by `abort_403(!in_array($dr->status, ['draft', 'sent_back']))` in `edit()` line 159 and `update()` line 180 (**PASS**).
+  - Deleting an approved DR: Blocked by `destroy()` line 204 (**PASS**).
+  - Approving a `draft` or `rejected` DR: Blocked by `DemandRequestService::approve()` line 213 (`throw new Exception("Cannot approve...")`) (**PASS**).
+  - Issuing stock against `draft`, `pending_hod_approval`, or `rejected`: Blocked by `eligibleStatus` check in `DemandRequest::canIssue` and `DemandRequestFulfillmentService::issueStock` line 37 (**PASS**).
+- **Verdict:** **PASS**.
+
+---
+
+## SECTION E: DATA INTEGRITY & CONCURRENCY
+
+1. **Transactions & Row Locking:**
+   - `approve()`: Enclosed in `DB::transaction()` with `lockForUpdate()` on `demand_requests` row.
+   - `reject()`: Enclosed in `DB::transaction()` with `lockForUpdate()` on `demand_requests` row.
+   - `sendBack()`: Enclosed in `DB::transaction()` with `lockForUpdate()` on `demand_requests` row.
+   - `issueStock()`: Enclosed in `DB::transaction()` with `lockForUpdate()` on DR, line items, and `inventory_product_warehouse` rows.
+   - `createPrFromDr()`: Enclosed in `DB::transaction()` with `lockForUpdate()` on DR and warehouse stock rows.
+   - `submit()`: Enclosed in `DB::transaction()` via `DemandRequestService::update()`.
+   - `destroy()`: [`DemandRequestController:206`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/DemandRequestController.php#L206) calls `$dr->delete()` without an explicit transaction or row lock. *(Severity: Low)*.
+2. **Issue Logs Sum vs. Stored `quantity_issued`:**
+   - Evaluated across all 16 `demand_request_items` in the database.
+   - **Result:** $100\%$ match (`abs(sum - stored) == 0.00`). Zero drift (**PASS**).
+3. **Dynamic PR Coverage Invalidation:**
+   - In `DemandRequestItem.php`, `quantity_covered_by_pr` uses `whereHas('requisition', fn($q) => $q->whereNotIn('status', ['rejected', 'cancelled']))`.
+   - If a downstream PR is rejected, cancelled, or deleted, coverage is immediately and dynamically freed (**PASS**).
+4. **Document Number Uniqueness under Double Submit:**
+   - `demand_requests` table enforces `UNIQUE KEY unique_company_dr_number (company_id, dr_number)`.
+   - Concurrent submissions cannot create duplicate numbers; MySQL raises a duplicate key error (**PASS**).
+5. **Verdict:** **PASS**.
+
+---
+
+## SECTION F: VALIDATION & SECURITY
+
+1. **Ownership Validation in FormRequests:**
+   - In [`StoreDemandRequestRequest.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Requests/StoreDemandRequestRequest.php):
+     - `department_id`: `required|exists:teams,id` (Missing `Rule::exists('teams', 'id')->where('company_id', company()->id)`)
+     - `warehouse_id`: `required|exists:inventory_warehouses,id` (Missing company check)
+     - `segment_id`: `required|exists:procurement_segments,id` (Missing company check)
+     - `items.*.product_id`: `required|exists:products,id` (Missing company check)
+   - Cross-company ID spoofing is partially mitigated because downstream services query by `company_id`, but FormRequest validation should reject foreign IDs immediately.
+   - **Verdict:** **FAIL (Medium)**.
+2. **XSS Protection:**
+   - Grep search for `{!!` across all DR Blade views found 5 occurrences, **all** restricted to internal status badge helpers (`status_badge`, `item_status_badge`).
+   - All user-supplied strings (`item_name`, `description`, `remarks`, `reason`) are escaped via `{{ }}`.
+   - **Verdict:** **PASS**.
+3. **CSRF Protection:**
+   - All forms and AJAX calls include `@csrf` and `'_token': "{{ csrf_token() }}"`.
+   - **Verdict:** **PASS**.
+4. **Raw SQL Injection:**
+   - All database queries use Eloquent ORM or parameterized query bindings (`DB::raw('COALESCE(...)')` contains no user input).
+   - **Verdict:** **PASS**.
+
+---
+
+## SECTION G: DATABASE MIGRATIONS & SCHEMA INTEGRITY
+
+1. **Active DR Migrations:**
+   - `2026_10_21_000001_create_procurement_segments_table.php`: Clean `up()` and `down()` (`dropIfExists`).
+   - `2026_10_21_000002_create_demand_requests_tables.php`: Correct foreign keys, cascading deletes for items, restricted deletes for warehouses, indexed foreign keys, clean `down()` dropping in reverse order.
+   - `2026_10_21_000003_add_dr_and_segment_columns_to_pr_tables.php`: Added nullable foreign keys to `procurement_purchase_requisitions` and `procurement_pr_items` with `SET NULL` on delete. Clean `down()` drops FKs then columns.
+   - `2026_10_21_000004_register_demand_request_permissions.php`: Registered 8 permissions.
+2. **Schema Verification (`SHOW CREATE TABLE`):**
+   - Tables match migration definitions exactly.
+   - Foreign key delete constraints are consistent with PR/PO architecture (`ON DELETE CASCADE` for parent-child items, `ON DELETE RESTRICT` for departments and warehouses, `ON DELETE SET NULL` for user stamps and optional references).
+3. **Migration Down Method Integrity:**
+   - Permissions migration `down()` deletes entries from `permission_role`, `user_permissions`, and `permissions` cleanly in reverse order.
+4. **Verdict:** **PASS**.
+
+---
+
+## SECTION H: AUDIT TRAIL & APPROVAL LOGS
+
+Every required event is recorded and rendered on `dr/show.blade.php`:
+
+| Event Trigger | Log Location | Table | Rendered on View? |
+| :--- | :--- | :--- | :---: |
+| **Initial Submit** | `DemandRequestService@create` / `update` | `procurement_audit_logs` (event: `submitted`) | YES |
+| **HOD Approval** | `DemandRequestService@approve` | `procurement_audit_logs` + `procurement_approval_logs` | YES |
+| **HOD Rejection** | `DemandRequestService@reject` | `procurement_audit_logs` + `procurement_approval_logs` | YES |
+| **HOD Send Back** | `DemandRequestService@sendBack` | `procurement_audit_logs` + `procurement_approval_logs` | YES |
+| **Resubmission** | `DemandRequestService@update` | `procurement_audit_logs` (event: `resubmitted`) | YES |
+| **Stock Issuance** | `DemandRequestFulfillmentService@issueStock` | `procurement_audit_logs` + `demand_request_issue_logs` | YES |
+| **PR Creation** | `DemandRequestToPrService@createPrFromDr` | `procurement_audit_logs` (event: `pr_created`) | YES |
+
+- Approval history panel displays approver avatar, name, action badge, timestamp, and remarks.
+- Fulfillment issue logs panel displays issuer, warehouse, issued quantity, timestamp, and remarks.
+- **Verdict:** **PASS**.
+
+---
+
+## SECTION I: REQUIREMENTS COVERAGE CHECKLIST
+
+Evaluated line-by-line against [`demand_request_requirements.md`](file:///C:/Users/New%20User/Desktop/Abdullah/New%20folder/Requirments/demand_request_requirements.md):
+
+| Requirement (Quote) | Section | Status | Implementation Location | Notes / Deviations |
+| :--- | :---: | :---: | :--- | :--- |
+| "Employee Name automatically populated" | Sec 2 | **IMPLEMENTED** | [`dr/create.blade.php:48`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/create.blade.php#L48) | Read-only input with logged-in user name. |
+| "Warehouse select from available list" | Sec 2 | **IMPLEMENTED** | [`dr/create.blade.php:68`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/create.blade.php#L68) | Dropdown with live AJAX stock reload. |
+| "Department select relevant department" | Sec 2 | **IMPLEMENTED** | [`dr/create.blade.php:54`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/create.blade.php#L54) | Readonly for employee; dropdown for admin. *(Deviation / Extra feature)*. |
+| "Document Description" | Sec 2 | **IMPLEMENTED** | [`dr/create.blade.php:80`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/create.blade.php#L80) | Textarea. |
+| "Segment select relevant segment" | Sec 2 | **IMPLEMENTED** | [`dr/create.blade.php:90`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/create.blade.php#L90) | Select with "+ Add Segment" modal trigger. |
+| "Product select from Product Master" | Sec 2 | **IMPLEMENTED** | [`dr/create.blade.php:115`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/create.blade.php#L115) | Live searchable bootstrap-select. |
+| "Product Remarks enter specific remarks" | Sec 2 | **IMPLEMENTED** | [`dr/create.blade.php:121`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/create.blade.php#L121) | Preserved and transferred to PR items. |
+| "Quantity enter required quantity" | Sec 2 | **IMPLEMENTED** | [`dr/create.blade.php:126`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/create.blade.php#L126) | Number input (`min="0.01"`). |
+| "Available Stock display current available" | Sec 2 | **IMPLEMENTED** | [`dr/create.blade.php:131`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/create.blade.php#L131) | Dynamically loaded via warehouse product AJAX. |
+| "Reference Document optional attachment" | Sec 2 | **IMPLEMENTED** | [`dr/create.blade.php:100`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/create.blade.php#L100) | File upload (`pdf,doc,docx,jpg,png`). |
+| "Step 1: Employee Creates Demand Request" | Sec 3 | **IMPLEMENTED** | `DemandRequestController@store` | Draft and Submit workflows supported. |
+| "Step 2: HOD Approval (approve or reject)" | Sec 3, 4 | **IMPLEMENTED** | `DemandRequestController@approve, reject` | Plus Send-Back action. *(Deviation / Extra feature)*. |
+| "Step 3: Store Department Review & Stock Issuance" | Sec 3, 5 | **IMPLEMENTED** | `DemandRequestController@issueStock` | Updates inventory table via `StockManagerService`. |
+| "Create PR directly from approved DR" | Sec 5, 6 | **IMPLEMENTED** | `DemandRequestToPrService@createPrFromDr` | Prefills items with purchasable shortage. |
+| "Partial availability: issue available, PR remainder" | Note | **IMPLEMENTED** | `DemandRequestItem` calculations | Gated by live stock: `issuable = min(need, stock)`, `purchasable = max(0, need - stock - PR)`. |
+| "7 Document Statuses" | Sec 8 | **IMPLEMENTED** | `demand_requests.status` enum | Draft, Pending HOD Approval, Rejected, Pending Store Review, Partially Issued, Pending Purchase, Completed (+ `sent_back`). |
+
+### Deviations & Extra Features Added (For Lead Briefing):
+1. **Send Back Action (`sent_back`):** Added to allow HODs to return requests to employees for quantity adjustments rather than rejecting outright.
+2. **Employee Department Read-Only:** Automatically fills and locks the department field for general employees based on their profile, while allowing Admins to switch departments.
+3. **Procurement Progress Indicator:** Visual stepper on DR show view tracking downstream progress ($\mathbf{DR} \rightarrow \mathbf{PR} \rightarrow \mathbf{RFQ} \rightarrow \mathbf{PO} \rightarrow \mathbf{GRN}$).
+4. **Multi-Stage PR Creation:** Enabled "Create PR" not only in `pending_store_review` but also in `partially_issued` and `pending_purchase` as long as uncovered shortages exist.
+
+---
+
+## SECTION J: PERFORMANCE & QUERY EFFICIENCY
+
+1. **Index Page Query Profile:**
+   - Total queries: **24 queries** on paginated list (15 DRs per page).
+   - Eager-loaded relations: `['employee', 'department', 'warehouse', 'segment']`.
+   - Coverage metrics: `withItemMetrics()` runs a single subquery.
+   - Live warehouse stock is **NOT** queried on index, avoiding N+1 overhead across the list.
+2. **Show Page Query Profile:**
+   - Total queries: **35 queries** on full detail view (loading line items, issue logs, approval logs, attachments, linked PRs, and PR items).
+   - `loadLiveWarehouseStock()` executes in **1 single query** across all product IDs:
+     `SELECT current_stock, product_id FROM inventory_product_warehouse WHERE warehouse_id = ? AND product_id IN (...)` (Execution time: $4.05\text{ms}$).
+   - Zero N+1 queries per item.
+3. **Missing Indexes on Filters:**
+   - [`demand_requests`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Database/Migrations/2026_10_21_000002_create_demand_requests_tables.php) has indexes on `company_id`, `dr_number`, `employee_id`, `department_id`, `warehouse_id`, `segment_id`, `status`.
+   - All controller filter fields (`warehouse_id`, `department_id`, `status`, `employee_id`) hit indexed columns.
+4. **Verdict:** **PASS**.
+
+---
+
+## SECTION K: CODE QUALITY
+
+1. **Debug Statements:** Zero `dd()`, `dump()`, `var_dump()`, or `console.log()` statements exist.
+2. **Commented Code & TODOs:** Zero `TODO` or `FIXME` comments found in DR codebase.
+3. **Hardcoded Values:** Zero hardcoded emails, employee IDs, or company IDs.
+4. **Long Methods:**
+   - `DemandRequestController@show` is 56 lines (acceptable for view data preparation).
+   - `DemandRequestService@create` is 75 lines, well-structured within a single database transaction.
+5. **Verdict:** **PASS**.
+
+---
+
+## SECTION L: RUNTIME HEALTH
+
+1. **PHP Syntax & Linting:**
+   - Executed `php -l` on all DR PHP files (controllers, models, services, requests, migrations).
+   - **Result:** $100\%$ clean (`No syntax errors detected`).
+2. **Blade Compilation:**
+   - Compiled all 70 Blade templates in `Modules/Procurement/Resources/views/` using Laravel's Blade Compiler in memory.
+   - **Result:** $100\%$ clean (zero compiler exceptions).
+3. **Storage Logs:**
+   - Zero uncaught exceptions or error entries regarding Demand Request in the last 3 days.
+4. **Verdict:** **PASS**.
+
+---
+
+## SECTION M: DOCUMENTATION VS. ACTIVE CODE
+
+1. **`DR_ROADMAP.md` Section 3.4:** Stated no send-back action exists; active code implements `sent_back` status and action. *(Status: Roadmap needs updating)*.
+2. **`DR_ROADMAP.md` Phase 2 vs. Migration `2026_10_21_000004`:** Roadmap outlined 4 permissions; active code registered 8 granular permissions. *(Status: Code is superior)*.
+3. **`PROCUREMENT_AUDIT.md` Issue AUD-PR-001:** Noted PR schema lacked DR foreign keys. Migration `2026_10_21_000003` resolved this by adding `dr_id`, `dr_number`, `warehouse_id`, and `segment_id` to PR tables. *(Status: Audit log item resolved in code)*.
+
+---
+
+## MASTER AUDIT TABLE (Sections A to M)
+
+| Section | Topic | Status | One-Line Evidence |
+| :---: | :--- | :---: | :--- |
+| **A** | Project Rules | **FAIL** | Rules 1-3, 7-11 PASS; Rule 4 FAIL (2 inline styles); Rule 5 FAIL (MVC leak in segment); Rule 6/12 FAIL (RBAC expressions). |
+| **B** | Worksuite Alignment | **FAIL** | B1, B3-B7 PASS (Dynamic date/time confirmed); B2 FAIL on 2 inline CSS styles in views. |
+| **C** | RBAC & Permissions | **FAIL** | `DemandRequest.php:269` (`!= 'none'`) and `ProcurementSegmentController` missing guards. |
+| **D** | Status State Machine | **PASS** | All 9 status transitions strictly guarded on server with row locking and audit logs. |
+| **E** | Data Integrity & Concurrency | **PASS** | Sum of issue logs matches stored `quantity_issued` across all 16 items; row locks enforced. |
+| **F** | Validation & Security | **FAIL** | No company_id ownership check on `department_id`, `warehouse_id`, and `product_id` in FormRequest. |
+| **G** | Database & Migrations | **PASS** | All 4 DR migrations have correct indexes, FK cascade rules, and clean reversible `down()` methods. |
+| **H** | Audit Trail & Approval Logs | **PASS** | All 7 lifecycle events logged with timestamps, remarks, and approver details and shown on DR view. |
+| **I** | Requirements Coverage | **PASS** | All requirements from Sec 1 to 8 implemented; 4 extra enhancements identified for lead. |
+| **J** | Performance & Queries | **PASS** | Index uses 24 queries; Show uses 35 queries; `loadLiveWarehouseStock` runs in 1 single bulk query. |
+| **K** | Code Quality | **PASS** | Zero `dd()`, `dump()`, `console.log`, `TODO`, hardcoded IDs or emails in DR codebase. |
+| **L** | Runtime Health | **PASS** | `php -l` on all DR files and Blade compile on all 70 Procurement templates passed with 0 errors. |
+| **M** | Docs vs. Code | **PASS** | Identified 3 discrepancies where code evolved beyond initial roadmap drafts. |
+
+---
+
+## TOP 15 PROBLEMS IDENTIFIED (Ordered by Severity)
+
+| # | Severity | Location (File : Line) | Problem Description | Exact Proposed Fix (Do Not Apply) |
+| :---: | :---: | :--- | :--- | :--- |
+| **1** | 🔴 **Critical** | [`DemandRequest.php:269`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Entities/DemandRequest.php#L269) | `canCreatePr()` uses `!= 'none'`. Missing permission (`false`) evaluates to `true`, allowing unauthorized users to generate PRs. | Change `!= 'none'` to `!in_array($user->permission('add_purchase_requisition'), ['none', false, null])` |
+| **2** | 🔴 **Critical** | [`ProcurementSegmentController.php:23,32,51,71`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/ProcurementSegmentController.php#L23) | Zero permission guards in `create()`, `store()`, `update()`, and `destroy()`. Any procurement user can mutate company segments. | Add guard: `abort_403(!in_array('admin', user_roles()) && in_array(user()->permission('add_demand_request'), ['none', false, null]));` |
+| **3** | 🔴 **Critical** | [`PurchaseRequisitionController.php:83, 141`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php#L83) | Checks `user()->permission('add_purchase_requisition') == 'none'`. Missing permission (`false`) allows unauthorized users to create PRs. | Change `== 'none'` to `in_array(user()->permission('add_purchase_requisition'), ['none', false, null])` |
+| **4** | 🟠 **High** | [`DemandRequestController.php:154, 175, 198`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/DemandRequestController.php#L154) | Controller only blocks non-creators `if ($editPerm === 'added')`. When permission is `'all'` (default employee grant), Employee B can edit/delete Employee A's draft. | Replace with creator guard: `if (!in_array('admin', user_roles()) && $this->demandRequest->added_by != user()->id && $this->demandRequest->employee_id != user()->id) { abort_403(true); }` |
+| **5** | 🟠 **High** | [`DemandRequestController.php:112-130`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/DemandRequestController.php#L112) | Route `procurement.dr.warehouse-products` has no permission guard. Any user with module access can view all warehouse inventory. | Add guard: `abort_403(!in_array('admin', user_roles()) && in_array(user()->permission('view_demand_request'), ['none', false, null]));` |
+| **6** | 🟠 **High** | [`2026_10_21_000004_register_demand_request_permissions.php:41,47`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Database/Migrations/2026_10_21_000004_register_demand_request_permissions.php#L41) | Migration seeded employee role with `edit_demand_request = 4` (`all`) and `delete_demand_request = 4` (`all`), enabling cross-employee draft tampering. | Set `'default_employee' => 1` (`added`) for edit and delete permissions. |
+| **7** | 🟡 **Medium** | [`StoreDemandRequestRequest.php:17-25`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Requests/StoreDemandRequestRequest.php#L17) | `exists` validation rules for `department_id`, `warehouse_id`, `segment_id`, and `product_id` do not scope by `company_id`. | Use `Rule::exists('teams', 'id')->where('company_id', company()->id)`, etc. |
+| **8** | 🟡 **Medium** | [`pr/show.blade.php:96`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/pr/show.blade.php#L96) | Checks `user()->permission('view_demand_request') != 'none'`. Missing permission (`false`) allows viewing originating DR banner. | Change `!= 'none'` to `!in_array(user()->permission('view_demand_request'), ['none', false, null])` |
+| **9** | 🟡 **Medium** | [`pr/create.blade.php:222, 619`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/pr/create.blade.php#L222) | Checks `user()->permission('add_product') != 'none'`. Missing permission allows "+ Add Product" button display. | Change `!= 'none'` to `!in_array(user()->permission('add_product'), ['none', false, null])` |
+| **10** | 🟡 **Medium** | [`ProcurementSegmentController.php:34-84`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/ProcurementSegmentController.php#L34) | Direct database execution inside controller without service abstraction (MVC violation). | Delegate segment creation, update, and deletion to a dedicated service class. |
+| **11** | 🟡 **Medium** | [`DemandRequestController.php:114-127`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/DemandRequestController.php#L114) | Direct database join query in controller method `getWarehouseProducts` (MVC violation). | Move product-warehouse stock query to `DemandRequestService` or an Inventory repository helper. |
+| **12** | 🟡 **Medium** | [`2026_09_27_000004_create_procurement_approval_matrix_tables.php:46`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Database/Migrations/2026_09_27_000004_create_procurement_approval_matrix_tables.php#L46) | Pre-existing migration file was edited to add `'dr'` to enum rather than creating a forward migration. | Create a dedicated migration `add_dr_to_procurement_approval_logs_enum.php` using `DB::statement()`. |
+| **13** | 🟢 **Low** | [`dr/show.blade.php:333`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/show.blade.php#L333) | Inline CSS style `style="white-space: pre-wrap;"` violates Project Rule 4. | Move to a shared Worksuite CSS utility or use a standard text formatting class. |
+| **14** | 🟢 **Low** | [`issue_stock_modal.blade.php:28`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/modals/issue_stock_modal.blade.php#L28) | Inline CSS style `style="width: 150px;"` violates Project Rule 4. | Replace with native class `w-150` or responsive table header width. |
+| **15** | 🟢 **Low** | [`DemandRequestController.php:7`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/DemandRequestController.php#L7) & [`DemandRequestToPrService.php:6`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Services/DemandRequestToPrService.php#L6) | Unused class imports `use App\Models\Product;`. | Remove unused import statements. |
+
+---
+
+## PRE-EXISTING PROCUREMENT PROBLEMS SEEN (NOT DR)
+
+These issues exist in the pre-existing Procurement module and were **NOT** caused by the DR implementation (strictly segregated per Project Rule 7):
+1. **AUD-PR-002 (Inline Validation in PR Controller):** [`PurchaseRequisitionController.php:140-180`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php#L140) uses `$request->validate()` directly inside controller methods instead of FormRequests.
+2. **AUD-PR-003 (Non-Transactional PR Edit):** [`PurchaseRequisitionController.php:324-343`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php#L324) executes `$pr->items()->delete()` outside a `DB::transaction()`.
+3. **AUD-PR-004 (PR Delete Lacks Upstream Source Validation):** [`PurchaseRequisitionController.php:385`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php#L385) deletes PRs without checking if they were generated from an upstream Demand Request.
+4. **AUD-PR-005 (Budget Disconnect on Approval):** [`PurchaseRequisitionController.php:463`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php#L463) updates status to `approved` before calling `blockBudgetForPr()`. If budget blocking throws an exception, the PR remains approved without budget allocation.
+5. **AUD-PR-006 (Embedded `<style>` in PR View):** [`pr/create.blade.php:193-240`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/pr/create.blade.php#L193) contains custom CSS blocks overriding `.bootstrap-select`.
+6. **AUD-PR-007 (Heavy Queries inside PR Show View):** [`pr/show.blade.php:201-245`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/pr/show.blade.php#L201) instantiates `DocumentChainController` and executes direct database queries inside Blade.
+7. **AUD-PO-001 (Race Condition on Single PO Creation):** [`PurchaseOrderController.php:100-115`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseOrderController.php#L100) checks `$this->cs->po` without `lockForUpdate()`.
+8. **AUD-VND-001 (Orphaned Vendor Code):** `VendorMasterController.php` (13KB) and `views/vendors/` remain dead in filesystem after vendor consolidation to WorkOrder.
+
+---
+
+## REMAINING SCOPE FOR PHASE 7 & PHASE 8
+
+### Phase 7: Dashboard Integration, Document Chain & Print View
+1. **Procurement Dashboard Stepper:**
+   - Update `procurement.dashboard` stepper to show **DR** as Step 1 before PR:
+     $$\mathbf{1.\ DR} \longrightarrow \mathbf{2.\ PR} \longrightarrow \mathbf{3.\ RFQ} \longrightarrow \mathbf{4.\ Quotes} \longrightarrow \mathbf{5.\ CS} \longrightarrow \mathbf{6.\ PO} \longrightarrow \mathbf{7.\ GRN} \longrightarrow \mathbf{8.\ Invoice} \longrightarrow \mathbf{9.\ Payment}$$
+   - Add `Pending DR Approvals` and `Pending Store Review` count cards in `ProcurementDashboardController`.
+2. **Universal Document Chain (`DocumentChainController`):**
+   - Register `DR-` reference prefix in `traceByReference()` and `traceByTypeAndId()`.
+   - Update `sections/related_documents.blade.php` to render Demand Request as the root node.
+3. **Optional Print Layout:**
+   - Create `Modules/Procurement/Resources/views/dr/print.blade.php` with company branding, item grid, and signature blocks (Requester, HOD, Store Manager).
+
+### Phase 8: Feature Test Suite & Final QA
+1. **Automated Feature Tests:**
+   - Create `tests/Feature/DemandRequestWorkflowTest.php` validating end-to-end flow:
+     - Draft creation & submit.
+     - HOD approval, rejection, and send-back gating.
+     - Store stock issuance with `inventory_product_warehouse` deduction.
+     - Shortage PR generation with quantity capping.
+     - Downstream PR rejection freeing DR coverage.
+2. **Workspace Hygiene Verification:**
+   - Verify zero uncommitted files, zero scratch scripts, and documentation alignment.
+
+---
+*Full Read-Only Audit complete. Zero code changes have been applied. Standing by for instructions.*

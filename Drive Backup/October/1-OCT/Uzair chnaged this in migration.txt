@@ -1,0 +1,38 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        if (Schema::hasTable('procurement_approval_logs')) {
+            DB::statement("ALTER TABLE procurement_approval_logs MODIFY COLUMN document_type ENUM('pr','rfq','cs','po','grn','invoice','payment','contract') NOT NULL");
+        }
+        if (Schema::hasTable('procurement_approval_matrices')) {
+            DB::statement("ALTER TABLE procurement_approval_matrices MODIFY COLUMN document_type ENUM('pr','rfq','cs','po','grn','invoice','payment','contract') NOT NULL");
+        }
+    }
+
+    public function down(): void
+    {
+        if (Schema::hasTable('procurement_approval_logs')) {
+            DB::statement("ALTER TABLE procurement_approval_logs MODIFY COLUMN document_type ENUM('pr','po','invoice','payment') NOT NULL");
+        }
+        if (Schema::hasTable('procurement_approval_matrices')) {
+            DB::statement("ALTER TABLE procurement_approval_matrices MODIFY COLUMN document_type ENUM('pr','po','invoice','payment') NOT NULL");
+        }
+    }
+};
+
+
+
+
+
+FILE NAME
+
+2026_09_28_000016_expand_procurement_approval_document_types.php
+
+need to check casuing migrate time error 

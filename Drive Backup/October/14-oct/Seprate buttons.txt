@@ -1,0 +1,27 @@
+2. Yeh Separate Buttons Kon Kon Se Documents Mein Hain?
+Procurement mein total 5 document types hain jinke andar yeh independent separate buttons hain:
+
+Purchase Requisition (PR):
+approve_purchase_requisition (Approve button)
+reject_purchase_requisition (Reject button)
+sendback_purchase_requisition (Send Back button)
+Comparative Statement (CS):
+approve_comparative_statement (Approve & Award Vendor button)
+reject_comparative_statement (Reject button)
+sendback_comparative_statement (Send Back button)
+Purchase Order (PO):
+approve_purchase_order (Approve button)
+reject_purchase_order (Reject button)
+sendback_purchase_order (Send Back button)
+Purchase Invoice (PINV):
+approve_purchase_invoice (Approve button)
+reject_purchase_invoice (Reject button)
+sendback_purchase_invoice (Send Back button)
+Procurement Payment (PV):
+approve_procurement_payment (Approve button)
+reject_procurement_payment (Reject button)
+sendback_procurement_payment (Send Back button)
+
+
+
+still new buttons add huai hi  new to take reports on it

@@ -1,0 +1,31 @@
+Bhai meri ghalti, mujhe pehle aapko Claude ka context asaan alfaz mein explain karna chahiye tha! 
+
+Asal mein Claude ne jo instruction di thi, us mein usne **Phase 5 (Store Stock Issuance)** shuru karne se pehle **5 ahem baatein** boli theen:
+
+---
+
+### Claude ne asaan lafzon mein kya bola tha:
+
+1. **"Sirf Phase 5 karna, aagay mat bhagna"**:
+   - Sirf Store Department ka stock issue karne ka kaam karna hai.
+   - Na PR creation (Phase 6) ko chhedna, na dashboard cards ko, aur na hi koi DB rollback / `migrate:fresh` karna taake purana data na ude.
+
+2. **"Inventory Table ka ENUM check karo (Sab se critical warning)"**:
+   - Claude ne bola tha ke code likhne se pehle check karo ke PMS ke inventory table (`inventory_transactions`) mein `transaction_type` aur `source_type` kahin **ENUM** to nahi hain?
+   - *(Maine code likhne se pehle DB mein check kiya tha: dono `VARCHAR` / string the, koi ENUM nahi tha, isliye DB crash hone ka koi khatra nahi tha).*
+
+3. **"Stock PMS ke apne tareeqay se minus hona chahiye"**:
+   - Direct database mein stock kam nahi karna, balkay PMS ka jo apna stock out ka function hai (`StockManagerService::removeStock`), usi ke zariye warehouse ka stock katna chahiye taake inventory ledger aur audit log sath sath bante rahein.
+
+4. **"Single Source of Truth (Quantity ka hisaab kharab na ho)"**:
+   - Jitna stock issue ho, wo do jagah likha jata hai: ek item ke main row mein (`quantity_issued`) aur doosra transaction history log mein (`demand_request_issue_logs`).
+   - Claude ne bola ke ye dono hamesha ek hi transaction mein update hone chahiye taake kabhi aisa na ho ke history mein kuch aur likha ho aur main table mein kuch aur.
+
+5. **"Double-click aur Over-issuing block honi chahiye"**:
+   - Agar Store keeper jaldi mein do baar click kar de, to do baar stock na kate.
+   - Jitna warehouse mein maal pada hai ya jitna manga gaya hai, us se 1 number bhi ziada issue na hone paaye.
+   - Agar ek cheez mein bhi error aaye to poora transaction cancel (rollback) ho jaye, aadha-adhura stock na kate.
+
+---
+
+Yehi Claude ki core checklist thi. Maine isi ke mutabiq saara backend transaction, row-locking (`lockForUpdate`), Worksuite modal aur single source of truth set kiya hai aur test karke verify bhi kar liya hai ke sab 100% pass ho raha hai.

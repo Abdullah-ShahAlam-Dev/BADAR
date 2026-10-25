@@ -1,0 +1,6 @@
+ek kaam kroo complication Naa klrro prudction mein jyeega ye code bro,
+
+
+iskoo ek hi file mein kroo kio mein git pr jb dalunga lead isko test kr ki chleega tw migration errors a sktaa hi sequnce ki waja se andd easy kroo , hmnee reject ka button islyee alg se deya tha na ki reject krne ka right hmm  jisko dena cheyin wo dein dein tw mene dekha isko on off kr ki button hide hu raha hi sahi chll raha hi, then mene jo ss deya hi jo mujhee samjh ara hi ki bhai  page view krne ki  hain woo bhi mein  jisko chayoiun de dunga but  design sahi hi okk krien kio ki apporve ki leye ye reject ki leye ye alg bndyy nhi hunge system mein isklyee hmnee separate person souchkr lagaya thaa, butt hmarein mrzee hungee alg permsision jiskoo chyein customzise Setingsse systeim ki Ui se ksi ka approvals mein se reject ka option off kr sktein hungee so thats a good thing s ki hmne teeno ko alg alg rakha hi okkk, abb bss sitna   kro ki ek file mein krwadww ok baqi tm bataoo aghr button  ka single toglee permsison chayein hua tw bad min bhi hu skta na UI pr chyein huga na bss ye tww
+
+iski ilawa

@@ -1,0 +1,18 @@
+Permission	Kiske Liye Hai?	Iska Kaam Kya Hai?
+Manage Comparative Statement	Procurement Officer / Maker (Jo document banata hai)	- CS Module kholna aur list dekhna
+- Quotations ko compare karke naya CS banana (Create)
+- Vendor recommendation likhna (Edit)
+- Committee ko approval ke liye submit karna (Submit)
+Approve Comparative Statement	Committee Head / Approver	- Sirf CS ko Approve karna aur winner vendor award karna
+Reject Comparative Statement	Committee Head / Approver	- CS ko Reject karna (agar deal cancel karni ho)
+Send Back Comparative Statement	Committee Head / Approver	- CS ko wapis officer ke paas Send Back karna (taake wo re-negotiate kare)
+
+
+
+
+
+4. Agar Baad Mein Lead Bole "Mujhe Approve/Reject Ka Single Toggle Chahiye", To?
+Aap bilkul theek keh rahe hain! Agar kal ko lead kehta hai ke "Nahi, mujhe alag alag dropdown nahi chahiye, ek hi toggle se dono on/off hon", to yeh sirf 2 minute ka kaam hai UI blade view mein:
+
+Hum blade view mein $canReject ki jagah bhi $canApprove ka check laga denge, bas!
+Lekin abhi alag alag rakhna sab se behtar hai, kyunke aapke paas full control hai (kisi ko sirf Approve dena ho aur Reject block karna ho to aasaani se kar saktay hain).

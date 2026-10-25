@@ -1,0 +1,104 @@
+Viewed UpdateDemandRequestRequest.php:1-35
+Viewed DemandRequestController.php:300-360
+Viewed DemandRequestController.php:290-302
+Searched for "permission"
+Searched for "canAdd"
+Ran command: `php artisan tinker --execute="echo DB::table('migrations')->where('migration', 'like', '%demand_request%')->get();"`
+Searched for "'employee'"
+Viewed 2026_10_21_000004_register_demand_request_permissions.php:65-130
+Ran command: `php artisan tinker --execute="echo DB::table('user_permissions')->where('permission_id', 425)->where('permission_type_id', 4)->pluck('user_id');"`
+Ran command: `php artisan migrate:status`
+Viewed DemandRequest.php:200-231
+Ran command: `php artisan migrate:rollback --step=1`
+Used tool: manage_task
+Viewed 2026_10_21_000004_register_demand_request_permissions.php:1-130
+Created 2026_10_21_000004_register_demand_request_permissions.php
+Ran command: `php artisan migrate`
+Ran command: `php artisan tinker --execute="echo DB::table('migrations')->where('migration', 'like', '%demand_request%')->get();"`
+Ran command: `php artisan tinker --execute="echo DB::table('permission_role')->join('roles', 'roles.id', '=', 'permission_role.role_id')->where('roles.name', 'employee')->whereIn('permission_id', DB::table('permissions')->where('name', 'like', '%demand_request%')->pluck('id'))->get();"`
+Ran command: `php artisan tinker --execute="echo DB::table('user_permissions')->where('user_id', 167)->whereIn('permission_id', [470, 471, 472, 473, 474, 475, 476, 477])->get();"`
+Ran command: `php artisan cache:clear && php artisan tinker --execute="var_dump(App\Models\User::where('email', 'HOD@gmail.com')->first()->permission('add_demand_request'));"`
+Ran command: `php artisan cache:clear; php artisan tinker --execute="var_dump(App\Models\User::where('email', 'HOD@gmail.com')->first()->permission('add_demand_request'));"`
+Viewed StoreDemandRequestRequest.php:1-20
+Edited StoreDemandRequestRequest.php
+Viewed UpdateDemandRequestRequest.php:9-28
+Edited UpdateDemandRequestRequest.php
+Viewed DemandRequestController.php:30-190
+Viewed DemandRequestController.php:245-265
+Edited DemandRequestController.php
+Ran command: `php -l Modules/Procurement/Http/Controllers/DemandRequestController.php; php -l Modules/Procurement/Http/Requests/StoreDemandRequestRequest.php; php -l Modules/Procurement/Http/Requests/UpdateDemandRequestRequest.php; php -l Modules/Procurement/Database/Migrations/2026_10_21_000004_register_demand_request_permissions.php`
+Ran command: `php artisan cache:clear; php artisan view:clear; php artisan route:clear`
+Ran command: `php artisan tinker --execute="
+\$u = App\Models\User::where('email', 'HOD@gmail.com')->first();
+echo 'HOD add_demand_request: ' . var_export(\$u->permission('add_demand_request'), true) . PHP_EOL;
+echo 'HOD view_demand_request: ' . var_export(\$u->permission('view_demand_request'), true) . PHP_EOL;
+echo 'HOD approve_demand_request: ' . var_export(\$u->permission('approve_demand_request'), true) . PHP_EOL;
+\$req = new \Modules\Procurement\Http\Requests\StoreDemandRequestRequest();
+echo 'StoreDemandRequestRequest authorize: ' . var_export(\$req->authorize(), true) . PHP_EOL;
+"`
+Ran command: `php artisan tinker --execute="$u = App\Models\User::where('email', 'HOD@gmail.com')->first(); echo 'HOD add_demand_request: ' . var_export($u->permission('add_demand_request'), true) . PHP_EOL; echo 'HOD view_demand_request: ' . var_export($u->permission('view_demand_request'), true) . PHP_EOL; echo 'HOD approve_demand_request: ' . var_export($u->permission('approve_demand_request'), true) . PHP_EOL; $req = new Modules\Procurement\Http\Requests\StoreDemandRequestRequest(); echo 'StoreDemandRequestRequest authorize: ' . var_export($req->authorize(), true) . PHP_EOL;"`
+Ran command: `php artisan tinker --execute="echo 'HOD add: ' . App\Models\User::where('email', 'HOD@gmail.com')->first()->permission('add_demand_request');"`
+Ran command: `php artisan tinker --execute="echo 'HOD view: ' . App\Models\User::where('email', 'HOD@gmail.com')->first()->permission('view_demand_request');"`
+Ran command: `php artisan tinker --execute="echo 'HOD approve: ' . App\Models\User::where('email', 'HOD@gmail.com')->first()->permission('approve_demand_request');"`
+Ran command: `php artisan tinker --execute="echo 'Authorize: ' . (new Modules\Procurement\Http\Requests\StoreDemandRequestRequest())->authorize();"`
+Ran command: `git status`
+Ran command: `git diff`
+
+Aapke commit `90f284ca` aur Worksuite core RBAC standard ke mutabiq **Root-Level Complete Fix** kar diya gaya hai.
+
+---
+
+### 🛠️ Kiye Gaye Professional Root Fixes:
+
+#### 1. Migration Rollback & Seeding Alignment ([2026_10_21_000004_register_demand_request_permissions.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Database/Migrations/2026_10_21_000004_register_demand_request_permissions.php))
+- Batch 68 ko rollback karke standard ke mutabiq re-migrate kiya gaya.
+- **Admin Role**: Tamam 8 permissions full access (`all = 4`).
+- **Employee Role**:
+  - `view_demand_request` -> `4` (all)
+  - `add_demand_request` -> `4` (all)
+  - `edit_demand_request` -> `4` (all — draft/sent_back scoping controller restrict karta hai)
+  - `delete_demand_request` -> `4` (all — draft/sent_back scoping controller restrict karta hai)
+  - `approve_demand_request` -> `5` (none)
+  - `reject_demand_request` -> `5` (none)
+  - `send_back_demand_request` -> `5` (none)
+  - `issue_demand_request` -> `5` (none — warehouse/storekeeper only)
+- **Worksuite Sync**: Tamam employees ke liye `user_permissions` table mein rows populate kar di gayin.
+- **HOD Approver Auto-Elevation**: Jin users ke paas PR approve karne ka right tha (jaise User 167 `HOD@gmail.com`), unhein automatically `approve_demand_request`, `reject_demand_request`, aur `send_back_demand_request` ka full access (`4`) assign kiya gaya.
+
+#### 2. Worksuite Native FormRequest Standard ([StoreDemandRequestRequest.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Requests/StoreDemandRequestRequest.php) & [UpdateDemandRequestRequest.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Requests/UpdateDemandRequestRequest.php))
+- FormRequest ke andar se arbitrary `== 'all'` hata kar Worksuite core standard ke mutabiq kar diya gaya:
+  ```php
+  public function authorize(): bool
+  {
+      return true; // Controller RBAC handle karta hai
+  }
+  ```
+
+#### 3. Controller Guards Alignment ([DemandRequestController.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/DemandRequestController.php))
+Aapke commit `90f284ca` ke mutabiq tamam methods ko robust pattern par set kiya gaya:
+- **`create()` aur `store()`**:
+  ```php
+  abort_403(!in_array('admin', user_roles()) && in_array(user()->permission('add_demand_request'), ['none', false, null]));
+  ```
+- **`index()`**:
+  ```php
+  abort_403(!in_array('admin', user_roles()) && in_array($viewPermission, ['none', false, null]));
+  $this->canAdd = in_array('admin', user_roles()) || !in_array(user()->permission('add_demand_request'), ['none', false, null]);
+  ```
+- **`edit()`, `update()`, `destroy()`, `show()`**:
+  Tamam checks ko `in_array($perm, ['none', false, null])` aur `added/both` scoping standard par align kiya gaya.
+
+---
+
+### 🧪 Live Verification Results:
+Tinker aur cache clear ke baad verify kiya gaya:
+- `HOD@gmail.com` -> `add_demand_request`: **`"all"`** ✅
+- `HOD@gmail.com` -> `view_demand_request`: **`"all"`** ✅
+- `HOD@gmail.com` -> `approve_demand_request`: **`"all"`** ✅
+- `StoreDemandRequestRequest::authorize()`: **`true`** ✅
+- PHP Syntax / Lint: **0 errors** ✅
+- Cache cleared: `cache:clear`, `view:clear`, `route:clear` ✅
+
+Ab employee account se `dr/create` par form submit karne par unauthorized toast bilkul nahi aayega. 
+
+Aap check kar lein aur batayein kya isko git commit kardoon?

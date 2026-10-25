@@ -1,0 +1,38 @@
+FULL READ-ONLY AUDIT of the Demand Request (DR) work, Phases 1 to 6, including the stock-logic and permission fixes. CHANGE NOTHING: no code edits, no migrations, no rollback, no git commit or push, no data changes (use rolled-back transactions, or throwaway users that you delete afterwards). Work through sections A to M in order and do not skip any item. For every item give PASS / FAIL / UNVERIFIED, the evidence (file:line, SQL result or test output) and, for FAIL, the exact fix you would make and a severity (Critical / High / Medium / Low). Never write PASS for something you did not actually check. Keep problems caused by DR code separate from problems that already existed in Procurement.
+
+SCOPE: every file created or changed for DR. Find the first DR commit with git log (migration 2026_10_21_000001), diff everything since its parent, and include uncommitted changes. List every OLD (pre-existing) file that was modified and the reason.
+
+A. PROJECT RULES: read PROJECT_RULES.md and check every rule, one by one, against the code.
+
+B. WORKSUITE ALIGNMENT (compare each DR page with its PR equivalent: list, create, show, modals)
+ 1. Same layout, sections, breadcrumbs, page titles, sidebar item, icons, buttons, badges, modal pattern, AJAX/JS pattern ($.easyAjax / ajaxModal / Swal / Reply JSON), form components (x-forms.*), select-picker rule.
+ 2. CSS: search all DR views for "<style", "style=", "!important" and styles set from JS; list every CSS class used in DR views that no other Procurement or core view uses.
+ 3. DATE AND TIME: every date or time shown, filtered, defaulted or stored must follow the company settings (timezone, date format, time format) exactly like the PR pages and the date/time rule in PROJECT_RULES.md. Check created_at, hod_approved_at, action_taken_at, audit and approval history, issue logs, list columns, filters, default dates (request_date etc.), date inputs and pickers. Report every hardcoded format ('d-m-Y', 'Y-m-d', format('H:i'), now() without timezone, Carbon::parse without timezone) and how PR does it. Also render a DR page in memory with a different company date_format and timezone (without saving anything) and show that the output changes.
+ 4. Number, quantity and currency formatting (currency_format / company currency, decimals) compared with PR.
+ 5. Multi-tenancy: company_id on every DR query and model; a user of another company must not be able to open a DR, item, attachment or segment by changing an id (prove by code path or a rolled-back second company).
+ 6. Module on/off: routes and sidebar behave like PR when the Procurement module or the role's module access is off.
+ 7. Routes: names, prefixes and middleware identical to PR; list unused routes, methods, views and imports.
+
+C. RBAC: for every route, controller action, service method, modal and button: is a guard present, does it follow the pattern of commit 90f284ca (in_array(perm, ['none', false, null]) plus admin), and do FormRequests return true from authorize() only where the controller guards. Run a test matrix with throwaway users: no permission row, None, default employee grants, single-user customised permission, approve granted then revoked, issue granted, PR add missing, Admin. Print permission() values and the result of each action.
+
+D. STATUS MACHINE: a table of every status transition in the code (from, to, who, guard, audit entry). Confirm that edit, delete, submit, approve, reject, send back, issue and create PR are possible only in the allowed statuses and that invalid transitions are blocked on the server, not only hidden in the UI.
+
+E. DATA INTEGRITY AND CONCURRENCY: transactions and row locks on submit, approve, reject, send back, issue stock, create PR and delete; stored quantity_issued equals the sum of the issue logs for every DR; the issuable / purchasable / uncovered formulas; stock never negative; a rejected, cancelled or deleted PR frees coverage; dr_number stays unique under a double submit.
+
+F. VALIDATION AND SECURITY: FormRequest rules for every input (ownership of product, warehouse, department and segment ids; quantity limits; file type and size), mass assignment, XSS ({!! !!}), CSRF, raw SQL, attachment upload and download through procurement_document_files with permission checks, error messages that leak internals.
+
+G. DATABASE: review the 3 DR migrations, the permissions migration and the edits made to older migrations: down() correctness, indexes, FK delete behaviour consistent with PR/PO, enum values, timestamps, nothing destructive, permission inserts idempotent; compare SHOW CREATE TABLE of the DR tables with the migrations.
+
+H. AUDIT TRAIL AND APPROVAL LOGS: every event required by the requirements (submission, approvals, rejections, stock issuance, PR creation, plus send back and resubmit) is written with user and time and is shown on the DR page.
+
+I. REQUIREMENTS COVERAGE: go through demand_request_requirements.md line by line (all sections, all 7 statuses, the partial-issue note). For each line: IMPLEMENTED / PARTIAL / NOT YET (Phase 7 or 8) / DEVIATION, with the code location. List every deviation from the .md and every extra feature (for example send back, department read-only for employees, progress indicator) so I can tell the lead.
+
+J. PERFORMANCE: query count for the DR index and show pages (query log), N+1 problems, missing indexes for the filters.
+
+K. CODE QUALITY: dd / dump / var_dump / console.log, TODO or commented-out code, hardcoded ids, emails or company ids, dead code, duplicated logic, business logic inside controllers or Blade, very long methods.
+
+L. RUNTIME HEALTH: php -l on every DR file; compile every Blade file of Modules/Procurement one by one with the Blade compiler and report errors; read storage/logs for errors mentioning DR, Procurement or demand in the last 3 days; route conflicts; stray or scratch files in the project (git status -uall).
+
+M. DOCS VS CODE: differences between DR_ROADMAP.md / PROCUREMENT_AUDIT.md and what the code really does.
+
+FINISH WITH: (1) a table of all items A to M with status and one-line evidence; (2) the TOP 15 problems ordered by severity, each with file:line and the exact proposed fix; (3) a separate list "pre-existing Procurement problems seen (not DR)"; (4) what is still missing for Phase 7 and 8. Then wait.

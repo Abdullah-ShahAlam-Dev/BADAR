@@ -1,0 +1,65 @@
+Act as a Senior Laravel & Full-Stack Developer. Implement a complete, professional Bulk Import/Export feature for the `/account/products` page.
+
+## STEP 0 (MANDATORY, DO THIS BEFORE ANYTHING ELSE)
+Read these first, and do NOT guess any column or name:
+- The `products` migration(s) and Product model (and related category/brand/unit/tax models)
+- The existing products controller, routes file, and the `/account/products` blade view
+- The `/account/tasks` page blade view, its "Import Tasks from CSV" modal, its JS/AJAX, and its controller import method
+- `composer.json` (check whether `maatwebsite/excel` or `phpoffice/phpspreadsheet` is already installed; add a new package only if truly necessary)
+
+Then deliver the Conceptual Architecture Document first, and the code after it.
+
+## REQUIREMENTS
+
+### 1. Three buttons on the `/account/products` page
+- "Product Format List": downloads a smart Excel template
+- "Import Products List": opens an import modal
+- "Export Products Data": rename the existing export button. Audit its current logic and make sure it exports ALL columns of a product, and exactly the same columns as the import template, so an exported file can be re-imported.
+
+### 2. SCOPE RULES (important)
+- Product = master catalog data only. NO warehouse, NO project, NO stock/quantity in this import. Stock is added separately via the Stock In page, and opening stock already exists in the system.
+- The import modal must contain ONLY: the CSV/Excel file input and a template download link. No dropdowns in the modal.
+- Excel template dropdowns are ONLY for master-data columns that exist in my schema (e.g. Category, Brand, Unit, Tax, Status). Decide the exact list after reading the migration.
+
+### 3. STRICT UI RULES (No Custom CSS)
+- Writing custom CSS is FORBIDDEN.
+- Replicate the exact HTML structure, Bootstrap classes, form attributes, and AJAX behavior (loader, success/error toast or alert, table reload) of the `/account/tasks` import modal. The new modal must look and behave identically.
+
+### 4. Smart Excel Template
+- Use the most efficient, performance-friendly approach for Data Validation.
+- Dropdown values must be fetched live from the database at the time of template generation.
+- Do NOT use inline comma-separated lists (Excel breaks at 255 characters). Write the values into a hidden "Lists" sheet and make the data validation refer to those ranges.
+- Add a header row with required fields marked, plus one sample row or a notes/instructions sheet.
+- Apply the validation to a sensible number of rows (e.g. 1000+), not just one cell.
+
+### 5. Import Safety Rules
+- Server-side validation is the real safety (Excel dropdown is only a helper).
+- Duplicate SKU/code (in DB or inside the same file): skip the row and report it with its row number.
+- If a Category/Brand/Unit/Tax value does not exist in the DB: reject that row with a clear error.
+- Use chunked reading for big files, and DB transactions so a failure never leaves half-inserted junk.
+- Return an AJAX JSON response in the same format the tasks import uses: counts of inserted / skipped / failed, plus row-wise error messages (with an option to download the error report if it is simple to do).
+- Validate file type and size.
+
+## DELIVERABLE FORMAT
+
+**SECTION A: Approach & Tooling**: which package/approach for Excel generation and validation, and why it's best here.
+
+**SECTION B: Folder Architecture & File Modifications**: exact file paths to be created or modified (blade, controller, routes, Export/Import classes).
+
+**SECTION C: Conceptual Explanation (Beginner level, simple words)**
+- How the controller injects DB values into an Excel dropdown
+- How the blade triggers the modal without breaking existing styling
+- Step-by-step what happens when the user clicks Import
+- Why product import has no warehouse field
+
+**SECTION D: Implementation Code (complete and paste-ready)**
+1. Updated blade view (reusing the tasks modal structure)
+2. Routes
+3. Controller methods
+4. Excel template export class (with hidden Lists sheet + data validation)
+5. Products export class (all columns, same as the template)
+6. Import class (validation, chunking, transaction, duplicate skip, error report)
+
+Do not skip any section and do not use placeholders like "add your logic here".
+
+Save the Conceptual Architecture Document (Sections A, B, C) as a markdown file at: C:\Users\New User\Desktop\products-import-architecture.md

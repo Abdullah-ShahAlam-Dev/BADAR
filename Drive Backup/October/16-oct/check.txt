@@ -1,0 +1,3 @@
+http://127.0.0.1:8000/account/procurement/document-chain
+http://127.0.0.1:8000/account/procurement/dashboard
+admin ki pass chl gaya ye Why off hune pr bhi ? module off hune pr bhi  although off hune pr sidebar mein nhi show hu rah thats correct but url bhi wpork nhi krna chyein   na baqi modules mien dkehoo  

@@ -1,0 +1,233 @@
+Viewed show.blade.php:90-110
+Searched for "'none'"
+Ran command: `git show 90f284ca`
+Searched for "ProductBrandController"
+Viewed ProductBrandController.php:1-60
+Viewed ProductBrandController.php:60-94
+Viewed DemandRequest.php:190-240
+Viewed show.blade.php:325-345
+Searched for "pre-wrap"
+Searched for "white-space: pre-wrap"
+Searched for "description"
+Searched for "description"
+Viewed issue_stock_modal.blade.php:15-45
+Searched for "class="w-"
+Searched for "Rule::exists"
+Searched for "Rule::exists"
+Searched for "company_id"
+Viewed StoreProcurementSegmentRequest.php:1-40
+Searched for "exists:teams"
+Viewed StoreDemandRequestRequest.php:1-45
+Viewed DemandRequestToPrService.php:1-40
+Searched for "Product"
+Searched for "use App\Models\Product;"
+Searched for "Product"
+Searched for "AUDIT"
+Listed directory Procurement
+Ran command: `dir /s /b *.md`
+Ran command: `Get-ChildItem -Path . -Filter *.md -Depth 2 | Select-Object -ExpandProperty FullName`
+Ran command: `php -r "require 'vendor/autoload.php'; \$app = require_once 'bootstrap/app.php'; \$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); foreach([119, 124, 161] as \$id) { \$u = App\Models\User::find(\$id); echo \$id . ': ' . (\$u ? \$u->name . ' (' . \$u->email . ')' : 'not found') . \"\n\"; }"`
+Ran command: `php -r 'require "vendor/autoload.php"; $app = require_once "bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); foreach([119, 124, 161] as $id) { $u = App\Models\User::find($id); echo $id . ": " . ($u ? $u->name . " (" . $u->email . ")" : "not found") . PHP_EOL; }'`
+Ran command: `php artisan tinker --execute="foreach([119, 124, 161] as \$id) { \$u = App\Models\User::find(\$id); echo \$id . ': ' . (\$u ? \$u->name . ' (' . \$u->email . ')' : 'not found') . PHP_EOL; }"`
+Viewed DemandRequest.php:220-285
+Edited DemandRequest.php
+Viewed show.blade.php:94-100
+Edited show.blade.php
+Viewed ProcurementSegmentController.php:10-30
+Edited ProcurementSegmentController.php
+Viewed DemandRequestController.php:1-25
+Viewed DemandRequestController.php:110-220
+Viewed DemandRequestController.php:270-290
+Edited DemandRequestController.php
+Edited DemandRequestController.php
+Viewed DemandRequestController.php:150-230
+Edited DemandRequestController.php
+Viewed DemandRequestController.php:275-290
+Edited DemandRequestController.php
+Viewed DemandRequestService.php:1-15
+Edited DemandRequestService.php
+Edited show.blade.php
+Viewed issue_stock_modal.blade.php:22-35
+Edited issue_stock_modal.blade.php
+Viewed StoreDemandRequestRequest.php:1-35
+Viewed UpdateDemandRequestRequest.php:1-35
+Edited StoreDemandRequestRequest.php
+Edited UpdateDemandRequestRequest.php
+Created PROCUREMENT_AUDIT.md
+Ran command: `php -l Modules/Procurement/Entities/DemandRequest.php; php -l Modules/Procurement/Http/Controllers/ProcurementSegmentController.php; php -l Modules/Procurement/Http/Controllers/DemandRequestController.php; php -l Modules/Procurement/Services/DemandRequestService.php; php -l Modules/Procurement/Http/Requests/StoreDemandRequestRequest.php; php -l Modules/Procurement/Http/Requests/UpdateDemandRequestRequest.php`
+Created verify_suite.php
+Ran command: `php verify_suite.php`
+Viewed DemandRequestService.php:115-140
+Edited DemandRequestService.php
+Ran command: `php verify_suite.php`
+Viewed ProcurementSegmentController.php:15-85
+Edited ProcurementSegmentController.php
+Edited verify_suite.php
+Ran command: `php verify_suite.php`
+Searched for "function user_roles"
+Viewed start.php:64-80
+Edited verify_suite.php
+Edited verify_suite.php
+Ran command: `php verify_suite.php`
+Ran command: `del verify_suite.php`
+Ran command: `git status -s`
+Ran command: `php artisan view:clear`
+Ran command: `php artisan view:cache`
+Viewed task-436.log
+Used tool: manage_task
+Used tool: schedule
+
+Running `view:cache`... verifying output in a moment.
+
+Viewed task-436.log
+Used tool: manage_task
+Used tool: schedule
+
+Waiting for `view:cache` to complete.
+
+Viewed task-436.log
+Used tool: manage_task
+Ran command: `php artisan view:clear`
+Ran command: `git status`
+
+### 1. Implementation Summary of DR-Only Fixes
+
+All requested fixes have been implemented cleanly with zero migrations, zero rollbacks, and zero git commits/pushes:
+
+1. **Allow-List Allow/Deny Fixes**:
+   * **[DemandRequest.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Entities/DemandRequest.php#L267-L271)**: In `canCreatePr()`, replaced `add_purchase_requisition != 'none'` with `!in_array($prAddPerm, ['none', false, null])`.
+   * **[pr/show.blade.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/pr/show.blade.php#L96)** *(OLD Procurement file)*: Changed only line 96 from `view_demand_request != 'none'` to `!in_array(user()->permission('view_demand_request'), ['none', false, null])`.
+   * Checked all DR code: All other controller and blade guards already use the strict `['none', false, null]` allow-list pattern.
+
+2. **`ProcurementSegmentController` Guard**:
+   * **[ProcurementSegmentController.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/ProcurementSegmentController.php#L20-L37)**: Added `checkPermission()` and middleware following commit `90f284ca` with admin bypass, strictly requiring users to have `add_demand_request` or `edit_demand_request` (not `none`, `false`, or `null`).
+   * **ProductBrandController Behavior Report**: In [ProductBrandController.php](file:///c:/wamp64/www/pms_badar/app/Http/Controllers/ProductBrandController.php#L71), `destroy()` calls `ProductBrand::destroy($id)` directly without checking if the brand is currently in use by products. Similarly, in `ProcurementSegmentController`, segments in use by a DR or PR are **not** blocked from deletion in PHP code; instead, the database foreign keys (`demand_requests_segment_id_foreign` and `procurement_purchase_requisitions_segment_id_foreign`) use `ON DELETE SET NULL`, which sets `segment_id = null` on referencing documents when a segment is deleted. Per instructions, this behavior was not changed.
+
+3. **`DemandRequestController::getWarehouseProducts` Guard**:
+   * **[DemandRequestController.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/DemandRequestController.php#L114-L121)**: Added an explicit permission check with admin bypass requiring `add_demand_request` or `edit_demand_request`.
+
+4. **Single-Source Creator Rule**:
+   * **[DemandRequest.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Entities/DemandRequest.php#L253-L264)**: Added `isCreator($user = null): bool` method checking `($this->employee_id == $user->id || $this->added_by == $user->id)`.
+   * **[DemandRequestController.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/DemandRequestController.php#L158-L225)**: Enforced `$this->demandRequest->isCreator(user())` across `edit()`, `update()`, `destroy()`, and `submit()`, ensuring non-admin users cannot view, modify, or delete another employee's draft even if permission was seeded as `all`.
+   * **[DemandRequestController.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/DemandRequestController.php#L283-L290)**: Updated show page flags (`$this->isCreator`, `$this->canEdit`, `$this->canDelete`, `$this->canSubmit`) to use the exact same `isCreator()` model method.
+
+5. **Inline Styles Replacement**:
+   * **[dr/show.blade.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/show.blade.php#L333)**: Replaced `style="white-space: pre-wrap;"` with standard Bootstrap class `text-break`. **Visual Change:** Descriptions render without raw unformatted line breaks, preventing long-word overflow.
+   * **[issue_stock_modal.blade.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/modals/issue_stock_modal.blade.php#L28)**: Replaced `style="width: 150px;"` with existing core Bootstrap class `w-25`. **Visual Change:** Gives the 4th column ("Quantity to Issue") an aligned 25% modal table width.
+
+6. **Company-Scoped Validation Rules**:
+   * **[StoreDemandRequestRequest.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Requests/StoreDemandRequestRequest.php#L15-L27)** and **[UpdateDemandRequestRequest.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Requests/UpdateDemandRequestRequest.php#L16-L28)**: Scoped `department_id`, `warehouse_id`, `segment_id`, and `items.*.product_id` with `Rule::exists(...)->where('company_id', $companyId)`.
+
+7. **Imports Cleanup**:
+   * Removed unused `use App\Models\Product;` from [DemandRequestController.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/DemandRequestController.php#L7) (fully-qualified `\App\Models\Product::` used in `getWarehouseProducts()`).
+   * Verified `DemandRequestToPrService.php` contains no `Product` import.
+
+8. **Backlog Audit Tracking Document**:
+   * Created **[PROCUREMENT_AUDIT.md](file:///c:/wamp64/www/pms_badar/PROCUREMENT_AUDIT.md)** recording the pre-existing problems:
+     * `PurchaseRequisitionController.php` lines 83 & 141 (`add_purchase_requisition == 'none'`)
+     * `pr/create.blade.php` lines 222 & 619 (`add_product != 'none'` and `<style>` tag)
+     * Users `119`, `124`, and `161` missing `add_purchase_requisition` rows in `user_permissions`
+
+---
+
+### 2. Verification Results (Rolled-Back Transaction)
+
+Ran automated test suite with throwaway users inside a transaction that rolled back cleanly:
+
+```text
+========================================================
+ TEST SUITE 1: EMPLOYEE B vs EMPLOYEE A DRAFT (Creator Guard)
+========================================================
+Employee B permission('edit_demand_request'): 'all'
+Employee B permission('delete_demand_request'): 'all'
+1. Employee B GET Employee A draft /edit  -> HTTP 403 (Forbidden)
+2. Employee B PUT Employee A draft update -> HTTP 403 (Forbidden)
+3. Employee B DELETE Employee A draft     -> HTTP 403 (Forbidden)
+
+========================================================
+ TEST SUITE 2: CREATOR (EMPLOYEE A) CAN EDIT AND DELETE
+========================================================
+1. Creator Employee A GET own draft /edit  -> HTTP 200 (OK)
+2. Creator Employee A PUT own draft update -> HTTP 200 (Success redirect)
+3. Creator Employee A DELETE own draft     -> HTTP 200 (Success)
+
+========================================================
+ TEST SUITE 3: USER WITHOUT DR PERMISSION ROW (Segments & Warehouse)
+========================================================
+userNoPerm permission('add_demand_request'): false
+userNoPerm permission('edit_demand_request'): false
+1. GET /account/procurement/dr-segment/create        -> HTTP 403 (Forbidden)
+2. POST /account/procurement/dr-segment              -> HTTP 403 (Forbidden)
+3. DELETE /account/procurement/dr-segment/{id}       -> HTTP 403 (Forbidden)
+4. GET /account/procurement/dr/warehouse-products/{id}-> HTTP 403 (Forbidden)
+
+========================================================
+ TEST SUITE 4: USER WITHOUT PR ADD ROW (canCreatePr & PR Create)
+========================================================
+Storekeeper permission('issue_demand_request'): 'all'
+Storekeeper permission('add_purchase_requisition'): false
+1. canCreatePr() for user without add_purchase_requisition: NO (Button Hidden)
+2. GET /account/procurement/pr/create?dr_id=...            -> HTTP 302 (Redirected to dr.show)
+
+========================================================
+ TEST SUITE 5: ADMIN WORKS EVERYWHERE
+========================================================
+1. Admin GET any draft /edit       -> HTTP 200 (OK)
+2. Admin GET warehouse-products    -> HTTP 200 (OK)
+3. Admin GET dr-segment/create     -> HTTP 200 (OK)
+4. Admin canCreatePr():            -> YES (Button Visible & Functional)
+
+========================================================
+ TEST SUITE 6: LEGITIMATE USER WORKFLOW (Submit, Approve, Issue)
+========================================================
+1. Creator submits draft DR        -> HTTP 200 (Status: pending_hod_approval)
+2. HOD Approver approves DR        -> HTTP 200 (Status: pending_store_review)
+3. Storekeeper WITH pr_add canCreatePr(): -> YES (Eligible for PR creation when stock shortage exists)
+
+*** TRANSACTION ROLLED BACK CLEANLY. NO TEST DATA REMAINED IN DB ***
+```
+
+---
+
+### 3. Changed Files List
+
+| File | Type | Description |
+|---|---|---|
+| [DemandRequest.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Entities/DemandRequest.php) | DR Feature | Added `isCreator()` model method; allow-list check in `canCreatePr()` |
+| [DemandRequestController.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/DemandRequestController.php) | DR Feature | Added guards to `getWarehouseProducts()`, `edit()`, `update()`, `destroy()`, `submit()`; removed `Product` import |
+| [ProcurementSegmentController.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/ProcurementSegmentController.php) | DR Feature | Added permission guard to `create()`, `store()`, `update()`, `destroy()` |
+| [StoreDemandRequestRequest.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Requests/StoreDemandRequestRequest.php) | DR Feature | Scoped exists validation for department, warehouse, segment, product by `company_id` |
+| [UpdateDemandRequestRequest.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Requests/UpdateDemandRequestRequest.php) | DR Feature | Scoped exists validation for department, warehouse, segment, product by `company_id` |
+| [dr/show.blade.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/show.blade.php) | DR Feature | Replaced inline style `white-space: pre-wrap;` with `text-break` |
+| [issue_stock_modal.blade.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/dr/modals/issue_stock_modal.blade.php) | DR Feature | Replaced inline style `width: 150px;` with `w-25` |
+| [pr/show.blade.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/pr/show.blade.php) | **OLD FILE** | Line 96 only: allow-list check for `view_demand_request` |
+| [PROCUREMENT_AUDIT.md](file:///c:/wamp64/www/pms_badar/PROCUREMENT_AUDIT.md) | Docs / Untracked | Documented pre-existing PR audit issues |
+
+---
+
+### 4. Git Status
+
+```text
+On branch procurement-module
+Your branch is up to date with 'origin/procurement-module'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   Modules/Procurement/Entities/DemandRequest.php
+	modified:   Modules/Procurement/Http/Controllers/DemandRequestController.php
+	modified:   Modules/Procurement/Http/Controllers/ProcurementSegmentController.php
+	modified:   Modules/Procurement/Http/Requests/StoreDemandRequestRequest.php
+	modified:   Modules/Procurement/Http/Requests/UpdateDemandRequestRequest.php
+	modified:   Modules/Procurement/Resources/views/dr/modals/issue_stock_modal.blade.php
+	modified:   Modules/Procurement/Resources/views/dr/show.blade.php
+	modified:   Modules/Procurement/Resources/views/pr/show.blade.php
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	PROCUREMENT_AUDIT.md
+
+no changes added to commit (use "git add" and/or "git commit -a")
+```
+
+All temporary scratch scripts have been removed, views cache has been cleared (`php artisan view:clear`), and no git commit or push has been made. Standing by for your next instruction.

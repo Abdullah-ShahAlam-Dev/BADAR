@@ -1,0 +1,4 @@
+bhai lead ne ek requirments dein hi existing bill pr  kxh designed  chnaged nhi krna sbb theek hi bss top rights pr jo document ka code ata hina 
+let say on po page po code ara huga ok but woo previousltty froim the begingning DOC  MAYBE IT WILL be  Dr  ->pr->rfq etc jo bhi hain sbka recfence cod show hu soo user samjh ayein  kis status pr khn se refernce hutee hui ara hi soo user jhn khra hi whnn tk ayeega 
+
+iskoo vertically krleena from the starting 1 se current staus tkk

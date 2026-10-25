@@ -1,0 +1,48 @@
+Listed directory views
+Listed directory quotations
+Viewed create.blade.php:80-150
+Listed directory cs
+Viewed create.blade.php:30-100
+Viewed create.blade.php:1-100
+Viewed create.blade.php:180-260
+Viewed quick_add_product_modal.blade.php:1-60
+Viewed edit.blade.php:110-160
+
+Procurement lifecycle ke mutabiq aglay stages yeh hain, aur in mein mojood CSS/Layout ke maslay yeh hain:
+
+---
+
+### Lifecycle Flow:
+$$\text{PR (Done)} \longrightarrow \text{RFQ (Done)} \longrightarrow \mathbf{Quotations} \longrightarrow \mathbf{CS} \longrightarrow \mathbf{PO} \longrightarrow \mathbf{GRN}$$
+
+---
+
+### 1. Stage 3: Vendor Quotations (`quotations/create.blade.php`)
+* **URL:** `/account/procurement/quotations/create?rfq_id={id}`
+* **File:** [quotations/create.blade.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/quotations/create.blade.php)
+* **CSS & Layout Issues:**
+  - Saray inputs abhi bhi Bootstrap ke purane **`form-control-sm`** par hain (Worksuite standard `height-35 f-14` missing hai).
+  - Labels standard Worksuite style (`f-14 text-dark-grey font-weight-bold mb-1`) ke bajaye purane `font-weight-bold f-13` par hain.
+  - Line items purani standard HTML `<table>` par hain, PR aur RFQ jaisa modern card-row structure nahi hai.
+
+---
+
+### 2. Stage 4: Comparative Statement (`cs/create.blade.php` & `show.blade.php`)
+* **URL:** `/account/procurement/cs/create?rfq_id={id}`
+* **File:** [cs/create.blade.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/cs/create.blade.php)
+* **CSS & Layout Issues:**
+  - Header fields (CS Number, Evaluation Date) purane `form-control-sm` par hain.
+
+---
+
+### 3. Stage 5: Purchase Order (`po/create.blade.php` & `edit.blade.php`) — *(Bara CSS Issue)*
+* **URL:** `/account/procurement/po/create` aur `/account/procurement/po/{id}/edit`
+* **File:** [po/create.blade.php](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/po/create.blade.php#L138-L235)
+* **CSS & Layout Issues:**
+  - **Purana HTML `<table>` Structure:** Line items abhi bhi `table-bordered` ke andar hain, jabke PR aur RFQ dono modern card-rows par convert ho chuke hain.
+  - **70 Lines ki Hacky Scoped CSS:** Table cell ke andar dropdown chipne (clipping) se bachne ke liye `39px !important` aur `overflow: visible !important` ke inline hacks lagaye gaye hain.
+  - Isko PR aur RFQ ki tarah **Worksuite aligned 12-column card rows** par lana baqi hai.
+
+---
+
+Aap batayein, pehle **Vendor Quotations (`quotations/create`)** ko align karein ya direct **Purchase Order (`po/create` & `edit`)** par chalain?

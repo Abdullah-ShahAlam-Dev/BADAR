@@ -1,0 +1,6 @@
+# Ignore heavy database backups
+*.sql
+
+# Ignore heavy compressed files
+*.zip
+*.rar

@@ -1,0 +1,7 @@
+3. Pre-check ka matlab
+
+System mein opening stock ki do rokein hain: permission (manage_inventory_opening_stock) aur admin ka lock (admin opening stock band kar sakta hai). Agar hum ye rokein beech import mein dekhein, to kuch products ban chuke honge aur stock nahi lag paya, ya sab rollback ho jayega aur user ko samajh nahi aayega kyun.
+
+To pehle hi, rows shuru karne se pehle, check karo: "file mein kisi row mein quantity hai? Agar hai, to kya is user ko opening stock ki permission hai aur lock band to nahi?" Nahi hai to poori file ek saaf message ke saath ruk jaye: "Opening stock locked hai / permission nahi, quantity hata do ya admin se kaho." Quantity khali ho to ye check hota hi nahi.
+
+Ye prompt Antigravity ko do (pichle prompt mein ye change):

@@ -1,0 +1,1 @@
+ye bhi ek bug hi whien same data agr mein enter kr raha jo required agr value less than 1 hi tw kio prccess nhi hu raha complete kio nhi krne de raha us se km krunga tw hujyega means mene is pr 0.09 kra behtreen hugyaa kia con dition mien equal se less wala check laga hua hi?

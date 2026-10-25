@@ -1,0 +1,1 @@
+Inventory product and Product page both ka URL diffrent hi but data same hi soso jnust concpetuall samjhna hi ye ekk hi page pr 2 url ko access kr raha huga na ?

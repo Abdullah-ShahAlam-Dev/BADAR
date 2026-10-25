@@ -1,0 +1,41 @@
+http://127.0.0.1:8000/account/inventory-stock-in/create
+http://127.0.0.1:8000/account/inventory-stock-out/create
+
+
+when we choosing option warehouse Main its take extra spacesoutsiddes from the input option  , mtlbb agr text longest hi tw uskoo tw  mene already full avaible spac con sume krne ki baad bola  hain ki ....  kr ki   hover pr dekha dww woo sahi hi ekk dm perfect bss ye box laypout bhaar bhaag raha hi baki inputs ko dkehoo whn sesee nhi hur raha hi is mein hu raha hi bss product list mein,
+bhai simple is thats Systemj ka baiq baqi inpouts ko dkehoo kse bana hua jo sustyem ka defualts design hi woo is pr apply kroo and Remember that
+
+dont Change any other input fields strict rules
+means esee wdith wgeera hu jo system ki default hu usee  ko use kro apnmee pass se mtt add kro mene ek  image bhi add krein hi refernces ki leye us mein system ka Defualt Ui ki according dropdown ara hi us mein isseu nhi
+nhi woo dkehoo ksee sahi chlkl raha us mein jo classes hi woo  cheezein kroo and search baar bhi lagadww wseee hi jsee system mein hi wsee , ujs page ka url hi http://127.0.0.1:8000/account/products/create
+and is mein  and us mein filed Product Category ko check kroo 
+
+
+
+
+
+=============================================
+
+Task: Fix the UI layout overflow issue for the 'Select Product' dropdown on two pages: [http://127.0.0.1:8000/account/inventory-stock-in/create](http://127.0.0.1:8000/account/inventory-stock-in/create) and [http://127.0.0.1:8000/account/inventory-stock-out/create](http://127.0.0.1:8000/account/inventory-stock-out/create).
+
+Context & Attachments:
+
+I have attached 2-3 error images showing the layout overflow bug on the stock pages.
+
+I have attached 1 reference image showing the perfect expected behavior from the [http://127.0.0.1:8000/account/products/create](http://127.0.0.1:8000/account/products/create) page (look at the "Product Category" dropdown).
+
+Current Issue: In the 'Line Items' section, when the 'Select Product' dropdown opens, it expands beyond its parent container's width if the option text is long, breaking the UI layout and overlapping other elements.
+
+Strict Rules & Requirements:
+
+DO NOT OPEN BROWSER OR CONSOLE: Do not use any browser automation, do not open the browser console, and do not try to run or inspect the app dynamically. Rely ONLY on the provided images and read the actual codebase files to find the fix.
+
+Copy the exact classes and attributes: Check the codebase for the reference page (/account/products/create) and apply the exact same UI classes and HTML attributes (e.g., data-live-search="true", data-width="100%", Select2/Bootstrap-select classes) to the broken 'Select Product' dropdowns.
+
+Add Search Bar: Ensure the fixed dropdown includes the inline search bar, exactly like the reference field.
+
+Constrain Width: The dropdown menu must not overflow its parent table cell. Ensure it stays within the boundaries just like the default system design.
+
+DO NOT touch other inputs: Do not change the classes, HTML, or CSS of any other input fields on the page. Only apply changes to the specific 'Select Product' dropdown.
+
+No Functionality Changes: Do not alter any core functionality, backend logic, or API calls. Just enable the search bar UI and its native search functionality exactly as it is implemented in the system's default dropdown components. Do not write custom JavaScript for search if the system already handles it.

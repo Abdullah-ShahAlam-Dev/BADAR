@@ -1,0 +1,19 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\DB;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        DB::statement("ALTER TABLE procurement_approval_logs MODIFY COLUMN document_type ENUM('pr','rfq','cs','po','grn','invoice','payment','contract') NOT NULL");
+        DB::statement("ALTER TABLE procurement_approval_matrices MODIFY COLUMN document_type ENUM('pr','rfq','cs','po','grn','invoice','payment','contract') NOT NULL");
+    }
+
+    public function down(): void
+    {
+        DB::statement("ALTER TABLE procurement_approval_logs MODIFY COLUMN document_type ENUM('pr','po','invoice','payment') NOT NULL");
+        DB::statement("ALTER TABLE procurement_approval_matrices MODIFY COLUMN document_type ENUM('pr','po','invoice','payment') NOT NULL");
+    }
+};
