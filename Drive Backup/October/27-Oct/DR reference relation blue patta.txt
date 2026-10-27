@@ -1,0 +1,11 @@
+Bhai LEad sahaab en ek new quirments dein ndein hi new bhi nhi khyngee tnmne ssytem deisgn mein ek Design worskuit boloo tw procrutmen ki existing poages jsa consistant nhi rakhaa bhoot chooti cheez hi , mein mthien proper refences  sahred krr raha hu dekhoo samjhoo koi bndaa RFQ ki create page pr dirwect access krta hian tw usko drop down se previous PR choose krna huta tha , like PO and otjher also ye hua wa hi and ek acge chez hi lead ko psnnd ayein inshort ek blue patta jo ara tha jo previous linked doc ka referenced no. proepr cheezein show krta tha woo cheez nhi ara abhi 
+
+PR pr  i knwo pehlee hamrein requirement thien  ki PR se start thein soo initall Employee whhnn request  krtaa thaa abb now hmnee entrprise krdeye EMployee DR pr soo , hamein DR ka rwefernec chayein PR ki Create page pr  bhi whein blue patta jsee pother pages mein ata hi
+
+
+meen bhoot se SS attach kr raha hu Ek docx file us mien tm dekh sktein us  trha se abaqi pages mein ye cheez already hui we hi 
+
+
+my critcall thingk anaylssis that ki abhi ye hu raht tha hsy ki  blaue patta jo hin bascally ek ksi bhi  previous fom ki based pr hi new form  valdiate linked hu kr proceed huta tha but   pr mein satrting one tha so us mien shyd ye cheez nhi hui we thien islyee but abb starting Dr hi islyee PRE shoudl need a DR rqfernced blue patta ok 
+
+ and mere crticacs thinking ye kehtee hinis se abb wiohtout DR request koi bhi PR raised nhi hunpyeege store keeepr ki pass even uski pass create ki rights hu RBAC se pohir bhi 

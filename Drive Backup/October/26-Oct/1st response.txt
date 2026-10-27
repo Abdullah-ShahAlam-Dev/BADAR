@@ -1,0 +1,97 @@
+Edited index.blade.php
+Ran command: `php artisan view:clear`
+Viewed task-6014.log:1-4
+Ran command: `git diff Modules/Procurement/Resources/views/dashboard/index.blade.php`
+
+Section 3 (Procurement Lifecycle Stepper) ke tamam stages (1 se 10) par **`javascript:;`** ki professional approach implement kar di gayi hai:
+
+### Kia update hua:
+1. **Permission Checks:**
+   `sidebar.blade.php` ke exact RBAC permissions ke mutabiq har stage ka variable set kiya:
+   * **Stage 1 (DR):** `$canViewDr` (`view_demand_request`)
+   * **Stage 2 (PR):** `$canViewPr` (`view_purchase_requisition`)
+   * **Stage 3 & 4 (RFQ & Quotes):** `$canViewRfq` (`manage_procurement_rfq`)
+   * **Stage 5 (CS):** `$canViewCs` (`manage_comparative_statement`)
+   * **Stage 6 & 10 (PO & Closed):** `$canViewPo` (`view_purchase_order` / `manage_purchase_order`)
+   * **Stage 7 (GRN / QC):** `$canViewGrn` (`manage_goods_receiving`)
+   * **Stage 8 (Invoice):** `$canViewInvoice` (`manage_purchase_invoice`)
+   * **Stage 9 (Payment):** `$canViewPayment` (`manage_procurement_payments`)
+
+2. **Stepper Links:**
+   Ab har stage par DR ki tarah check lag gaya:
+   ```blade
+   href="{{ $canView... ? route(...) : 'javascript:;' }}"
+   ```
+   * Agar user ke paas us stage ka view right hai $\rightarrow$ Click karne par link khulega.
+   * Agar right band hai $\rightarrow$ Stage visually diagram mein nazar aayegi taake chain na toote, lekin click karne par `javascript:;` ki wajah se koi unwanted 403 error nahi aayega (click void rahega).
+
+Section 2 ko bilkul nahi chheda gaya. View cache bhi clear kar diya hai.
+
+Viewed index.blade.php:308-351
+
+
+
+**Jee haan, bilkul exact wahi cheez hai!**
+
+Isko aasan alfaz mein samajhein:
+
+```blade
+href="{{ $canViewPr ? route('procurement.pr.index') : 'javascript:;' }}"
+```
+
+1. **Permission Check hi Faisla Karta Hai:**
+   PHP ko pehle yeh maloom hona zaroori hai ke is user ke paas PR dekhne ki permission hai ya nahi (`$canViewPr`). Us check ke baghair system ko kaise pata chalega ke kab link kholna hai aur kab rokna hai!
+
+2. **Dono Cases mein kia hota hai:**
+   * **Agar user ke paas Permission HAI (`true`):**
+     HTML mein yeh ban jata hai:
+     `<a href="http://.../procurement/pr">`
+     User click karega to PR ka page khul jayega.
+   * **Agar user ke paas Permission NAHI HAI (`false`):**
+     HTML mein yeh ban jata hai:
+     `<a href="javascript:;">`
+     User click karega to **kuch bhi nahi hoga (click block ho jayega)**, aur na hi koi ganda sa 403 Error page aayega.
+
+Yani **permission check hi asal guard hai** jo rokta hai, aur **`javascript:;` wo tala (lock) hai** jo permission na hone par link ke upar lag jata hai taake click na ho sake!
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+**Jee haan, bilkul exact wahi cheez hai!**
+
+Isko aasan alfaz mein samajhein:
+
+```blade
+href="{{ $canViewPr ? route('procurement.pr.index') : 'javascript:;' }}"
+```
+
+1. **Permission Check hi Faisla Karta Hai:**
+   PHP ko pehle yeh maloom hona zaroori hai ke is user ke paas PR dekhne ki permission hai ya nahi (`$canViewPr`). Us check ke baghair system ko kaise pata chalega ke kab link kholna hai aur kab rokna hai!
+
+2. **Dono Cases mein kia hota hai:**
+   * **Agar user ke paas Permission HAI (`true`):**
+     HTML mein yeh ban jata hai:
+     `<a href="http://.../procurement/pr">`
+     User click karega to PR ka page khul jayega.
+   * **Agar user ke paas Permission NAHI HAI (`false`):**
+     HTML mein yeh ban jata hai:
+     `<a href="javascript:;">`
+     User click karega to **kuch bhi nahi hoga (click block ho jayega)**, aur na hi koi ganda sa 403 Error page aayega.
+
+Yani **permission check hi asal guard hai** jo rokta hai, aur **`javascript:;` wo tala (lock) hai** jo permission na hone par link ke upar lag jata hai taake click na ho sake!

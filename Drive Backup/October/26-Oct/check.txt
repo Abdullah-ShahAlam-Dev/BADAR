@@ -1,0 +1,1 @@
+mein stepper walyy Dr pr tmnee   <a href="{{ $canViewDr ? route('procurement.dr.index') : 'javascript:;' }}" agyein jo javascript likh hi ye sahi treeqa hi ?  bcz mujhee is se ek cheezz acga bhi hutee hui lgein wo ye ki agr access bnd hi tw  url  bhi hit nhi hutaa is se wrna pr mein dekhoo page open hujata but permsion na hunee se 403 deta hi 

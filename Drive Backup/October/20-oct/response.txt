@@ -1,0 +1,39 @@
+**Haan bhai, bilkul 100% exact yahi scene hai!** Requirement `.md` mein exact yahi likha hai:
+
+> **Section 2:** *"Available Stock | The system will display the current available quantity of each selected product in the selected warehouse."*  
+> **Section 7:** *"Available stock must be displayed against each product based on the selected warehouse."*
+
+---
+
+### 💡 Single Header Warehouse vs Bi-directional (Faraq aur Best Approach)
+
+Aapne jo do options ka zikar kiya, dono ko samjhain:
+
+#### 1. Header Warehouse (Recommended & Exact as per .md / Screenshot)
+* **Kaisay chalega:** Form ke top/header par employee apna **Warehouse / Office Location** select karega (maslan *"ST07-Main Store"* ya *"Lahore Office"*).
+* **Grid mein kya hoga:** Neeche table mein employee sirf Products add karega:
+  - Product select kiya $\rightarrow$ Us row mein **fauran us selected warehouse ka Available Stock** live nazar aayega!
+  - Maslan agar Lanyard select kiya to saamne badge aayega: `Available Stock: 50` (agar stock hai) ya `Available Stock: 0 (Out of Stock)` (agar nahi hai).
+* **Fayda:**
+  1. **Fast Data Entry:** Employee ko har row mein baar baar warehouse nahi chunna padega.
+  2. **Screenshot se 100% Match:** Legacy screenshot mein bhi Warehouse header mein hi hai.
+  3. **Auto-Refresh:** Agar user header se warehouse change karta hai, to saari rows ka stock instantly naye warehouse ke hisab se refresh ho jayega.
+
+---
+
+#### 2. Row-level Bi-directional (Stock-Out ki trha)
+* **Kaisay chalta hai:** Har line item ke andar alag Warehouse ka dropdown hota hai (Row 1 mein Main Store, Row 2 mein Lahore Store).
+* **DR mein iski zaroorat kyun nahi hai:** Requirement mein DR aik specific Store Department ko review/issue ke liye submit hoti hai. Agar har item ka warehouse alag ho jayega to Store Department aur HOD ke liye approval aur fulfillment confuse ho jayegi.
+
+---
+
+### ✅ Final Flow jo hum implement karenge:
+
+1. **Header:** User ne Warehouse select kiya (e.g., `Main Store`).
+2. **Items Grid:** User ne Product select kiya (e.g., `Mouse Logitech`).
+3. **Live Stock Indicator:** System ne database table `inventory_product_warehouse` se check kiya aur fauran row mein dikha diya:
+   - Agar stock mojood hai: `<span class="badge badge-success">Available: 25</span>`
+   - Agar stock nahi hai: `<span class="badge badge-danger">Available: 0 (Out of stock)</span>`
+4. **Out of Stock item bhi select hoga:** Taake agar stock `0` bhi ho, employee demand kar sakay aur Store department aage uski **Purchase Request (PR)** bana sakay!
+
+Kya ye bilkul perfect hai? Agar aap is par agree karte hain to hum **Phase 1 (Database Migrations & Models)** shuru kar dein?

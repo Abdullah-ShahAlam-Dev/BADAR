@@ -1,0 +1,4 @@
+center wa;luyy card mein RBAC  check laga hua hi nhi hi islyee wo url pr redirect kr rahaa hi ok
+
+
+but neechey walein mien lagaa hua hi but  DR ki trha javascript Void nhio laga hua us se hu ye raha hi ki bhai permisson off hune pr woo url hi hit nhi hu raha samjhaa  kio ki wo ek chgain hi jo permissson off hune pr bhi dahb aord pr show krwanein hi 

@@ -1,0 +1,40 @@
+Ran command: `php artisan tinker --execute="echo json_encode(DB::table('permissions')->whereIn('name', ['view_demand_request', 'view_purchase_requisition', 'manage_procurement_rfq', 'manage_comparative_statement', 'view_purchase_order', 'manage_purchase_order', 'manage_goods_receiving', 'manage_purchase_invoice', 'manage_procurement_payments', 'manage_department_budgets'])->get(['name', 'allowed_permissions']));"`
+Viewed task-6046.log:1-2
+
+Yeh aapka bohot hi shaandar aur technical sawal hai!
+
+Maine abhi direct **database ke `permissions` table** se check kiya hai, aur yeh asal haqeeqat saamne aayi hai:
+
+---
+
+### Database mein Permissions ki 2 Qismein (Types) hain:
+
+| Permission Name | Database mein Allowed Options | Iska Matlab |
+|---|---|---|
+| **`view_demand_request`** | `all`, `added`, `owned`, `both`, `none` | Multi-level (Sabki dekh sakta hai, ya sirf apni). |
+| **`view_purchase_requisition`** | `all`, `added`, `owned`, `both`, `none` | Multi-level (Sabki dekh sakta hai, ya sirf apni). |
+| **`view_purchase_order`** | `all`, `added`, `owned`, `both`, `none` | Multi-level (Sabki dekh sakta hai, ya sirf apni). |
+| **`manage_procurement_rfq`** | **`all`**, **`none`** | **Sirf 2 options hain!** Ya to All ya None. |
+| **`manage_comparative_statement`** | **`all`**, **`none`** | **Sirf 2 options hain!** Ya to All ya None. |
+| **`manage_goods_receiving` (GRN)** | **`all`**, **`none`** | **Sirf 2 options hain!** Ya to All ya None. |
+| **`manage_purchase_invoice`** | **`all`**, **`none`** | **Sirf 2 options hain!** Ya to All ya None. |
+| **`manage_procurement_payments`** | **`all`**, **`none`** | **Sirf 2 options hain!** Ya to All ya None. |
+| **`manage_department_budgets`** | **`all`**, **`none`** | **Sirf 2 options hain!** Ya to All ya None. |
+
+---
+
+### To hamari `!in_array(..., ['none', false, null])` logic kaise kaam kar rahi hai?
+
+Hamari likhi hui logic **dono qism ki permissions ke liye 100% universal aur perfect** hai:
+
+1. **Jahan sirf `all` aur `none` hain (jaise RFQ, CS, GRN, Invoices, Payments):**
+   * Kyunki inme `added`/`owned` hota hi nahi hai, to ya to `'all'` hoga ya `'none'` hoga.
+   * Jab user ko allow hoga to `'all'` aayega jo `none` nahi hai $\rightarrow$ **Link Open ho jayega**.
+   * Jab user ko band hoga to `'none'` aayega $\rightarrow$ **Link Block (`javascript:;`) ho jayega**.
+
+2. **Jahan `added`/`owned` bhi hain (jaise DR, PR, PO):**
+   * Agar user ko `'all'`, `'added'`, ya `'owned'` mein se koi bhi right mila hua hai $\rightarrow$ Wo `none` nahi hai, to **Link Open ho jayega**.
+   * Agar admin ne bilkul off kar rakha hai (`none`) $\rightarrow$ **Link Block ho jayega**.
+
+### Khulasa:
+Hamari lagayi hui line dono tarah ki permissions ko bilkul sahi handle kar rahi hai—chahe permission sirf `all/none` wali ho ya `owned/added` wali ho! Koi conflict ya issue nahi hai.

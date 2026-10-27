@@ -1,0 +1,10 @@
+Inventroy ka Db prodcct ki Db se sync nhi hi Prodcut ka db table ko usen  krtee hui  invenetiory pr map krna hi iws url pr ayeega (http://127.0.0.1:8000/account/inventory)
+
+
+Product table mein ekl new column add huga warehouse ki table FK se ateinj  ki whihc warehouse ka product hi ,
+
+
+
+
+
+

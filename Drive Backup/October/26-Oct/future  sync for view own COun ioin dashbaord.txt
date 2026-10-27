@@ -1,0 +1,12 @@
+Aapki saari baatein bilkul 100% accurate hain! Point-by-point tasdeeq yeh hai:
+
+1. Count wala Scene (Future mein Own vs All):
+Bilkul theek. Jab bhi aap chahenge, hum dashboard controller ke andar bas yeh chhota sa rule laga denge:
+
+php
+if (!in_array('admin', user_roles()) && in_array(user()->permission('view_demand_request'), ['added', 'owned', 'both'])) {
+    $drQuery->where(function($q) {
+        $q->where('employee_id', user()->id)->orWhere('added_by', user()->id);
+    });
+}
+Is se user ko number bhi wahi dikhega jo uski apni ID se taluq rakhta ho. Yeh bilkul aasan hai aur kisi bhi waqt bina kisi problem ke lag sakta hai.

@@ -24,7 +24,10 @@ Each issue is tracked below with its ID, date found, location, description, seve
 
 | Issue ID | Date Found | Location (File / Line) | Description | Severity | Affects DR $\rightarrow$ PR Link? | Status |
 |---|---|---|---|---|---|---|
-| **AUD-PR-001** | 2026-10-20 | [`procurement_purchase_requisitions` table migration](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Database/Migrations/2026_09_27_000005_create_procurement_pr_tables.php#L13) | **Missing DR Link, Warehouse & Segment in PR Schema:** The `procurement_purchase_requisitions` table does not contain `dr_id`, `dr_number`, `warehouse_id`, or `segment`. The child table `procurement_pr_items` also lacks `dr_item_id`. | 🔴 High | **YES (Direct Impact)** | Not fixed – out of scope |
+| **AUD-PR-001** | 2026-10-20 | [`procurement_purchase_requisitions` table migration](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Database/Migrations/2026_09_27_000005_create_procurement_pr_tables.php#L13) | **Missing DR Link, Warehouse & Segment in PR Schema:** The `procurement_purchase_requisitions` table does not contain `dr_id`, `dr_number`, `warehouse_id`, or `segment`. The child table `procurement_pr_items` also lacks `dr_item_id`. | 🔴 High | **YES (Direct Impact)** | ✅ **RESOLVED** (Migration `2026_10_21_000003`) |
+| **AUD-DR-001** | 2026-10-24 | [`DemandRequestController.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/DemandRequestController.php) & FormRequests | **DR RBAC, Segregation of Duties & Allow-List Enforcement:** Enforced Worksuite allow-list permission checks (`!in_array(...)`), creator edit/delete scoping via `isCreator`, and company scoping in FormRequests. | 🔴 High | **YES (Direct Impact)** | ✅ **RESOLVED** (Commit `058f7d2a`) |
+| **AUD-DR-002** | 2026-10-26 | [`DemandRequestItem.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Entities/DemandRequestItem.php) & Fulfillment Services | **Float Precision Blockage (Issue Stock 0.1):** Standardized all DR quantity calculations, server-side fulfillment checks, PR generation, and modal JS to 2-decimal rounded comparisons (`qtyGt`, `qtyLt`, etc.) matching MySQL `decimal(12,2)`. | 🔴 High | **YES (Direct Impact)** | ✅ **RESOLVED** (Commit `380523dd`) |
+| **AUD-DR-003** | 2026-10-26 | [`DocumentNumberService.php:88-142`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Services/DocumentNumberService.php#L88-L142) | **DocumentNumberService Prefix Decoupling Bug:** Fixed sequence generator ignoring `procurement_settings` custom prefixes & digits for RFQ, PO, GRN, QC, PINV, PAY, CTR. Connected all document types dynamically to `ProcurementSetting`. | 🔴 High | No | ✅ **RESOLVED** (Commit `e1ce191f`) |
 | **AUD-PR-002** | 2026-10-20 | [`PurchaseRequisitionController.php:118-127`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php#L118-L127) | **Inline Validation & Fat Controller:** PR `store` and `update` perform inline `$request->validate()` and inline array iterations instead of dedicated Laravel `FormRequest` classes (violates MVC standard). | 🟡 Medium | No | Not fixed – out of scope |
 | **AUD-PR-003** | 2026-10-20 | [`PurchaseRequisitionController.php:324-343`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php#L324-L343) | **Non-Transactional Item Re-sync on Edit:** In `update()`, `$pr->items()->delete()` is executed without a `DB::transaction()`. If subsequent item insertion fails, original line items are permanently lost. | 🔴 High | No | Not fixed – out of scope |
 | **AUD-PR-004** | 2026-10-20 | [`PurchaseRequisitionController.php:385-392`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php#L385-L392) | **Delete Check Lacks Upstream Source Validation:** PR `destroy()` verifies downstream RFQs and PO items before deleting, but has no check for linked upstream Demand Requests. | 🟡 Medium | **YES (Direct Impact)** | Not fixed – out of scope |
@@ -195,4 +198,29 @@ Per project guidelines, the following reference pages from `Modules/Inventory` c
 2. **Document Chain Integration:** `DocumentChainController` must be updated to register `dr` as the root document of the procurement chain.
 3. **Inventory Service Reuse:** `StockManagerService::removeStock()` is already proven and production-tested; the DR store issuance workflow should reuse this service directly rather than duplicating inventory logic.
 4. **D4 Independence:** The DR module architecture is fully independent of the D4 warehouse conflict, ensuring smooth development and testing across all 8 phases.
+
+---
+
+## 7. Resolution Register & Verified Fix History
+
+### 7.1 AUD-PR-001: Schema Extension for DR $\rightarrow$ PR Link
+* **Status:** ✅ **RESOLVED & IMPLEMENTED** (Migration `2026_10_21_000003`)
+* **Details:** Added `dr_id`, `dr_number`, `warehouse_id`, and `segment_id` to `procurement_purchase_requisitions`, and `dr_item_id` & `remarks` to `procurement_pr_items`. Fully tested and operational.
+
+### 7.2 AUD-DR-001: DR RBAC, Segregation of Duties & Allow-List Enforcement
+* **Status:** ✅ **RESOLVED & VERIFIED** (Commit `058f7d2a`)
+* **Details:** Enforced Worksuite allow-list checks (`!in_array(...)`), creator edit/delete scoping via `isCreator`, and company scoping in FormRequests. Verified that when permissions are toggled OFF in Worksuite UI, `permission_type_id = 5` (`'none'`) strictly blocks unauthorized users.
+
+### 7.3 AUD-DR-002: DR Quantity Comparison 2-Decimal Precision Bug
+* **Status:** ✅ **RESOLVED & VERIFIED** (Commit `380523dd`)
+* **Details:** Fixed binary floating-point subtraction issue (`0.10` max issuable being blocked when entering `0.1`). Implemented centralized 2-decimal rounded comparison helpers (`DemandRequestItem::qtyGt`, `qtyLt`, `qtyEq`, etc.) matching MySQL's `decimal(12,2)` column definition.
+
+### 7.4 AUD-DR-003: DocumentNumberService Prefix Decoupling Bug
+* **Status:** ✅ **RESOLVED & VERIFIED** (Commit `e1ce191f`)
+* **Details:** Fixed sequence generator ignoring `procurement_settings` custom prefixes & digits for RFQ, PO, GRN, QC, PINV, PAY, CTR. Connected all document types dynamically to `ProcurementSetting` instance with single fetch and prefix normalization (`rtrim($prefix, '-') . '-'`).
+
+### 7.5 AUD-DR-004: DR Prefix & Digits Configuration in Procurement Settings
+* **Status:** ✅ **RESOLVED & VERIFIED** (Commit `038332f6` & Migration `2026_10_26_000001_enhance_procurement_settings_for_dr.php`)
+* **Details:** Added `dr_prefix` (default `'DR-'`) and `dr_digits` (default `5`) columns to `procurement_settings` table as an enhancement to migration `2026_09_27_000003`. Consolidated full lifecycle alignment with DR ordered first across `ProcurementSetting` model fillable/defaults, `ProcurementSettingController` validation and update handler, `settings/index.blade.php` UI inputs at the top of the prefixes grid, and `DocumentNumberService::formatNumber` switch cases. Fortified backend validation in `ProcurementSettingController::update` with `required|integer|min:3|max:10` and defensive zero-fallback casting across all document types. Tested and verified in atomic transaction.
+
 
