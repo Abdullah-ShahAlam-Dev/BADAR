@@ -1,0 +1,18 @@
+
+            <style>
+                /* 1. Dropdown button ke 100% width ke barabar rahe */
+                .item-row .bootstrap-select .dropdown-menu {
+                    max-width: 100% !important;
+                    width: 100% !important;
+                }
+
+                /* 2. 24px default padding ko compact karke 10px karna */
+                .item-row .bootstrap-select .dropdown-menu li a.dropdown-item {
+                    padding: 4px 10px !important;
+                }
+
+                /* 3. Worksuite ki redundant 20px padding khatam karna */
+                .item-row .bootstrap-select .dropdown-menu li a span.text {
+                    padding-right: 0 !important;
+                }
+            </style>

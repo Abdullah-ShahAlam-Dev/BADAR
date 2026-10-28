@@ -1,0 +1,8 @@
+http://127.0.0.1:8000/account/procurement/contracts/3
+
+button aligment issues why in a single line?
+
+
+css issue drop down only
+http://127.0.0.1:8000/account/procurement/reports/pr
+http://127.0.0.1:8000/account/procurement/settings 

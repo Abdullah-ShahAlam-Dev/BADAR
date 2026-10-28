@@ -1,0 +1,11 @@
+.item-row .bootstrap-select .dropdown-menu {
+    max-width: 100% !important;
+    width: 100% !important;
+}
+.item-row .bootstrap-select .dropdown-menu li a.dropdown-item {
+    padding: 4px 10px !important;
+}
+.item-row .bootstrap-select .dropdown-menu li a span.text {
+    padding-right: 0 !important;
+}
+

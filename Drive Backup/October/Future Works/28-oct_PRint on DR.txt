@@ -1,0 +1,6 @@
+3. Consistency Guarantee (Bus 2 Chotey Steps chahiyen honge):
+Agar kal ko lead ya client bolta hai ke "DR ka bhi print nikalo", to bas:
+
+Route + Controller: Route::get('dr/{id}/print', ...) aur controller mein 3 lines ka standard printPdf($id) method.
+View File (dr/print.blade.php): PR ya RFQ ki tarah master layout extend karke items table render karna.
+Conclusion: System ka architecture 100% consistent aur future-proof hai. Na koi conflict aayega aur na alag se kuch naya invent karna parega.
