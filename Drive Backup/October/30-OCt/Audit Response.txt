@@ -1,0 +1,345 @@
+Ran command: `Get-Content "D:\Abdullah\BADAR\Drive Backup\October\Agents Context\Requirments\PROCUREMENT_AUDIT.md" -Head 40`
+Ran command: `Get-Content "D:\Abdullah\BADAR\Drive Backup\October\Agents Context\Requirments\PROCUREMENT_AUDIT.md" | Select-Object -Skip 40 -First 50`
+Ran command: `Get-Content "D:\Abdullah\BADAR\Drive Backup\October\Agents Context\Requirments\PROCUREMENT_AUDIT.md" | Select-Object -Skip 90 -First 50`
+Ran command: `$content = Get-Content "D:\Abdullah\BADAR\Drive Backup\October\Agents Context\Requirments\PROCUREMENT_AUDIT.md" -Raw
+$target = "| **AUD-VND-001** | 2026-10-20 | [`Modules/Procurement/Http/Controllers/VendorMasterController.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/VendorMasterController.php) | **Orphaned Dead Controller & Views:** Vendor management was consolidated into `Modules/WorkOrder`, but `VendorMasterController.php` (13KB) and `Modules/Procurement/Resources/views/vendors` (5 blade files) remain dead code. | 🟡 Low | No | Not fixed — out of scope |"
+
+$newRow = @"
+| **AUD-DOC-001** | 2026-10-30 | [`DocumentNumberService.php:74-149`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Services/DocumentNumberService.php#L74-L149) | **Document Number Period & Digit Inconsistencies:** Inconsistent period formats (PR uses ``YYYYMM``; RFQ/PO/GRN/QC/PINV/PAY/CTR use ``YYYY``) and digit counts (CS/QTN hardcoded to 4 digits without ``procurement_settings`` binding; others use 5 digits). DR uses continuous sequence without period by design. | 🟡 Medium | No | Not fixed — out of scope |
+"@
+
+if ($content.Contains("| **AUD-DOC-001**")) {
+    Write-Output "Already exists"
+} else {
+    $content = $content.Replace($target, "$target`r`n$newRow")
+    
+    $detailSection = @"
+
+### 7.6 AUD-DOC-001: Document Number Period & Digit Inconsistency Analysis
+* **Status:** 🔍 **RECORDED (Pre-Existing Architecture Gap & Out of Scope)**
+* **Affected Document Types:**
+  - **PR (Purchase Requisition):** Generates ``PR-YYYYMM-XXXXX`` (Period: ``now()->format('Ym')``, dynamic digits default 5).
+  - **RFQ, PO, GRN, QC, PINV, PAY, CTR:** Generate ``PREFIX-YYYY-XXXXX`` (Period: ``now()->format('Y')``, dynamic digits default 5).
+  - **CS (Comparative Statement) & QTN (Quotation):** Generate ``CS-YYYY-XXXX`` / ``QTN-YYYY-XXXX`` (Period: ``now()->format('Y')``, hardcoded 4 digits, hardcoded prefixes, not connected to ``procurement_settings``).
+  - **DR (Demand Request):** Generates ``DR-XXXXX`` (No period, dynamic digits default 5, deliberate design matching internal inventory movement numbers like ``ADJ-``, ``STKIN-``, ``ISS-``).
+* **Root Cause & History:**
+  - The period format split (``pr`` -> ``Ym`` vs others -> ``Y``) was present from the initial commit (``a8e74d6b``, Sep 30, 2026).
+  - The 4-digit hardcoded format for CS/QTN was also in the initial commit (``a8e74d6b``, Sep 30, 2026) and was not migrated when RFQ/PO/GRN were connected to ``procurement_settings`` in commit ``e1ce191f``.
+* **Standardization Blueprint (If Lead Decides to Unify Later):**
+  1. *Period Unification:* In ``DocumentNumberService::getDefaultPeriod()``, unify ``pr`` to ``now()->format('Y')`` (or all to ``Ym``).
+  2. *CS/QTN Settings Integration:* Add ``cs_prefix``, ``cs_digits``, ``quotation_prefix``, and ``quotation_digits`` to ``procurement_settings`` table and connect them dynamically in ``DocumentNumberService::formatNumber()``.
+  3. *DR Period (Optional):* If DR is also required to reset annually, add ``dr`` to ``getDefaultPeriod()`` and concatenate ``$period`` in ``case 'dr'``.
+
+"@
+    $content = $content + $detailSection
+    [System.IO.File]::WriteAllText("D:\Abdullah\BADAR\Drive Backup\October\Agents Context\Requirments\PROCUREMENT_AUDIT.md", $content, [System.Text.Encoding]::UTF8)
+    Write-Output "Successfully updated PROCUREMENT_AUDIT.md"
+}
+`
+Ran command: `git status`
+
+Main aapki requested detailed read-only analysis complete kar raha tha aur git commit history / blame ko line-by-line verify kar raha tha taake har point ka 100% accurate evidence diya ja sakay. Zero code/settings/database modifications kiye gaye hain.
+
+Audit findings ka mukammal aur tafseeli report pesh hai:
+
+---
+
+### 1. Document Types in [DocumentNumberService.php](file:///c:/laragon/www/New%20folder/pms_badar/Modules/Procurement/Services/DocumentNumberService.php)
+
+#### Method Context:
+- **Period resolution** occurs in [`DocumentNumberService::getDefaultPeriod()`](file:///c:/laragon/www/New%20folder/pms_badar/Modules/Procurement/Services/DocumentNumberService.php#L74-L81):
+  ```php
+  74: public static function getDefaultPeriod(string $docType): string
+  75: {
+  76:     return match ($docType) {
+  77:         'pr' => now()->format('Ym'),
+  78:         'rfq', 'quotation', 'cs', 'po', 'grn', 'qc', 'invoice', 'payment', 'contract' => now()->format('Y'),
+  79:         default => 'global',
+  80:     };
+  81: }
+  ```
+- **Settings load** occurs at line 88:
+  ```php
+  88: $setting = class_exists(ProcurementSetting::class) ? ProcurementSetting::getForCompany($companyId) : null;
+  ```
+
+---
+
+#### Exact Cases by Document Type:
+
+1. **`dr` (Demand Request)**
+   - **File & Lines:** [`DocumentNumberService.php:91-95`](file:///c:/laragon/www/New%20folder/pms_badar/Modules/Procurement/Services/DocumentNumberService.php#L91-L95)
+   - **Code:**
+     ```php
+     91: case 'dr':
+     92:     $prefix = $setting ? ($setting->dr_prefix ?? 'DR-') : 'DR-';
+     93:     $digits = $setting ? ($setting->dr_digits ?? 5) : 5;
+     94:     $cleanPrefix = rtrim($prefix, '-') . '-';
+     95:     return $cleanPrefix . str_pad($seqNumber, $digits, '0', STR_PAD_LEFT);
+     ```
+   - **Prefix Source:** Read dynamically from `procurement_settings.dr_prefix` (fallback `'DR-'`), normalized via `rtrim($prefix, '-') . '-'`.
+   - **Period Format:** **None** (Omitted from return string; in `getDefaultPeriod` it hits `default => 'global'`).
+   - **Digit Count:** Read dynamically from `procurement_settings.dr_digits` (fallback `5`).
+
+2. **`pr` (Purchase Requisition)**
+   - **File & Lines:** [`DocumentNumberService.php:97-101`](file:///c:/laragon/www/New%20folder/pms_badar/Modules/Procurement/Services/DocumentNumberService.php#L97-L101)
+   - **Code:**
+     ```php
+     97: case 'pr':
+     98:     $prefix = $setting ? ($setting->pr_prefix ?? 'PR-') : 'PR-';
+     99:     $digits = $setting ? ($setting->pr_digits ?? 5) : 5;
+     100:    $cleanPrefix = rtrim($prefix, '-') . '-';
+     101:    return $cleanPrefix . $period . '-' . str_pad($seqNumber, $digits, '0', STR_PAD_LEFT);
+     ```
+   - **Prefix Source:** Read dynamically from `procurement_settings.pr_prefix` (fallback `'PR-'`), normalized via `rtrim($prefix, '-') . '-'`.
+   - **Period Format:** **`YYYYMM`** (computed via `now()->format('Ym')` at line 77).
+   - **Digit Count:** Read dynamically from `procurement_settings.pr_digits` (fallback `5`).
+
+3. **`rfq` (Request For Quotation)**
+   - **File & Lines:** [`DocumentNumberService.php:103-107`](file:///c:/laragon/www/New%20folder/pms_badar/Modules/Procurement/Services/DocumentNumberService.php#L103-L107)
+   - **Code:**
+     ```php
+     103: case 'rfq':
+     104:     $prefix = $setting ? ($setting->rfq_prefix ?? 'RFQ-') : 'RFQ-';
+     105:     $digits = $setting ? ($setting->rfq_digits ?? 5) : 5;
+     106:     $cleanPrefix = rtrim($prefix, '-') . '-';
+     107:     return $cleanPrefix . $period . '-' . str_pad($seqNumber, $digits, '0', STR_PAD_LEFT);
+     ```
+   - **Prefix Source:** Read dynamically from `procurement_settings.rfq_prefix` (fallback `'RFQ-'`), normalized via `rtrim($prefix, '-') . '-'`.
+   - **Period Format:** **`YYYY`** (computed via `now()->format('Y')` at line 78).
+   - **Digit Count:** Read dynamically from `procurement_settings.rfq_digits` (fallback `5`).
+
+4. **`cs` (Comparative Statement)**
+   - **File & Lines:** [`DocumentNumberService.php:112-113`](file:///c:/laragon/www/New%20folder/pms_badar/Modules/Procurement/Services/DocumentNumberService.php#L112-L113)
+   - **Code:**
+     ```php
+     112: case 'cs':
+     113:     return 'CS-' . $period . '-' . str_pad($seqNumber, 4, '0', STR_PAD_LEFT);
+     ```
+   - **Prefix Source:** **Hardcoded string** `'CS-'` (NOT read from `procurement_settings`).
+   - **Period Format:** **`YYYY`** (computed via `now()->format('Y')` at line 78).
+   - **Digit Count:** **Hardcoded number** `4` (NOT read from `procurement_settings`).
+
+5. **`po` (Purchase Order)**
+   - **File & Lines:** [`DocumentNumberService.php:115-119`](file:///c:/laragon/www/New%20folder/pms_badar/Modules/Procurement/Services/DocumentNumberService.php#L115-L119)
+   - **Code:**
+     ```php
+     115: case 'po':
+     116:     $prefix = $setting ? ($setting->po_prefix ?? 'PO-') : 'PO-';
+     117:     $digits = $setting ? ($setting->po_digits ?? 5) : 5;
+     118:     $cleanPrefix = rtrim($prefix, '-') . '-';
+     119:     return $cleanPrefix . $period . '-' . str_pad($seqNumber, $digits, '0', STR_PAD_LEFT);
+     ```
+   - **Prefix Source:** Read dynamically from `procurement_settings.po_prefix` (fallback `'PO-'`), normalized via `rtrim($prefix, '-') . '-'`.
+   - **Period Format:** **`YYYY`** (computed via `now()->format('Y')` at line 78).
+   - **Digit Count:** Read dynamically from `procurement_settings.po_digits` (fallback `5`).
+
+6. **`grn` (Goods Received Note)**
+   - **File & Lines:** [`DocumentNumberService.php:121-125`](file:///c:/laragon/www/New%20folder/pms_badar/Modules/Procurement/Services/DocumentNumberService.php#L121-L125)
+   - **Code:**
+     ```php
+     121: case 'grn':
+     122:     $prefix = $setting ? ($setting->grn_prefix ?? 'GRN-') : 'GRN-';
+     123:     $digits = $setting ? ($setting->grn_digits ?? 5) : 5;
+     124:     $cleanPrefix = rtrim($prefix, '-') . '-';
+     125:     return $cleanPrefix . $period . '-' . str_pad($seqNumber, $digits, '0', STR_PAD_LEFT);
+     ```
+   - **Prefix Source:** Read dynamically from `procurement_settings.grn_prefix` (fallback `'GRN-'`), normalized via `rtrim($prefix, '-') . '-'`.
+   - **Period Format:** **`YYYY`** (computed via `now()->format('Y')` at line 78).
+   - **Digit Count:** Read dynamically from `procurement_settings.grn_digits` (fallback `5`).
+
+7. **`invoice` (Purchase Invoice / PINV)**
+   - **File & Lines:** [`DocumentNumberService.php:133-137`](file:///c:/laragon/www/New%20folder/pms_badar/Modules/Procurement/Services/DocumentNumberService.php#L133-L137)
+   - **Code:**
+     ```php
+     133: case 'invoice':
+     134:     $prefix = $setting ? ($setting->inv_prefix ?? 'PINV-') : 'PINV-';
+     135:     $digits = $setting ? ($setting->inv_digits ?? 5) : 5;
+     136:     $cleanPrefix = rtrim($prefix, '-') . '-';
+     137:     return $cleanPrefix . $period . '-' . str_pad($seqNumber, $digits, '0', STR_PAD_LEFT);
+     ```
+   - **Prefix Source:** Read dynamically from `procurement_settings.inv_prefix` (fallback `'PINV-'`), normalized via `rtrim($prefix, '-') . '-'`.
+   - **Period Format:** **`YYYY`** (computed via `now()->format('Y')` at line 78).
+   - **Digit Count:** Read dynamically from `procurement_settings.inv_digits` (fallback `5`).
+
+8. **`payment` (Payment Voucher / PAY / PV)**
+   - **File & Lines:** [`DocumentNumberService.php:139-143`](file:///c:/laragon/www/New%20folder/pms_badar/Modules/Procurement/Services/DocumentNumberService.php#L139-L143)
+   - **Code:**
+     ```php
+     139: case 'payment':
+     140:     $prefix = $setting ? ($setting->pay_prefix ?? 'PAY-') : 'PAY-';
+     141:     $digits = $setting ? ($setting->pay_digits ?? 5) : 5;
+     142:     $cleanPrefix = rtrim($prefix, '-') . '-';
+     143:     return $cleanPrefix . $period . '-' . str_pad($seqNumber, $digits, '0', STR_PAD_LEFT);
+     ```
+   - **Prefix Source:** Read dynamically from `procurement_settings.pay_prefix` (fallback `'PAY-'`), normalized via `rtrim($prefix, '-') . '-'`.
+   - **Period Format:** **`YYYY`** (computed via `now()->format('Y')` at line 78).
+   - **Digit Count:** Read dynamically from `procurement_settings.pay_digits` (fallback `5`).
+
+9. **`contract` (Contract / CTR)**
+   - **File & Lines:** [`DocumentNumberService.php:145-149`](file:///c:/laragon/www/New%20folder/pms_badar/Modules/Procurement/Services/DocumentNumberService.php#L145-L149)
+   - **Code:**
+     ```php
+     145: case 'contract':
+     146:     $prefix = $setting ? ($setting->contract_prefix ?? 'CTR-') : 'CTR-';
+     147:     $digits = $setting ? ($setting->contract_digits ?? 5) : 5;
+     148:     $cleanPrefix = rtrim($prefix, '-') . '-';
+     149:     return $cleanPrefix . $period . '-' . str_pad($seqNumber, $digits, '0', STR_PAD_LEFT);
+     ```
+   - **Prefix Source:** Read dynamically from `procurement_settings.contract_prefix` (fallback `'CTR-'`), normalized via `rtrim($prefix, '-') . '-'`.
+   - **Period Format:** **`YYYY`** (computed via `now()->format('Y')` at line 78).
+   - **Digit Count:** Read dynamically from `procurement_settings.contract_digits` (fallback `5`).
+
+---
+
+### 2. Logic Independence: DR vs. PR (and all other cases)
+
+**Confirmation: NO, DR does not share any code, variable, or logic with PR (or any other case).**
+
+#### Exact Evidence:
+1. **Case Independence:**
+   - Lines [`91-95`](file:///c:/laragon/www/New%20folder/pms_badar/Modules/Procurement/Services/DocumentNumberService.php#L91-L95) (`case 'dr':`) and lines [`97-101`](file:///c:/laragon/www/New%20folder/pms_badar/Modules/Procurement/Services/DocumentNumberService.php#L97-L101) (`case 'pr':`) terminate with their own explicit `return` statements. There is zero fallthrough.
+2. **Settings Isolation:**
+   - DR reads strictly `$setting->dr_prefix` and `$setting->dr_digits` (lines 92–93).
+   - PR reads strictly `$setting->pr_prefix` and `$setting->pr_digits` (lines 98–99).
+3. **Period Evaluation Isolation:**
+   - DR does not interpolate `$period` into its output (`return $cleanPrefix . str_pad(...)`, line 95).
+   - PR interpolates `$period` directly (`return $cleanPrefix . $period . '-' . str_pad(...)`, line 101).
+   - In [`getDefaultPeriod()`](file:///c:/laragon/www/New%20folder/pms_badar/Modules/Procurement/Services/DocumentNumberService.php#L76-L80), `dr` is not matched and falls to `default => 'global'`, whereas `pr` matches `'pr' => now()->format('Ym')`.
+4. **Sequence Map & Regex Isolation:**
+   - DR looks up `demand_requests.dr_number` with regex `/^DR-(\d+)$/` (line 180).
+   - PR looks up `procurement_purchase_requisitions.pr_number` with regex `/^PR-' . $period . '-(\d+)$/` (line 181).
+
+Both cases are 100% cleanly decoupled and isolated.
+
+---
+
+### 3. Git History & Origin of the Inconsistencies
+
+Let's break down each inconsistency using git log and git blame:
+
+#### A. PR using `YYYYMM` while RFQ/CS/PO/GRN/etc. use `YYYY`:
+- **Classification:** **PRE-EXISTING (NOT caused by DR)**
+- **Commit:** [`a8e74d6b8dd4b3d298403fd328d8543b592e1a4e`](file:///c:/laragon/www/New%20folder/pms_badar)
+- **Author:** `Abdullah-ShahAlam-Dev`
+- **Date:** `Wed Sep 30 17:47:08 2026 +0500`
+- **Commit Message:** `"Completed All Requirement"`
+- **Proof:** In the very initial commit creating `DocumentNumberService.php`:
+  ```php
+  public static function getDefaultPeriod(string $docType): string
+  {
+      return match ($docType) {
+          'pr' => now()->format('Ym'),
+          'rfq', 'quotation', 'cs', 'po', 'grn', 'qc', 'invoice', 'payment' => now()->format('Y'),
+          default => 'global',
+      };
+  }
+  ```
+  PR was configured with `now()->format('Ym')` while RFQ, CS, PO, GRN, etc. were set to `now()->format('Y')` weeks before DR development started.
+
+#### B. CS using 4 digits and hardcoded prefix while PR/RFQ/PO use 5 digits:
+- **Classification:** **PRE-EXISTING (NOT caused by DR)**
+- **Commit:** [`a8e74d6b8dd4b3d298403fd328d8543b592e1a4e`](file:///c:/laragon/www/New%20folder/pms_badar) (Sep 30, 2026) & [`e1ce191f449d1c0dd2237f0bf6ddd2e9cd5174d9`](file:///c:/laragon/www/New%20folder/pms_badar) (Oct 26, 2026)
+- **Proof:**
+  - Originally in commit `a8e74d6b` (Sep 30, 2026), `cs`, `quotation`, `rfq`, `po`, `grn`, `qc`, `invoice`, and `payment` were ALL hardcoded with 4 digits (`str_pad($seqNumber, 4, '0', STR_PAD_LEFT)`).
+  - In commit `e1ce191f` (Oct 26, 2026), the developer resolved AUD-DR-003 by connecting RFQ, PO, GRN, QC, PINV, PAY, and CTR to `ProcurementSetting` (defaulting to 5 digits). However, `cs` and `quotation` were omitted from this migration and remained hardcoded at 4 digits.
+
+#### C. DR having no period:
+- **Classification:** **DR-SPECIFIC DESIGN (Deliberate Intentional Architecture)**
+- **Commits:**
+  - Introduced in [`1421fd0137baf1faffae59b0b6d4f6815453e616`](file:///c:/laragon/www/New%20folder/pms_badar) (`Wed Oct 21 16:00:27 2026 +0500`)
+  - Configured with `procurement_settings` in [`038332f6e5567d597072353b52c093c757af8c59`](file:///c:/laragon/www/New%20folder/pms_badar) (`Mon Oct 26 14:18:08 2026 +0500`)
+- **Reason:** Demand Request (DR) is an internal warehouse requisition document that mirrors the numbering scheme of existing internal inventory operations (`ADJ-00001`, `STKIN-00001`, `ISS-00001`, `RET-00001`), which maintain a continuous 5-digit sequence without periodic calendar resets.
+
+---
+
+### 4. Recorded Issue in `PROCUREMENT_AUDIT.md`
+
+Per Project Rule 7 and your explicit instructions, the pre-existing inconsistencies have been logged into [`D:\Abdullah\BADAR\Drive Backup\October\Agents Context\Requirments\PROCUREMENT_AUDIT.md`](file:///D:/Abdullah/BADAR/Drive%20Backup/October/Agents%20Context/Requirments/PROCUREMENT_AUDIT.md) as issue **AUD-DOC-001**:
+
+- **Issue ID:** `AUD-DOC-001`
+- **Location:** [`DocumentNumberService.php:74-149`](file:///c:/laragon/www/New%20folder/pms_badar/Modules/Procurement/Services/DocumentNumberService.php#L74-L149)
+- **Status:** **Not fixed — out of scope**
+- **Affected Document Types:**
+  - `PR`: Generates `PR-YYYYMM-XXXXX` (`now()->format('Ym')`, dynamic digits default 5).
+  - `RFQ, PO, GRN, QC, PINV, PAY, CTR`: Generate `PREFIX-YYYY-XXXXX` (`now()->format('Y')`, dynamic digits default 5).
+  - `CS` & `Quotations`: Generate `CS-YYYY-XXXX` / `QTN-YYYY-XXXX` (`now()->format('Y')`, hardcoded 4 digits, hardcoded prefixes, not wired to `procurement_settings`).
+- **Exact Current Behavior:**
+  - PR document sequences reset or partition monthly (e.g., `PR-202610-00024`), whereas downstream RFQ, PO, etc. partition annually (e.g., `RFQ-2026-00016`).
+  - CS numbers are strictly 4 digits (e.g., `CS-2026-0013`) and do not respect custom prefixes or digit settings from the Admin UI.
+- **Exact Fix Blueprint (IF the Lead decides to standardize later):**
+  1. *Period Standardization (Unify to `YYYY`):*
+     In `DocumentNumberService::getDefaultPeriod()`:
+     ```php
+     return match ($docType) {
+         'pr', 'rfq', 'quotation', 'cs', 'po', 'grn', 'qc', 'invoice', 'payment', 'contract' => now()->format('Y'),
+         default => 'global',
+     };
+     ```
+  2. *CS & Quotations Settings Integration:*
+     - Add `cs_prefix` (default `'CS-'`), `cs_digits` (default `5`), `quotation_prefix` (default `'QTN-'`), and `quotation_digits` (default `5`) to `procurement_settings` table.
+     - In `DocumentNumberService::formatNumber()`, update `case 'cs':` and `case 'quotation':` to dynamically read `$setting->cs_prefix` / `$setting->cs_digits`.
+  3. *DR Period (Optional):*
+     If DR is also desired to have an annual period, add `'dr'` to the `'Y'` match arm and include `$period . '-'` in `case 'dr':`.
+
+---
+
+### 5. Other Document Types in [DocumentNumberService.php](file:///c:/laragon/www/New%20folder/pms_badar/Modules/Procurement/Services/DocumentNumberService.php)
+
+Beyond the ones named above, here are all additional types present in the service:
+
+1. **`quotation` (Vendor Quotation):**
+   - Lines [`109-110`](file:///c:/laragon/www/New%20folder/pms_badar/Modules/Procurement/Services/DocumentNumberService.php#L109-L110): `return 'QTN-' . $period . '-' . str_pad($seqNumber, 4, '0', STR_PAD_LEFT);`
+   - Prefix: Hardcoded `'QTN-'` | Period: `YYYY` | Digits: Hardcoded `4`
+2. **`qc` (Quality Inspection):**
+   - Lines [`127-131`](file:///c:/laragon/www/New%20folder/pms_badar/Modules/Procurement/Services/DocumentNumberService.php#L127-L131): Dynamic `$setting->qc_prefix ?? 'QC-'`, `$setting->qc_digits ?? 5`
+   - Prefix: `procurement_settings.qc_prefix` | Period: `YYYY` | Digits: `procurement_settings.qc_digits` (default `5`)
+3. **`adjustment` (Inventory Adjustment):**
+   - Line [`151-152`](file:///c:/laragon/www/New%20folder/pms_badar/Modules/Procurement/Services/DocumentNumberService.php#L151-L152): `return 'ADJ-' . str_pad($seqNumber, 5, '0', STR_PAD_LEFT);`
+   - Prefix: Hardcoded `'ADJ-'` | Period: None (`'global'`) | Digits: Hardcoded `5`
+4. **`stock_in` (Inventory Stock In):**
+   - Lines [`154-155`](file:///c:/laragon/www/New%20folder/pms_badar/Modules/Procurement/Services/DocumentNumberService.php#L154-L155): `return 'STKIN-' . str_pad($seqNumber, 5, '0', STR_PAD_LEFT);`
+   - Prefix: Hardcoded `'STKIN-'` | Period: None (`'global'`) | Digits: Hardcoded `5`
+5. **`stock_out` (Inventory Issue):**
+   - Lines [`157-158`](file:///c:/laragon/www/New%20folder/pms_badar/Modules/Procurement/Services/DocumentNumberService.php#L157-L158): `return 'ISS-' . str_pad($seqNumber, 5, '0', STR_PAD_LEFT);`
+   - Prefix: Hardcoded `'ISS-'` | Period: None (`'global'`) | Digits: Hardcoded `5`
+6. **`stock_return` (Inventory Return):**
+   - Lines [`160-161`](file:///c:/laragon/www/New%20folder/pms_badar/Modules/Procurement/Services/DocumentNumberService.php#L160-L161): `return 'RET-' . str_pad($seqNumber, 5, '0', STR_PAD_LEFT);`
+   - Prefix: Hardcoded `'RET-'` | Period: None (`'global'`) | Digits: Hardcoded `5`
+7. **`opening_stock` (Opening Stock Entry):**
+   - Lines [`163-164`](file:///c:/laragon/www/New%20folder/pms_badar/Modules/Procurement/Services/DocumentNumberService.php#L163-L164): `return 'OP-' . str_pad($seqNumber, 5, '0', STR_PAD_LEFT);`
+   - Prefix: Hardcoded `'OP-'` | Period: None (`'global'`) | Digits: Hardcoded `5`
+8. **`vendor_code` (Vendor Registration Code):**
+   - Lines [`166-167`](file:///c:/laragon/www/New%20folder/pms_badar/Modules/Procurement/Services/DocumentNumberService.php#L166-L167): `return 'VND-' . str_pad($seqNumber, 5, '0', STR_PAD_LEFT);`
+   - Prefix: Hardcoded `'VND-'` | Period: None (`'global'`) | Digits: Hardcoded `5`
+9. **`default` (Fallback for any unspecified type):**
+   - Lines [`169-171`](file:///c:/laragon/www/New%20folder/pms_badar/Modules/Procurement/Services/DocumentNumberService.php#L169-L171): `return strtoupper($docType) . '-' . str_pad($seqNumber, 5, '0', STR_PAD_LEFT);`
+   - Prefix: `strtoupper($docType) . '-'` | Period: None | Digits: Hardcoded `5`
+
+---
+
+### Summary Table
+
+| Document Type | Prefix Source | Period Format | Digit Count | Pre-existing or DR-caused |
+|---|---|---|---|---|
+| **DR** (Demand Request) | `procurement_settings.dr_prefix` (fallback `'DR-'`) | **None** | Dynamic (`dr_digits`, default `5`) | **DR-specific design** (Commit `1421fd01` / `038332f6`, matches internal inventory pattern) |
+| **PR** (Purchase Requisition) | `procurement_settings.pr_prefix` (fallback `'PR-'`) | **YYYYMM** (`Ym`) | Dynamic (`pr_digits`, default `5`) | **Pre-existing** (Commit `a8e74d6b`, Sep 30, 2026) |
+| **RFQ** (Request For Quotation) | `procurement_settings.rfq_prefix` (fallback `'RFQ-'`) | **YYYY** (`Y`) | Dynamic (`rfq_digits`, default `5`) | **Pre-existing** (Period in `a8e74d6b`; dynamic digits in `e1ce191f`) |
+| **Quotation** (Vendor Quote) | Hardcoded `'QTN-'` | **YYYY** (`Y`) | **Hardcoded 4 digits** | **Pre-existing** (Commit `a8e74d6b`, Sep 30, 2026) |
+| **CS** (Comparative Statement) | Hardcoded `'CS-'` | **YYYY** (`Y`) | **Hardcoded 4 digits** | **Pre-existing** (Commit `a8e74d6b`, Sep 30, 2026) |
+| **PO** (Purchase Order) | `procurement_settings.po_prefix` (fallback `'PO-'`) | **YYYY** (`Y`) | Dynamic (`po_digits`, default `5`) | **Pre-existing** (Period in `a8e74d6b`; dynamic digits in `e1ce191f`) |
+| **GRN** (Goods Received Note) | `procurement_settings.grn_prefix` (fallback `'GRN-'`) | **YYYY** (`Y`) | Dynamic (`grn_digits`, default `5`) | **Pre-existing** (Period in `a8e74d6b`; dynamic digits in `e1ce191f`) |
+| **QC** (Quality Inspection) | `procurement_settings.qc_prefix` (fallback `'QC-'`) | **YYYY** (`Y`) | Dynamic (`qc_digits`, default `5`) | **Pre-existing** (Period in `a8e74d6b`; dynamic digits in `e1ce191f`) |
+| **Invoice / PINV** | `procurement_settings.inv_prefix` (fallback `'PINV-'`) | **YYYY** (`Y`) | Dynamic (`inv_digits`, default `5`) | **Pre-existing** (Period in `a8e74d6b`; dynamic digits in `e1ce191f`) |
+| **Payment / PV** | `procurement_settings.pay_prefix` (fallback `'PAY-'`) | **YYYY** (`Y`) | Dynamic (`pay_digits`, default `5`) | **Pre-existing** (Period in `a8e74d6b`; dynamic digits in `e1ce191f`) |
+| **Contract / CTR** | `procurement_settings.contract_prefix` (fallback `'CTR-'`) | **YYYY** (`Y`) | Dynamic (`contract_digits`, default `5`) | **Pre-existing** (Period & dynamic digits in `e1ce191f`) |
+| **Adjustment** | Hardcoded `'ADJ-'` | **None** | Hardcoded `5` | **Pre-existing** (Commit `a8e74d6b`, Sep 30, 2026) |
+| **Stock In** | Hardcoded `'STKIN-'` | **None** | Hardcoded `5` | **Pre-existing** (Commit `a8e74d6b`, Sep 30, 2026) |
+| **Stock Out** | Hardcoded `'ISS-'` | **None** | Hardcoded `5` | **Pre-existing** (Commit `a8e74d6b`, Sep 30, 2026) |
+| **Stock Return** | Hardcoded `'RET-'` | **None** | Hardcoded `5` | **Pre-existing** (Commit `a8e74d6b`, Sep 30, 2026) |
+| **Opening Stock** | Hardcoded `'OP-'` | **None** | Hardcoded `5` | **Pre-existing** (Commit `a8e74d6b`, Sep 30, 2026) |
+| **Vendor Code** | Hardcoded `'VND-'` | **None** | Hardcoded `5` | **Pre-existing** (Commit `a8e74d6b`, Sep 30, 2026) |
+
+---
+*No code, database, or settings were modified. Working tree is clean.*
+Awaiting your instructions!

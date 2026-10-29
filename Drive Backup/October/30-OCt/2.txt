@@ -1,0 +1,45 @@
+UI aur UX ko clean, consistent aur professional bananey ke liye **2 best solutions** hain:
+
+---
+
+### Solution 1: Global Unified Standard (Sabse Best for UI/UX) ⭐
+Sabhi documents ka format bilkul ek jaisa kar dein:  
+**`{PREFIX}-{YYYY}-{5 DIGITS}`**
+
+* **DR:** `DR-2026-00020` *(Pehle: `DR-00020`)*
+* **PR:** `PR-2026-00024` *(Pehle: `PR-202610-00024` se Month `10` hata diya)*
+* **RFQ:** `RFQ-2026-00016`
+* **CS:** `CS-2026-00013` *(Pehle: 4 digits tha, ab standard 5 digits)*
+* **PO:** `PO-2026-00012`
+* **GRN:** `GRN-2026-00008`
+* **Invoice:** `PINV-2026-00004`
+* **Payment:** `PAY-2026-00003`
+
+#### UI / UX Fayde:
+1. **Perfect Visual Alignment:** Sab document numbers ki length exact 13–14 characters hogi. DataTables, Badges, Breadcrumbs aur Print views mein koi number lamba ya chhota nahi lagega.
+2. **Document Chain:** `DR -> PR -> RFQ -> CS -> PO -> GRN` ka flow visually uniform aur premium ERP standard lagega.
+3. **Annual Tracking:** Har saal 1st Jan ko sequence 1 se restart hoga, jo accounting aur audits ke liye standard hota hai.
+
+---
+
+### Solution 2: Hybrid (DR Simple Requisition, Baqi Sab Uniform)
+Agar aap chahein ke DR kyunke internal warehouse requisition hai is liye saal ke baghair simple sequence rahe:
+* **DR:** `DR-00020` (Internal simple continuous counter)
+* **Procurement Cycle (PR se Payment):** Sab mein `PREFIX-2026-000XX` (5 digits + YYYY).
+
+---
+
+### Proper Settings UI/UX (Admin Panel ke liye):
+Abhi **Procurement Settings** page par `CS` aur `Quotation` ke prefix/digit fields missing hain:
+1. Settings page par **CS Prefix & Digits** aur **Quotation Prefix & Digits** add karein.
+2. Settings screen par har document ka ek hi pattern mein **Live Preview Badge** dikha dein (jaise: `Preview: PO-2026-00001`), taake Admin setting change karte waqt live dekh sakay ke number kaisa banega.
+
+---
+
+### Karne ka kaam (Technical Steps):
+1. **`DocumentNumberService::getDefaultPeriod()`** mein `pr` ko bhi `'Y'` kar dein (`now()->format('Y')`).
+2. **`DocumentNumberService::formatNumber()`** mein:
+   - `cs` aur `quotation` ko hardcoded se hata kar 5 digits aur settings se connect karein.
+   - (Agar Solution 1 chahiye) to `dr` mein `$period` add kar dein.
+
+Aap bataiye: **Solution 1 (DR samait sab `PREFIX-2026-000XX`)** apply karein ya **Solution 2 (DR simple `DR-00020`, baqi sab `PREFIX-2026-000XX`)**?
