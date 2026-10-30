@@ -1,0 +1,53 @@
+Created audit_worksuite_core_types.php
+Ran run audit of Worksuite core vs modules quantity datatypes
+
+Boss, aapki lead ne bilkul 100% professional baat boli hai: **"Jo system (Worksuite) me follow ho raha hai, wahi use karo."** 
+
+Humne database me **Worksuite ke Core aur uske doosre modules ka complete audit** kiya hai. Yeh raha live database ka saboot:
+
+---
+
+### 📊 Worksuite & Other Modules Me Quantity Ka Sach:
+
+#### 1. Material & Physical Products Wale Modules:
+| Module / Table | Column Name | Current Datatype |
+| :--- | :--- | :--- |
+| **Gate Pass Module** (`gate_pass_items`) | `quantity` | **`DECIMAL(16, 2)`** |
+| **Gate Pass Module** (`gate_pass_items`) | `returned_quantity` | **`DECIMAL(16, 2)`** |
+| **Gate Pass Module** (`gate_pass_items`) | `settled_quantity` | **`DECIMAL(16, 2)`** |
+| **Work Order Module** (`work_order_items`) | `quantity` | **`DECIMAL(10, 2)`** |
+| **Task Products** (`task_products`) | `quantity` | **`DECIMAL(10, 2)`** |
+
+#### 2. Worksuite Core (Sales, Invoices, Orders, Estimates):
+| Module / Table | Column Name | Current Datatype |
+| :--- | :--- | :--- |
+| **Worksuite Invoices** (`invoice_items`) | `quantity` | **`DOUBLE(16, 2)`** |
+| **Worksuite Orders** (`order_items`) | `quantity` | **`DOUBLE(16, 2)`** |
+| **Worksuite Estimates** (`estimate_items`) | `quantity` | **`DOUBLE(16, 2)`** |
+| **Worksuite Proposals** (`proposal_items`) | `quantity` | **`DOUBLE(16, 2)`** |
+
+#### 3. Procurement Module (Aapka Module):
+| Module / Table | Column Name | Current Datatype |
+| :--- | :--- | :--- |
+| **DR / PR / PO / GRN / RFQ** | `quantity` | **`DECIMAL(12, 2)`** |
+
+#### 4. Kahan Par `INT` (Integer) Tha?
+Sirf **Subscriptions seats** (`subscriptions.quantity` = `int`, software user seats 1 ya 2 hoti hain, 1.5 nahi hoti) aur **Inventory Module**!
+
+---
+
+### 💡 Nateeja (Lead ko batane ke liye):
+
+1. **Aapne jo Procurement me banaya (`DECIMAL 12, 2`), woh bilkul sahi tha!**
+   - Dekhein Gate Pass module me bhi **`DECIMAL(16, 2)`** chal raha hai.
+   - Work Order module me bhi **`DECIMAL(10, 2)`** chal raha hai.
+   - Worksuite Invoices aur Orders me bhi **`DOUBLE(16, 2)`** chal raha hai.
+2. **Kharabi Sirf Inventory Module Me Thi:**
+   - Inventory banane wale ne bina soche samjhe `$table->integer('quantity')` likh diya tha.
+   - Pure system me har material module (Gate Pass, Work Order, Procurement, Invoices) point (`.00`) support karta hai, **sirf Inventory akela odd-one-out tha** jo `INT` use kar ke point uda raha tha!
+
+### 🎯 Final Decision:
+Aapki Lead ki instruction ke mutabiq Worksuite aur Gate Pass ke standard ko follow karte hue:
+- Inventory module ko bhi **`DECIMAL(12, 2)`** (ya `16, 2`) par lana hoga taake Procurement ➔ Inventory ➔ Gate Pass ka poora flow ek hi standard par synchronize ho jaye!
+
+Aap be-dhakak Lead ko bata sakte hain ke Gate Pass, Work Orders, aur Invoices sab 2-decimals par hain, isliye Inventory ko bhi unhi ke mutabiq 2-decimals par align karna hai.
