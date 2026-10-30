@@ -1,0 +1,219 @@
+Ran query INFORMATION_SCHEMA for stock/qty columns · Exited with code 1
+Created audit_db_columns.php
+Ran run DB column audit script
+Ran check all numeric columns in inventory tables · Exited with code 1
+Edited audit_db_columns.php
+Ran run complete numeric column audit on inventory and products
+Ran describe products table
+Created audit_php_side.php
+Ran run PHP side audit script
+Ran check math and casts in StockManagerService
+Analyzed StockManagerService.php:L115-155
+Ran check float math helpers in DemandRequestItem
+Created audit_mismatch_report.php
+Ran run mismatch report script
+Created audit_discrepancy.php
+Ran run stock discrepancy analysis script
+Ran check unit types and product counts
+Ran check products with unit words in name
+
+# 📋 IN-DEPTH AUDIT REPORT: QUANTITY & STOCK DATATYPES
+> **Scope:** Audit Only (No migration run, no code changed, no DB modified).
+
+---
+
+## 1. 🗄️ DATABASE COLUMNS AUDIT (INFORMATION_SCHEMA)
+
+Neeche database ke saare tables aur unke quantity/stock related columns ki mukammal list hai.
+
+### 🔴 RISKY COLUMNS (`INT` / `INTEGER` Truncation Risk)
+Yeh tamam columns **Inventory module** me hain jahan decimal aane par MySQL point ura deta hai (Truncate/Round):
+
+| Table Name | Column Name | Current Datatype | Nullable | Default | Risk Level |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `inventory_stock_out_items` | `quantity` | `int(11)` | NO | NULL | 🚨 **CRITICAL (Point ura deta hai)** |
+| `inventory_stock_out_items` | `returned_quantity` | `int(11)` | NO | 0 | 🚨 **CRITICAL** |
+| `inventory_stock_out_items` | `missing_qty` | `int(11)` | NO | 0 | 🚨 **HIGH** |
+| `inventory_stock_out_items` | `damage_qty` | `int(11)` | NO | 0 | 🚨 **HIGH** |
+| `inventory_product_warehouse` | `current_stock` | `int(11)` | NO | 0 | 🚨 **CRITICAL (Stock galat minus hota hai)** |
+| `inventory_transactions` | `in_qty` | `int(11)` | NO | 0 | 🚨 **CRITICAL (Ledger galat hota hai)** |
+| `inventory_transactions` | `out_qty` | `int(11)` | NO | 0 | 🚨 **CRITICAL (Ledger galat hota hai)** |
+| `inventory_stock_in_items` | `quantity` | `int(11)` | NO | NULL | 🚨 **CRITICAL (GRN/Stock-in truncation)** |
+| `inventory_adjustments` | `quantity` | `int(11)` | NO | NULL | 🚨 **HIGH** |
+| `inventory_return_items` | `quantity` | `int(11)` | NO | NULL | 🚨 **HIGH** |
+| `inventory_return_items` | `missing_qty` | `int(11)` | NO | 0 | 🚨 **HIGH** |
+| `inventory_return_items` | `damage_qty` | `int(11)` | NO | 0 | 🚨 **HIGH** |
+| `products` | `minimum_stock` | `int(11)` | NO | 0 | ⚠️ **MEDIUM (Reorder alert)** |
+
+---
+
+### 🟢 SAFE COLUMNS (`DECIMAL(12,2)` - Procurement Module)
+Procurement module ke tamam columns pehle se hi decimal-safe hain:
+
+| Table Name | Column Name | Current Datatype | Nullable | Default | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `demand_request_items` | `quantity_demanded` | `decimal(12,2)` | NO | NULL | ✅ Safe |
+| `demand_request_items` | `quantity_issued` | `decimal(12,2)` | NO | 0.00 | ✅ Safe |
+| `demand_request_issue_logs`| `quantity_issued` | `decimal(12,2)` | NO | NULL | ✅ Safe |
+| `procurement_pr_items` | `quantity` | `decimal(12,2)` | NO | 1.00 | ✅ Safe |
+| `procurement_pr_items` | `quantity_rfqed` | `decimal(12,2)` | NO | 0.00 | ✅ Safe |
+| `procurement_rfq_items` | `quantity` | `decimal(12,2)` | NO | 1.00 | ✅ Safe |
+| `procurement_quotation_items` | `quoted_quantity` | `decimal(12,2)` | NO | 1.00 | ✅ Safe |
+| `procurement_po_items` | `quantity_ordered` | `decimal(12,2)` | NO | 1.00 | ✅ Safe |
+| `procurement_po_items` | `quantity_received` | `decimal(12,2)` | NO | 0.00 | ✅ Safe |
+| `procurement_po_items` | `quantity_invoiced` | `decimal(12,2)` | NO | 0.00 | ✅ Safe |
+| `procurement_po_items` | `quantity_cancelled`| `decimal(12,2)` | NO | 0.00 | ✅ Safe |
+| `procurement_grn_items` | `quantity_received` | `decimal(12,2)` | NO | 0.00 | ✅ Safe |
+| `procurement_grn_items` | `quantity_accepted` | `decimal(12,2)` | NO | 0.00 | ✅ Safe |
+| `procurement_grn_items` | `quantity_rejected` | `decimal(12,2)` | NO | 0.00 | ✅ Safe |
+| `procurement_grn_items` | `quantity_damaged` | `decimal(12,2)` | NO | 0.00 | ✅ Safe |
+| `procurement_inspection_items`| `received_quantity` | `decimal(12,2)` | NO | 0.00 | ✅ Safe |
+| `procurement_inspection_items`| `passed_quantity` | `decimal(12,2)` | NO | 0.00 | ✅ Safe |
+| `procurement_inspection_items`| `rejected_quantity`| `decimal(12,2)` | NO | 0.00 | ✅ Safe |
+| `procurement_invoice_items` | `invoiced_quantity`| `decimal(12,2)` | NO | 1.00 | ✅ Safe |
+
+---
+
+## 2. 💻 PHP SIDE AUDIT (MODELS, CONTROLLERS, SERVICES, VIEWS)
+
+### A. Model Casts Audit
+- **`Modules/Inventory/Entities/InventoryStockOutItem.php`**: Quantity column ka koi `$casts` define nahi hai. Eloquent raw DB string return karta hai.
+- **`Modules/Inventory/Entities/InventoryProductWarehouse.php`**: `current_stock` ka koi cast nahi hai.
+- **`Modules/Procurement/Entities/DemandRequestItem.php`**: Explicit `roundQty($val)` helper use hota hai jo safe float casting karta hai (`(float)$val`).
+
+---
+
+### B. Controller & Request Validation Rules Audit
+Yahan sabse bara contrast samne aaya:
+
+| File Path | Line # | Rule | Kya Masla Hai? |
+| :--- | :--- | :--- | :--- |
+| [`InventoryStockOutController.php`](file:///c:/wamp64/www/pms_badar/Modules/Inventory/Http/Controllers/InventoryStockOutController.php#L140) | L140 | `'items.*.quantity' => 'required\|integer\|min:1'` | 🚨 **Integer enforced!** Manual Stock-Out form me agar user `1.5` dale to form submit hi nahi hota. |
+| [`InventoryStockInController.php`](file:///c:/wamp64/www/pms_badar/Modules/Inventory/Http/Controllers/InventoryStockInController.php#L120) | L120 | `'items.*.quantity' => 'required\|integer\|min:1'` | 🚨 **Integer enforced!** Manual receiving me decimal reject karta hai. |
+| [`InventoryAdjustmentController.php`](file:///c:/wamp64/www/pms_badar/Modules/Inventory/Http/Controllers/InventoryAdjustmentController.php#L64) | L64 | `'quantity' => 'required\|integer\|min:1'` | 🚨 **Integer enforced!** Stock adjustment me float allow nahi. |
+| [`InventoryOpeningStockController.php`](file:///c:/wamp64/www/pms_badar/Modules/Inventory/Http/Controllers/InventoryOpeningStockController.php#L49) | L49 | `'quantity' => 'required\|integer\|min:1'` | 🚨 **Integer enforced!** Opening stock sirf whole number leta hai. |
+| *Procurement Controllers* | — | `'quantity' => 'required\|numeric\|min:0.01'` | ✅ **Numeric!** Decimals allow karta hai. |
+
+---
+
+### C. Services Math & Comparisons Audit
+| File Path | Line # | Code Logic | Kya Masla Hai? |
+| :--- | :--- | :--- | :--- |
+| [`StockManagerService.php`](file:///c:/wamp64/www/pms_badar/Modules/Inventory/Services/StockManagerService.php#L50) | L50 | `$stock->current_stock += $quantity;` | In PHP `$quantity` float ho sakti hai, lekin jab `$stock->save()` chalta hai toh DB me column `INT` hone ki wajah se truncate ho jata hai. |
+| [`StockManagerService.php`](file:///c:/wamp64/www/pms_badar/Modules/Inventory/Services/StockManagerService.php#L138) | L138 | `if ($availableStock < $quantity)` | Direct comparison. `$availableStock` DB se `INT` uth kar aati hai jabki `$quantity` float ho sakti hai. |
+| [`StockManagerService.php`](file:///c:/wamp64/www/pms_badar/Modules/Inventory/Services/StockManagerService.php#L144) | L144 | `$stock->current_stock -= $quantity;` | DB save par truncate hota hai. |
+| [`DemandRequestItem.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Entities/DemandRequestItem.php#L106-L150) | L106-150 | `roundQty()`, `qtyGt()`, `qtyLte()` | ✅ **Safe:** Rounding to 2 decimals comparison built-in hai. |
+
+---
+
+### D. Blade Views & JS Inputs Audit
+- **Inventory Views:**
+  - `Modules/Inventory/Resources/views/stock-out/create.blade.php` (L291): `<input type="number" min="1">` (Koi `step="0.01"` ya `step="any"` nahi hai! Browser HTML5 validation integer enforce karta hai).
+  - `Modules/Inventory/Resources/views/stock-in/create.blade.php` (L312): `<input type="number" min="1">` (No step attribute).
+  - `Modules/Inventory/Resources/views/adjustments/create.blade.php` (L69): `<input type="number" min="1">` (No step attribute).
+- **Procurement Views:**
+  - `Modules/Procurement/Resources/views/grn/create.blade.php` (L150): `<input type="number" step="0.01">` ✅
+  - `Modules/Procurement/Resources/views/po/create.blade.php` (L300): `<input type="number" step="0.01">` ✅
+  - `Modules/Procurement/Resources/views/pr/create.blade.php` (L190): `<input type="number" step="0.01">` ✅
+
+---
+
+## 3. 🚨 MISMATCH REPORT (LIVE DATABASE STOCK DISCREPANCY)
+
+Humne database me `demand_request_issue_logs` ke tamam records check kiye jahan decimal issue hua tha. **Total 11 issue logs** aise mile jahan decimal quantity thi. Inki wajah se live warehouse stock me mismatch create ho chuka hai:
+
+### Case 1: Product `12 U / WALL MOUNT RACK FOR NETWORK EQUIPMENT` (ID: 2480, Warehouse: 1)
+Iss product par DR-00112 aur DR-00113 ke tehat fractional issues hue:
+- DR-00112 (Log 41): Issue kiya gaya **`1.50`** ➔ StockOut `ISS-00011` me save hua: **`2`** (Ledger out_qty: **2**)
+- DR-00112 (Log 42): Issue kiya gaya **`0.50`** ➔ StockOut `ISS-00012` me save hua: **`1`** (Ledger out_qty: **1**)
+- DR-00113 (Log 44): Issue kiya gaya **`1.20`** ➔ StockOut `ISS-00015` me save hua: **`1`** (Ledger out_qty: **1**)
+- DR-00113 (Log 45): Issue kiya gaya **`0.21`** ➔ StockOut `ISS-00016` me save hua: **`0`** (Ledger out_qty: **0**)
+
+**Stock Discrepancy Calculation:**
+- Total In: **4.00**
+- Actual Total Issued via DRs: **`3.41`** (`1.50 + 0.50 + 1.20 + 0.21`)
+- Stored Out in DB Ledger: **`4`** (`2 + 1 + 1 + 0`)
+- **Warehouse me Expected Stock hona chahiye:** `4 - 3.41` = **`0.59`**
+- **Warehouse me Abhi DB Stock dikh raha hai:** **`2`**
+- ❌ **Discrepancy (Fark):** **`1.41`** units ka fark hai!
+
+---
+
+### Case 2: Product `18 sqm` (ID: 5, Warehouse: 1)
+DR-00019, DR-00030, aur DR-00031 par test fractional issues hue:
+- Issue Log 12: Issue kiya gaya **`1.50`** ➔ Ledger out_qty: **`2`**
+- Issue Log 13: Issue kiya gaya **`1.20`** ➔ Ledger out_qty: **`1`**
+- Issue Log 14: Issue kiya gaya **`0.20`** ➔ Ledger out_qty: **`0`**
+- Issue Log 15: Issue kiya gaya **`0.09`** ➔ Ledger out_qty: **`0`**
+- Issue Log 28: Issue kiya gaya **`3.90`** ➔ Ledger out_qty: **`4`**
+- Issue Log 29: Issue kiya gaya **`0.10`** ➔ Ledger out_qty: **`0`**
+- Issue Log 34: Issue kiya gaya **`0.01`** ➔ Ledger out_qty: **`0`**
+
+**Stock Discrepancy Calculation:**
+- Total In: **812.00**
+- Actual Total Out (DRs): **`738.00`**
+- **Warehouse me Expected Stock hona chahiye:** **`74.00`**
+- **Warehouse me Abhi DB Stock dikh raha hai:** **`75`**
+- ❌ **Discrepancy (Fark):** **`1.00`** unit ka fark hai!
+
+---
+
+## 4. 📏 DECIMAL PRECISION CHECK (UNITS AUDIT)
+
+Database me products ki measurement units ka audit:
+- Total products with explicit unit (`unit_types` = `Pcs`): **976 products**
+- Products with `unit_id = NULL` (units product name ke andar likhi hain): **3,115 products**
+
+Product names scan karne par yeh real units samne aayi hain:
+- **`ft` (Feet):** 179 products
+- **`inch` / `mm`:** 227 products
+- **`kg` (Kilograms):** 16 products
+- **`ltr` (Liters):** 6 products
+- **`meter` / `mtr`:** 19 products
+- **`sqm` / `sqft`:** 3 products
+
+### Precision Analysis (2 Decimals vs 3 Decimals):
+1. **Event Management Scope:** Badar Expo ke event setup me fabric (meters), panaflex (sqft), carpets (sqm), cable (meters), paint (ltr), structural iron (kg) use hota hai. Yahan **2 decimals (`0.01`)** 1 centimeter, 10 milliliters, ya 10 grams tak cover karta hai jo event operations ke liye 100% accurate hai.
+2. **System Alignment:**
+   - Worksuite Core (`invoices`, `orders`, `estimates`): **`double(16, 2)`** (2 decimals)
+   - Procurement Module (PR, PO, GRN, DR): **`decimal(12, 2)`** (2 decimals)
+   - Agar Inventory ko bhi **`DECIMAL(12, 2)`** kiya jaye toh poora PMS (Worksuite + Procurement + Inventory) 100% harmonized rahega.
+
+---
+
+## 5. 🎯 FINAL SUMMARY & RECOMMENDATIONS
+
+### A. Risky Columns ki Short List (Must Convert to `DECIMAL(12,2)`):
+1. `inventory_stock_out_items.quantity` (`int` ➔ `decimal(12,2)`)
+2. `inventory_stock_out_items.returned_quantity` (`int` ➔ `decimal(12,2)`)
+3. `inventory_stock_out_items.missing_qty` (`int` ➔ `decimal(12,2)`)
+4. `inventory_stock_out_items.damage_qty` (`int` ➔ `decimal(12,2)`)
+5. `inventory_product_warehouse.current_stock` (`int` ➔ `decimal(12,2)`)
+6. `inventory_transactions.in_qty` (`int` ➔ `decimal(12,2)`)
+7. `inventory_transactions.out_qty` (`int` ➔ `decimal(12,2)`)
+8. `inventory_stock_in_items.quantity` (`int` ➔ `decimal(12,2)`)
+9. `inventory_adjustments.quantity` (`int` ➔ `decimal(12,2)`)
+10. `inventory_return_items.quantity` (`int` ➔ `decimal(12,2)`)
+11. `products.minimum_stock` (`int` ➔ `decimal(12,2)`)
+
+### B. Risky PHP Code ki Short List:
+1. `InventoryStockOutController.php` (L140): Validation rule `integer` ko badal kar `numeric|min:0.01`.
+2. `InventoryStockInController.php` (L120): Validation rule `integer` ko badal kar `numeric|min:0.01`.
+3. `InventoryAdjustmentController.php` (L64): Validation rule `integer` ko badal kar `numeric|min:0.01`.
+4. Inventory Blade Create forms: `<input type="number">` me `step="0.01"` aur `min="0.01"` add karna.
+
+### C. Mismatched Products:
+1. **`12 U / WALL MOUNT RACK FOR NETWORK EQUIPMENT` (ID: 2480, Warehouse: 1):**
+   - Current DB Stock: `2.00`
+   - Actual Expected Stock: `0.59`
+   - Difference: `+1.41`
+2. **`18 sqm` (ID: 5, Warehouse: 1):**
+   - Current DB Stock: `75.00`
+   - Actual Expected Stock: `74.00`
+   - Difference: `+1.00`
+
+### D. Final Recommendation:
+- **`DECIMAL(12, 2)` 100% kaafi aur best hai.** Yeh Worksuite core aur Procurement module ke sath perfect match karega. 3 decimals (`12, 3`) ki zaroorat nahi hai kyunki pure system me kahin bhi 3 decimals use nahi ho rahe.
+- Data clean karne ke liye: Migration ke baad ek one-time repair script chal sakti hai jo un 2 products ke stock aur ledger ko unke actual DR issue logs ke sath match kar degi.
+
+*(Note: Aapke hukum ke mutabiq koi bhi migration run nahi ki gayi aur na hi koi code ya DB change kiya gaya hai).*
