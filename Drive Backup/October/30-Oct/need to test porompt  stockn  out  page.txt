@@ -1,0 +1,24 @@
+Stock-out + DR linkage ke changes mene accept kar liye hain. Ab sirf verification aur cleanup karo. Koi naya feature ya refactor nahi, aur koi git commit/push nahi.
+
+RULE: Har test DB::beginTransaction() ... DB::rollBack() ke andar chalao, taake asli data (DR-00011, warehouse stock, ISS records) me koi permanent change na ho. Test ke baad before/after counts print karo.
+
+TESTS:
+
+1. Partial issue: DR me se pehle 4 pcs issue karo, phir baaki 6 pcs. Expected: 2 alag InventoryStockOut vouchers (alag ISS numbers), dono source_type=demand_request, status=issued, har ek ki items sahi qty ke saath. Warehouse stock total 10 hi minus ho, ledger me 2 dr_issue entries.
+
+2. Rollback: Issue ke beech me jaan bujh kar failure karwao (jaise ek item ka invalid product_id ya stock se zyada qty). Expected: warehouse stock minus na ho, inventory_transactions me entry na bane, aur inventory_stock_outs / inventory_stock_out_items me koi record na bane. Teeno tables ke before/after counts print karo.
+
+3. Manual regression: Manual flow (employee request, HOD approve, store issue) chalao. Expected: record source_type=manual, dr_id/dr_number null, stock sirf Store Issue step par ek hi baar minus ho, aur DR wala code path trigger na ho.
+
+4. Filters: InventoryStockOutController index par source_type=manual, source_type=demand_request, status=issued, aur search (ISS-..., DR-..., employee name) chalao, aur har case me result count verify karo.
+
+5. Route check: Views me jo bhi route name DR link ke liye use hua hai (jaise procurement.dr.show), wo php artisan route:list se confirm karo ke exist karta hai.
+
+6. Migration: down() check karo ke pehle foreign key drop hoti hai phir columns. Migrate rollback aur dobara migrate chala kar dekho (sirf is ek migration ke liye, --step=1), phir final state wapas migrated rakho.
+
+CLEANUP:
+- Pehle test run ka leftover check karo: DR-00011 par jo 1 pc issue hua (ISS-00007, stock 100 se 99) wo abhi DB me hai ya nahi. Agar hai to batao, mere confirm ke baghair delete mat karo.
+- test_dr_stock_out.php aur koi bhi scratch/test file project se delete karo.
+- Line endings: controller aur dono blade files ko LF me convert kiya tha. git diff --stat chala kar batao ke ye files poori changed dikh rahi hain ya nahi. Agar project ki baaki files CRLF me hain to in 3 files ko wapas CRLF karo taake diff sirf asli changes dikhaye.
+
+FINAL REPORT: Har test ka PASS/FAIL, before/after counts, aur git status. Kuch FAIL ho to fix mat karo, sirf batao.

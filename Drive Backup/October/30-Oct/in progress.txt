@@ -1,0 +1,3 @@
+abb ek issue sye hua hi ki jb insepct After GRN koi records  float mien value ayein na twww Stock out mein records enter nhi hua means woo eaxactly kia hua tha ?
+
+mene ekl records kra  float mien   GRNM se revie ok abb wo stock out hune pr  procurmtne tw sahi managed kr raha hi butt stock out waly page pr sirf decimnal hi consider kr raha hi 
