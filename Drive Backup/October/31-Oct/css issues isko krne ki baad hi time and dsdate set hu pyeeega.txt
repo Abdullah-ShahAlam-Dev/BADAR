@@ -1,0 +1,6 @@
+http://127.0.0.1:8000/account/procurement/quotations/create?rfq_id=79&vendor_id=23
+
+
+
+
+http://127.0.0.1:8000/account/procurement/cs/create?rfq_id=79
