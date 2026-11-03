@@ -1,0 +1,22 @@
+CONTEXT: This is the pms_badar project (Laravel, Worksuite-based), Procurement module, "procurement-module" branch. A Demand Request (DR) module was recently built end-to-end (database, RBAC, create/approve/issue/create-PR flow, dashboard, document chain, and a document reference trail on print views). Read PROJECT_RULES.md and DR_ROADMAP.md in the Requirments folder on the Desktop before anything else, and follow PROJECT_RULES.md strictly: no git commit or push, no migrate:fresh or rollback, no custom CSS or inline styles, every permission check follows the allow-list pattern (in_array(permission, ['none', false, null]) with admin bypass), Project Rule 7 says existing (pre-DR) Procurement bugs are recorded in PROCUREMENT_AUDIT.md but NOT fixed.
+
+I recently fixed a bug where the PR prefix setting had accidentally been saved as "DR-" instead of "PR-" in procurement_settings; that is already corrected and confirmed working. While checking that, I noticed the document numbers across different Procurement document types use inconsistent formats:
+- DR: "DR-00020" (just a 5-digit sequence, no period)
+- PR: "PR-202610-00024" (prefix + YYYYMM period + 5-digit sequence)
+- RFQ: "RFQ-2026-00016" (prefix + YYYY period + 5-digit sequence)
+- CS: "CS-2026-0013" (prefix + YYYY period + only 4-digit sequence)
+- PO: "PO-2026-00012" (prefix + YYYY period + 5-digit sequence)
+
+TASK (READ-ONLY, do not change any code, settings, or data, do not run any migration):
+
+1. Open Modules/Procurement/Services/DocumentNumberService.php and show, for EACH document type (dr, pr, rfq, cs, po, grn, invoice/pinv, payment/pv, contract if it exists), the exact case in the switch/match statement that builds its number: the literal prefix source (hardcoded string or read from procurement_settings, and which column), the period format used (none, YYYY, or YYYYMM, and how it's computed), and the digit count used for str_pad (hardcoded number or read from a *_digits setting). Give file:line for each.
+
+2. Confirm explicitly: does DR's case share any code, variable, or logic with PR's case, or with any other case? They should be fully independent. Report YES/NO with the exact lines as evidence. I want to be sure nothing was accidentally copied between DR and PR when the DR module was built.
+
+3. Confirm whether this period/digit inconsistency (DR having no period; PR using YYYYMM while RFQ/CS/PO use YYYY; CS using 4 digits while DR/PR/RFQ/PO use 5) already existed in the Procurement module BEFORE the DR module was added, or whether it was introduced by DR work. Use git blame / git log on the relevant lines in DocumentNumberService.php to prove which commit introduced each case, with commit hash and date.
+
+4. If any part of this inconsistency was pre-existing (not caused by DR), add it to PROCUREMENT_AUDIT.md as a recorded issue, with: which document types are affected, the exact current behavior, and the exact fix to standardize the format (one single period format and one single digit count) IF the lead decides to change it later. Do not apply the fix. Do NOT record anything here that was actually caused by DR work — if any part of this IS a DR-caused bug, say so clearly instead and do not just file it away.
+
+5. List any other document type (beyond the ones named above) that exists in DocumentNumberService and report its format too, in case I missed one.
+
+Finish with a short table: doc type | prefix source | period format | digit count | pre-existing or DR-caused. Then wait for my instructions. Do not fix anything.

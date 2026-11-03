@@ -1,0 +1,8 @@
+Table ke 2 Alag Styles (Confusion ki Asal Wajah)
+
+Worksuite mein tables 2 tarah ki hoti hain:
+
+Main Listing Pages (Jaise Products List, Tasks List): Yahan Yajra DataTables use hoti hai (<x-table id="products-table">), jisme <td> HTML mein nahi likhna padta kyunki JavaScript/Server-side AJAX khud row banata hai.
+Quick-Add Popups / Modals (Jaise Category, Brand, Condition, Segment): Modals ke andar DataTables use nahi ki jaati kyunki modal mein pagination, excel export ya heavy scripts ki zaroorat nahi hoti (sirf 5-10 records hote hain). Is liye Worksuite ne quick-add modals ke liye yeh lightweight <x-table> with <th>/<td> aur contenteditable pattern banaya hai.
+
+Nateeja: Segment, Brand aur Condition mein jo code likha hai, wo bilkul Worksuite-aligned hai aur Worksuite ke core architecture ke mutabiq best practice hai.

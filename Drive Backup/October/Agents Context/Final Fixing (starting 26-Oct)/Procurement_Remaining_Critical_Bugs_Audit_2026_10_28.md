@@ -40,7 +40,7 @@ The remaining issues are categorized below by severity, financial impact, and do
 | **AUD-PO-001** | `PROCUREMENT_AUDIT.md` | `PurchaseOrderController.php:100-115, 178-185` | 🔴 **Critical** | Concurrency / Duplicate POs | **STILL REMAINING (Open)** |
 | **AUD-PR-003** | `PROCUREMENT_AUDIT.md` | `PurchaseRequisitionController.php:281-301` | 🔴 **Critical** | Data Loss Hazard | **STILL REMAINING (Open)** |
 | **AUD-PR-007 / Batch 1** | `01_PROCUREMENT_VIEWS_LOGIC.md` | `sections/audit_logs.blade.php` & `sections/related_documents.blade.php` | 🔴 **High** | MVC Violation / DB in Views | **STILL REMAINING (Open)** |
-| **AUD-CHN-001** | `PROCUREMENT_AUDIT.md` & `DR_ROADMAP.md` | `DocumentChainController.php:65-100` | 🔴 **High** | Traceability Root Node Truncation | **STILL REMAINING (Open)** |
+| **AUD-CHN-001** | `PROCUREMENT_AUDIT.md` & `DR_ROADMAP.md` | `DocumentChainController.php:65-100` | 🔴 **High** | Traceability Root Node Truncation | ✅ **RESOLVED** (Commit `fcf42852`) |
 | **Gap P-3** | `04_MONEY_FLOW_GAPS.md` | `BudgetService.php` & `PurchaseInvoiceController.php` | 🟡 **Medium / High** | Financial Budget Lock Leak | **STILL REMAINING (Open)** |
 | **Gap P-4 / AUD-PAY-001** | `04_MONEY_FLOW_GAPS.md` & `PROCUREMENT_AUDIT.md` | `PaymentVoucherController.php:180-210, 408-428` | 🟡 **Medium / High** | Double-Entry Cash Accounting Gap | **STILL REMAINING (Open)** |
 | **Gap P-1 / AUD-INV-002** | `04_MONEY_FLOW_GAPS.md` & `PROCUREMENT_AUDIT.md` | `invoices/show.blade.php:66` | 🟡 **Medium** | Advance / Partial Payment Blockage | **STILL REMAINING (Open)** |
@@ -52,7 +52,11 @@ The remaining issues are categorized below by severity, financial impact, and do
 | **AUD-CS-001 / Batch 4** | `01_PROCUREMENT_VIEWS_LOGIC.md` | `cs/show.blade.php:128-150` & `cs/create.blade.php` | 🟡 **Medium** | Heavy L1 Bid Math in Blade | **STILL REMAINING (Open)** |
 | **BUG-PRD-01** | `CONTEXT.md` & `REPORT.md` | `OrderController.php:204-245` | 🔴 **High** | Client Orders Bypass Stock Deduction | **STILL REMAINING (Open)** |
 | **BUG-PRD-02** | `CONTEXT.md` & `REPORT.md` | `ProductController.php:377-425` | 🟡 **Medium** | Zero-Stock Client Ordering | **STILL REMAINING (Open)** |
-| **PR Self-Approval AJAX** | `REPORT.md` & `SUPERVISOR_REPORT_SUBMIT.md` | `pr/show.blade.php:411-416` | 🟡 **Medium** | UI Toast & Button Freeze Glitch | **STILL REMAINING (Open)** |
+| **PR Self-Approval AJAX** | `REPORT.md` & `SUPERVISOR_REPORT_SUBMIT.md` | `pr/show.blade.php:411-416` | 🟡 **Medium** | UI Toast & Button Freeze Glitch | 🟡 **Mitigated in UI** (`Swal.fire` on error in `pr/show.blade.php:545`) |
+| **AUD-QTY-001** | Live Code Audit | All Procurement Items Tables & FormRequests | 🔴 **High** | Fractional Decimal Quantities | ✅ **RESOLVED** (Migration `2026_10_31_000001`) |
+| **AUD-PR-DR-001** | Live Code Audit | `PurchaseRequisitionController.php` & `pr/create.blade.php` | 🔴 **High** | Mandatory DR Linkage & Item Pre-filling | ✅ **RESOLVED** (Commit `25f9d25f`) |
+| **AUD-RFQ-VAL-001** | Live Code Audit | `RfqController.php:140-153` | 🟡 **Medium** | Enforce PR Quantity Cap on RFQ Lines | ✅ **RESOLVED** (Commit `e72c3b37`) |
+| **AUD-GRN-AUTO-001** | Live Code Audit | `grn/create.blade.php` & `GoodsReceivedNoteController.php` | 🟡 **Medium** | Auto-Receive Remaining Quantities | ✅ **RESOLVED** (Commit `19e3bc15`) |
 | **77 View Logic Items** | `01_PROCUREMENT_VIEWS_LOGIC.md` | Across 69 Procurement Blade Templates | 🟡/🟢 **Med/Low** | MVC View Layer Decoupling | **STILL REMAINING (Open)** |
 | **AUD-VND-001** | `PROCUREMENT_AUDIT.md` & `REPORT.md` | `VendorMasterController.php` & `views/vendors/` | 🟢 **Low** | Dead Code / Filesystem Hygiene | **STILL REMAINING (Open)** |
 | **Missing Vendor Portal** | `REPORT.md` & `04_MONEY_FLOW_GAPS.md` | Base Architecture | 🟡 **Medium** | Feature Gap vs Original Spec | **STILL REMAINING (Open)** |
@@ -139,11 +143,13 @@ The remaining issues are categorized below by severity, financial impact, and do
 ---
 
 #### 5. AUD-CHN-001: Document Chain Root Node Truncation (Starts at PR, Zero DR Awareness)
-* **File & Lines:** [`Modules/Procurement/Http/Controllers/DocumentChainController.php:65-100`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/DocumentChainController.php#L65-L100)
-* **The Code Defect:**
-  - `DocumentChainController` currently handles only `['pr', 'rfq', 'quote', 'cs', 'po', 'grn', 'qc', 'invoice', 'payment']`.
-  - `traceByReference()` rejects any document starting with `DR-`.
-  - Upstream lifecycle tracing terminates at Purchase Requisition, blind to the originating Demand Request (`demand_requests`).
+* **File & Lines:** [`Modules/Procurement/Http/Controllers/DocumentChainController.php:65-170, 485-580`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/DocumentChainController.php#L65-L100)
+* **Status:** ✅ **RESOLVED & VERIFIED** (Commit `fcf42852`, `cba5e628`, `7a0ef160`)
+* **Resolution Verification:**
+  - `DocumentChainController` now fully supports `'dr'` as the universal root node.
+  - `traceByReference()` checks `DemandRequest::where('dr_number', $reference)` and executes `buildChainFromDr($dr)`.
+  - Upstream lifecycle tracing now seamlessly starts at Demand Request (`DR -> PR -> RFQ -> Quotation -> CS -> PO -> GRN -> Invoice -> Payment`).
+  - Added quotation card and status badges to `sections/related_documents.blade.php`.
 
 ---
 
@@ -260,10 +266,11 @@ The remaining issues are categorized below by severity, financial impact, and do
 ---
 
 #### 17. PR Self-Approval AJAX Error Handling UI Glitch
-* **File & Lines:** [`PurchaseRequisitionController.php:394`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php#L394) & [`pr/show.blade.php:411-416`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/pr/show.blade.php#L411-L416)
-* **The Problem:**
-  - When a non-admin creator attempts to approve their own PR, `Reply::error()` returns an HTTP 200 JSON `{ status: 'fail' }`.
-  - The frontend JavaScript treats HTTP 200 as successful, closes the approval modal, reloads the page, and keeps the "Approve" button displayed without rendering an error toast.
+* **File & Lines:** [`PurchaseRequisitionController.php:398`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseRequisitionController.php#L398) & [`pr/show.blade.php:543-546`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/pr/show.blade.php#L543-L546)
+* **Status:** 🟡 **Mitigated in UI**
+* **Verification:**
+  - `pr/show.blade.php:543-546` now contains explicit failure handling: `else { $('#approveModal').modal('hide'); Swal.fire('Error', response.message || 'Approval failed.', 'error'); }`.
+  - When non-admin creators attempt self-approval, the Swal error alert pop-up correctly triggers with the backend message and the page is NOT reloaded.
 
 ---
 

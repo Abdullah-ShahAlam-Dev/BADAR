@@ -45,7 +45,7 @@ Each issue is tracked below with its ID, date found, location, description, seve
 | **AUD-INV-001** | 2026-10-20 | [`PurchaseInvoiceController.php:140-230`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PurchaseInvoiceController.php#L140) | **Missing Concurrency Row Lock in Over-Invoicing Check:** Invoicing checks GRN accepted quantity vs total invoiced quantity without `lockForUpdate()` or a database transaction (Gap P-2). | 🔴 High | No | Not fixed – out of scope |
 | **AUD-INV-002** | 2026-10-20 | [`invoices/show.blade.php:66`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Resources/views/invoices/show.blade.php#L66) | **Payment Button Hidden for Partial/Advance Workflows:** "Record Payment Voucher" button is hidden unless the invoice is 100% approved, blocking pre-authorized advance payments. | 🟡 Medium | No | Not fixed – out of scope |
 | **AUD-PAY-001** | 2026-10-20 | [`PaymentVoucherController.php:180-210`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/PaymentVoucherController.php#L180) | **Cash Payment Ledger Gap:** Cash payments update invoice balances but do not post credit/debit entries to a petty cash or cash-in-hand accounting ledger (Gap P-4). | 🟡 Medium | No | Not fixed – out of scope |
-| **AUD-CHN-001** | 2026-10-20 | [`DocumentChainController.php:65-100`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/DocumentChainController.php#L65-L100) | **Document Chain Starts at PR:** `traceByReference()` and `traceByTypeAndId()` have no support for Demand Requests (DR). The chain currently treats PR as the root node. | 🔴 High | **YES (Direct Impact)** | Not fixed – out of scope |
+| **AUD-CHN-001** | 2026-10-20 | [`DocumentChainController.php:65-100`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/DocumentChainController.php#L65-L100) | **Document Chain Starts at PR:** `traceByReference()` and `traceByTypeAndId()` have no support for Demand Requests (DR). The chain currently treats PR as the root node. | 🔴 High | **YES (Direct Impact)** | ✅ **RESOLVED** (Commit `fcf42852`) |
 | **AUD-REP-001** | 2026-10-20 | [`ProcurementReportController.php:48-60`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/ProcurementReportController.php#L48) | **Reports Lack Demand Request Visibility:** None of the 16 procurement reports track Demand Request volume, store fulfillment rates, or DR $\rightarrow$ PR conversion lag times. | 🟡 Medium | **YES (Reporting)** | Not fixed – out of scope |
 | **AUD-VND-001** | 2026-10-20 | [`Modules/Procurement/Http/Controllers/VendorMasterController.php`](file:///c:/wamp64/www/pms_badar/Modules/Procurement/Http/Controllers/VendorMasterController.php) | **Orphaned Dead Controller & Views:** Vendor management was consolidated into `Modules/WorkOrder`, but `VendorMasterController.php` (13KB) and `Modules/Procurement/Resources/views/vendors` (5 blade files) remain dead code. | 🟢 Low | No | Not fixed – out of scope |
 
@@ -237,5 +237,28 @@ Per project guidelines, the following reference pages from `Modules/Inventory` c
   1. *Period Unification:* In `DocumentNumberService::getDefaultPeriod()`, unify `pr` to `now()->format('Y')` (or all to `Ym`).
   2. *CS/QTN Settings Integration:* Add `cs_prefix`, `cs_digits`, `quotation_prefix`, and `quotation_digits` to `procurement_settings` table and connect them dynamically in `DocumentNumberService::formatNumber()`.
   3. *DR Period (Optional):* If DR is also required to reset annually, add `dr` to `getDefaultPeriod()` and concatenate `` in `case 'dr'`.
+
+### 7.7 AUD-CHN-001: Universal Document Chain Root Node Integration for Demand Requests (DR)
+* **Status:** ✅ **RESOLVED & VERIFIED** (Commit `fcf42852`, `cba5e628`, `7a0ef160`)
+* **Details:** `DocumentChainController.php` was extended to register Demand Requests (`dr`) as the universal root node of the procurement lifecycle chain.
+  - Implemented `buildChainFromDr(\Modules\Procurement\Entities\DemandRequest $dr)` which inspects linked PR and recursively maps downstream documents (`DR -> PR -> RFQ -> Quotations -> CS -> PO -> GRN -> Invoice -> Payment`).
+  - Added `'dr'` handler in `traceByTypeAndId()` to load DR node directly.
+  - Added DR lookup in `traceByReference()` so searching any `DR-XXXXX` reference immediately loads the entire lifecycle.
+  - Added Quotation Card and unified view buttons across `chain.index` and `sections/related_documents.blade.php`.
+
+### 7.8 AUD-QTY-001: Procurement Quantities Standardized to Integer Across Schema & Controllers
+* **Status:** ✅ **RESOLVED & VERIFIED** (Migration `2026_10_31_000001_convert_procurement_quantities_to_integer.php`, Commits `7b123f1b`, `611642dc`, `007bec51`)
+* **Details:** All quantity columns across all procurement tables (`procurement_pr_items`, `procurement_rfq_items`, `procurement_quotation_items`, `procurement_po_items`, `procurement_grn_items`, `procurement_inspection_items`, `procurement_invoice_items`) were migrated from `decimal(12,2)` to unsigned `integer`.
+  - Added safe auto-rounding for legacy fractional data prior to altering schema.
+  - Standardized FormRequest validations to `integer|min:1`.
+  - Added global input integer mask event listener preventing decimal inputs in UI.
+
+### 7.9 AUD-PR-DR-001: Mandatory DR Linkage and Dynamic Pre-filling on PR Creation
+* **Status:** ✅ **RESOLVED & VERIFIED** (Commit `25f9d25f`, `b549fdca`, `6868c810`)
+* **Details:** Enforced mandatory linkage of approved Demand Requests during PR creation.
+  - Added dynamic AJAX DR picker with live item synchronization.
+  - Clickable DR number badges in PR views directing users to upstream Demand Requests.
+  - Added DR source column and search filter to Requisition index table.
+
 
 
