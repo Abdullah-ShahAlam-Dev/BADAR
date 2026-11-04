@@ -1,0 +1,35 @@
+Step 1: Pilot Page (Sirf DR se shuru karenge)
+Hum baaqi kisi page ko haath nahi lagayenge jab tak DR (Demand Request) par AJAX 100% perfect test aur verify na ho jaye.
+DR sabse ideal pilot page hai kyunki isme text search, status dropdown, aur warehouse/department (live-search dropdown) teeno maujood hain.
+Step 2: Partial Blade Extraction (Zero Broken Layout)
+Table aur Pagination ko extract karke dr/ajax/table.blade.php me rakha jayega.
+Main dr/index.blade.php me table ki jagah:
+html
+<div id="dr-table-wrapper">
+    @include('procurement::dr.ajax.table')
+</div>
+Normal page reload par 1% bhi difference nahi aayega, layout bilkul waisa hi rahega.
+Step 3: Controller JSON/HTML Response
+DemandRequestController@index me sirf ye condition add hogi:
+php
+if ($request->ajax()) {
+    $html = view('procurement::dr.ajax.table', $this->data)->render();
+    return Reply::dataOnly(['status' => 'success', 'html' => $html]);
+}
+Agar AJAX request aayegi to sirf rendered table return hogi; agar direct URL open hoga to full page return hoga.
+Step 4: Silent AJAX Engine (Pichli Saari Galtiyon ka Khatma)
+
+Pichli dafa jo masle aaye the, unhe is martaba code me pehle se handle kiya jayega:
+
+No Ugly Center Spinner: blockUI: false rakhenge. Uski jagah loading ke waqt table ki opacity 0.5 hogi aur complete hone par 1.0. User ko smooth experience milega, screen freeze nahi hogi.
+Search Debounce (300ms Delay): User type karta rahega to request nahi jayegi; jab 300ms ke liye ruke ga, tab silent request jayegi (Products page jaisa live search).
+Dropdown Change: Dropdown badalte hi bina reload ke table update ho jayegi.
+AJAX Pagination Interception: Page 2 ya Next par click karne se page refresh nahi hoga, balki AJAX se next page aayega.
+Clean URL (History PushState): Filters lagane par URL me query params update honge taake refresh karne par filters gayab na hon.
+Step 5: Live Testing & Sign-off
+DR ready hone ke baad aap browser me:
+Search box me type karke check karenge.
+Dropdown change karke check karenge.
+Pagination click karke check karenge.
+Reset button check karenge.
+Jab aap 100% satisfy honge, tab hum is pattern ko procurement-filter.js ki shakal me baaqi pages par replicate karenge.
