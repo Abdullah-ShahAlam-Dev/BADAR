@@ -1,0 +1,300 @@
+1. Inventory & Stock Management
+Task 1.1 – Stock Out User Assignment
+Type: Feature Enhancement
+
+Current Issue: Stock Out process mein target user/assignee select karne ka option available nahi hai.
+
+Required Change:
+
+Stock Out form mein User/Employee selection field add karein.
+
+User selection mandatory ho.
+
+Selected user ki information Stock Out transaction ke saath save ho.
+
+Acceptance Criteria:
+
+User dropdown available ho.
+
+Selected user ka record transaction mein save ho.
+
+Stock Out history mein assigned user visible ho.
+==>DONE
+
+
+
+
+Task 1.2 – Multiple Products in Stock Out
+Type: Bug Fix / Enhancement
+
+Current Issue: Stock Out ke waqt multiple products add nahi ho rahe.
+
+Required Change:
+
+Stock Out form mein multiple products add karne ki functionality provide karein.
+
+Har product ki quantity separately enter ho.
+
+Multiple products ka stock ek hi transaction mein deduct ho.
+
+Acceptance Criteria:
+
+User ek transaction mein multiple products add kar sake.
+
+Har product ki stock availability validate ho.
+
+Inventory ledger mein har product ki entry properly generate ho.
+===>DONE
+
+
+Task 1.3 – Stock Issue Through Demand Request
+Type: Workflow Enhancement
+
+Current Issue: Stock Issue process ko Demand Request ke saath properly link karna zaroori hai.
+
+Required Change:
+
+Stock Issue sirf approved/authorized Demand Request ke against process ho.
+
+Pick by Reference functionality ko Demand Request ke saath integrate karein.
+
+Demand Request reference Stock Issue mein automatically fetch ho.
+
+Issued quantities demand ke against track hon.
+
+Acceptance Criteria:
+
+Demand Request reference ke baghair stock issue na ho.
+
+Relevant demand select karne par requested products show hon.
+
+Issued quantity aur remaining quantity properly track ho.
+===> SKIP FOR SOME RESON ALREADUG IN QUEE  IN GATEPASS R & D
+
+
+
+
+Task 1.4 – Inventory Ledger Filters
+Type: Bug Fix
+
+Current Issue: Inventory Ledger ke filters properly work nahi kar rahe.
+
+Required Change:
+
+Date-wise filter fix karein.
+
+Product-wise filter fix karein.
+
+Transaction type-wise filter fix karein.
+
+Search aur reset functionality verify karein.
+
+Acceptance Criteria:
+
+Filters correct records display karein.
+
+Multiple filters ek saath apply ho sakein.
+
+Reset karne par complete records show hon.
+
+
+
+
+2. Purchase Quotation Module
+Task 2.1 – Add Pricing Field in Quotation Creation
+Type: Feature Enhancement
+
+Current Issue: Quotation create karte waqt pricing enter karne ka option available nahi hai.
+
+Required Change:
+
+Quotation creation form mein Unit Price field add karein.
+
+Product-wise pricing input available ho.
+
+Total amount automatically calculate ho.
+
+Acceptance Criteria:
+
+User quotation create karte waqt price enter kar sake.
+
+Quantity × Unit Price se line total calculate ho.
+
+Grand total automatically calculate ho.
+===>Already hua wa hi
+
+
+
+
+Task 2.2 – Duplicate Product Selection Bug
+Type: Bug Fix
+
+Current Issue: Product selection ke waqt same product duplicate show ho raha hai.
+
+Required Change:
+
+Duplicate product entries remove karein.
+
+Product selection list mein unique products display hon.
+
+Same product dobara add karne ki situation mein defined validation apply ho.
+
+Acceptance Criteria:
+
+Product dropdown mein duplicate entries na hon.
+
+Product selection aur quotation details consistent hon.
+
+
+
+Task 2.3 – Quotation Save / Submission Issue
+Type: Critical Bug Fix
+
+Current Issue: Purchase Quotation form submit/save nahi ho raha.
+
+Required Change:
+
+Form submission process debug karein.
+
+Backend/API validation check karein.
+
+Database save functionality verify karein.
+
+Error handling aur success messages implement karein.
+
+Acceptance Criteria:
+
+Quotation successfully save ho.
+
+Saved quotation database mein available ho.
+
+Duplicate submission na ho.
+
+Save ke baad quotation details retrieve ho sakein.
+
+
+
+Task 2.4 – Pricing Workflow Modification
+Type: Workflow Change
+
+Current Issue: Pricing option quotation save hone ke baad appear hota hai.
+
+Required Change:
+
+Existing post-save pricing workflow remove/modify karein.
+
+Pricing input quotation creation ke waqt available ho.
+
+Quotation save hone se pehle all pricing details complete hon.
+
+Acceptance Criteria:
+
+Pricing quotation creation form ka part ho.
+
+Saved quotation mein pricing details persist hon.
+
+Post-save pricing entry ki dependency khatam ho.
+
+
+
+Task 2.5 – Purchase Quotation PDF Modification
+Type: Report Enhancement
+
+Required Changes:
+
+PDF se Submission Guideline remove karein.
+
+PDF mein product-wise pricing details add karein.
+
+Unit Price display karein.
+
+Line Total display karein.
+
+Grand Total display karein.
+
+Acceptance Criteria:
+
+Updated PDF quotation screen ke pricing data se match kare.
+
+All pricing information correctly print/export ho.
+
+Submission Guideline PDF mein visible na ho.
+
+Task 2.6 – Remove Unit Field/Column
+Type: UI Simplification
+
+Current Issue: Unit aur Quantity fields users ke liye confusion create kar rahe hain.
+
+Required Change:
+
+Quotation screen se Unit column/field remove karein.
+
+Quantity field retain karein.
+
+PDF layout aur quotation details screen bhi verify karein.
+
+Acceptance Criteria:
+
+Unit column screen par display na ho.
+
+Quantity functionality unaffected rahe.
+
+Existing calculations properly work karein.
+
+
+
+
+
+
+
+3. Workflow & Reports
+Task 3.1 – Procurement Workflow Stuck / Blocked
+Type: Bug Fix / Workflow Stabilization
+
+Current Issue: Overall procurement workflow kuch stages par stuck ho raha hai.
+
+Required Change:
+
+Complete procurement workflow review karein.
+
+Identify karein ke kis stage par process stop ho raha hai.
+
+Backend validations, status transitions aur approval dependencies check karein.
+
+Identified issues resolve karein.
+
+Acceptance Criteria:
+
+Complete workflow end-to-end successfully execute ho.
+
+Status transitions correctly work karein.
+
+Koi stage unnecessarily block na ho.
+
+All major workflow scenarios retest hon.
+
+
+
+
+
+
+Task 3.2 – Remove Comparative Statement Feature
+Type: Feature Removal
+
+Required Change:
+
+Procurement workflow se Comparative Statement feature remove karein.
+
+Related navigation/menu options remove karein.
+
+Workflow dependencies update karein.
+
+Ensure karein ke feature removal se quotation aur approval process affect na ho.
+
+Acceptance Criteria:
+
+Comparative Statement workflow mein available na ho.
+
+Related screens/buttons accessible na hon.
+
+Remaining procurement workflow properly work kare.

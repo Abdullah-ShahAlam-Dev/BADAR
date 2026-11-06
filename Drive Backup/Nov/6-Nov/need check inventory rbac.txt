@@ -1,0 +1,13 @@
+Manage Stock In
+
+None
+Manage Stock Out
+
+All
+Approve Stock Out (HOD)
+
+None
+Issue Stock / Release (Store)
+
+
+RBAC ki ye permisosn mene banyein hi tw mere branch se push hui hungee wrna ye lead  ne kr ahi tw  khein aur bracnh se ayein hugee zaroor isko check krwaoo
