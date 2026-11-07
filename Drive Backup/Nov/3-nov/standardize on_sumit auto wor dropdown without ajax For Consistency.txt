@@ -1,0 +1,3 @@
+https://github.com/uziii-stack/pms_badar/commit/b1ad05ff8526b9ab804f70909c21d22f2e96faa6
+
+you can check in shared above commit us mein hmnee kr aye tha bascially ki bhai is mien hmnee bascialy filter button hina Ui pr wo remove kai than and onformsubmit direct laaga kr jis se filter autoo work krein dropdown ki leyee ok  jsee yajra tables nhi hi  forms mein producyt employee module ki trha  whnn hm hi blade files mein querry paraam ki taur pr use kr sktien hi 

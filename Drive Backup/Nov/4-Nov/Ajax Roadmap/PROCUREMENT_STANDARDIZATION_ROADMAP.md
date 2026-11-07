@@ -1,6 +1,6 @@
 # Procurement Module UX & Filter Standardization Roadmap
 
-**Date:** 04 November 2026  
+**Date Updated:** 07 November 2026  
 **Repository Branch:** `procurement-module`  
 **Standard Reference:** Worksuite Core UX/CSS Standard (`/account/products` & `/account/employees`)
 
@@ -13,10 +13,10 @@ Is roadmap ka maqsad poore **Procurement Module** ke filter bars, data tables, a
 ### Core Architectural Rules:
 1. **Silent AJAX Engine:**
    - Filtering aur search ke doraan koi full page reload ya URL query parameter append nahi hota.
-   - Shared AJAX engine: `@include('procurement::sections.filter_js')` (with 500ms debounce for search input).
+   - Shared AJAX engine: `@include('procurement::sections.filter_js')` with centralized **1000ms (1 second)** debounce delay.
 2. **Table Header & Styling Standard (`/account/products` standard):**
    - Pure white background table header with `#99A5B5` text color, 13px font size, 500 font weight, and hairline bottom shadow.
-   - Legacy `<thead class="bg-light">` ya `<x-table headType="thead-light">` ko bilkul khatam karke clean `<thead>` istemal karna.
+   - Legacy `<thead class="bg-light">` ya `<thead class="thead-light">` ko bilkul khatam karke clean `<thead>` istemal karna.
    - Card wrapper: `<div class="d-flex flex-column w-tables rounded mt-3 bg-white procurement-table-wrapper" id="...-table-wrapper">`.
 3. **Dropdown Menu Clipping Standard (3-Dots Kebab Fix):**
    - Har index page ke **Line 3** par `@include('procurement::sections.common_css')` mojood hoga.
@@ -25,14 +25,14 @@ Is roadmap ka maqsad poore **Procurement Module** ke filter bars, data tables, a
    - Isse jab data mojood ho to `min-height: 320px` apply hoti hai taake 3-dots action menu (`.task_view`) table card ke neeche cut na ho, aur empty hone par table compact rehti hai.
 4. **Dropdown Separation Rule (Free-Text Search vs Dropdowns):**
    - Agar kisi field ka dedicated dropdown filter mojood hai (jaise Status, Vendor, Department, Warehouse), to usay free-text search query mein repeat **nahi** kiya jata taake conflicting ya slow queries na banein.
-   - Free-text search sirf unique document numbers, notes/content, aur un-filtered relations (items, descriptions) par focus karta hai.
+   - Jahan tamam fields dropdowns se covered hon (jaise Budgets), wahan free-text search bar ko intentionally nahi lagaya jata taake clean UI rahe.
 5. **Action Menu & Empty State Standards:**
    - 3-dots kebab icon: `<i class="icon-options-vertical icons"></i>` inside `.task_view`.
    - Empty state component: `<x-cards.no-record-found-list colspan="..." />`.
 
 ---
 
-## 2. Module Progress & Status Tracker
+## 2. Module Progress & Status Tracker (100% COMPLETE)
 
 | # | Module | Status | Controller | Views / AJAX Table | Verified & Tested |
 |---|---|:---:|---|---|:---:|
@@ -42,51 +42,40 @@ Is roadmap ka maqsad poore **Procurement Module** ke filter bars, data tables, a
 | 4 | **CS (Comparative Statements)** | ✅ Completed | `ComparativeStatementController.php` | `cs/index.blade.php`, `cs/ajax/table.blade.php` | ✅ Passed |
 | 5 | **PO (Purchase Orders)** | ✅ Completed | `PurchaseOrderController.php` | `po/index.blade.php`, `po/ajax/table.blade.php` | ✅ Passed |
 | 6 | **GRN (Goods Received Notes)** | ✅ Completed | `GoodsReceivedNoteController.php` | `grn/index.blade.php`, `grn/ajax/table.blade.php` | ✅ Passed |
-| 7 | **Invoices (`procurement/invoices`)** | ⏳ **NEXT UP** | `PurchaseInvoiceController.php` | `invoices/index.blade.php` | Pending |
-| 8 | **Payments (`procurement/payments`)** | ⏳ Pending | `PaymentVoucherController.php` | `payments/index.blade.php` | Pending |
-| 9 | **Contracts (`procurement/contracts`)** | ⏳ Pending | `VendorContractController.php` | `contracts/index.blade.php` | Pending |
-| 10 | **Vendors (`account/vendors`)** | ⏳ Pending | Vendor management core | `vendors/index.blade.php`, `vendors/ajax/table.blade.php` | Pending |
+| 7 | **Invoices (`procurement/invoices`)** | ✅ Completed | `PurchaseInvoiceController.php` | `invoices/index.blade.php`, `invoices/ajax/table.blade.php` | ✅ Passed |
+| 8 | **Payments (`procurement/payments`)** | ✅ Completed | `PaymentVoucherController.php` | `payments/index.blade.php`, `payments/ajax/table.blade.php` | ✅ Passed |
+| 9 | **Contracts (`procurement/contracts`)** | ✅ Completed | `VendorContractController.php` | `contracts/index.blade.php`, `contracts/ajax/table.blade.php` | ✅ Passed |
+| 10 | **Budgets (`procurement/budgets`)** | ✅ Completed | `DepartmentBudgetController.php` | `budgets/index.blade.php`, `budgets/ajax/table.blade.php` | ✅ Passed |
+| 11 | **Vendors Master (`account/vendors`)** | 🚫 **DO NOT TOUCH** | `Modules\WorkOrder\Http\Controllers\VendorController.php` | Consolidated in **WorkOrder Module** | **Excluded by Architecture Decision** |
 
 ---
 
-## 3. Detailed Audit Matrix (Completed Modules: DR to GRN)
+## 3. Architecture Decision Note: Vendor Master (`account/vendors`)
 
-All completed modules have passed deep automated audits across 13 strict criteria:
-
-| Audit Parameter | DR | PR | RFQ | CS | PO | GRN |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`common_css` at Line 3** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **`<x-filters.filter-box>` Standard** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **`#search-text-field` Input** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **`#reset-filters` Button** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **`filter_js` Silent Engine** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **Container `.procurement-table-wrapper`** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **`@section` / `@endsection` Balanced** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **Conditional `.procurement-table-responsive`** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **Standard Table Classes (`.table-hover...`)** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **Clean `<thead>` (`#99A5B5` typography)** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **3-Dots Kebab Menu (`icon-options-vertical`)** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **Container `.task_view`** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **Empty State `<x-cards.no-record-found-list>`**| ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+> [!IMPORTANT]
+> **DO NOT TOUCH / EXCLUDED FROM PROCUREMENT SCOPE:**
+> Vendor Master management (`/account/vendors`) WorkOrder module (`Modules\WorkOrder`) ke andar consolidate hui hai.
+>
+> ### Centralized Architecture Explanation:
+> 1. **Underlying Database Table:**
+>    - Tamam vendors ek hi centralized table `vendors` mein store hote hain.
+> 2. **Model Inheritance:**
+>    - Procurement module ka vendor entity (`Modules\Procurement\Entities\ProcurementVendor`) directly WorkOrder ke `Modules\WorkOrder\Entities\Vendor` ko extend karta hai (`class ProcurementVendor extends BaseVendor`).
+> 3. **Module Inter-dependency:**
+>    - Procurement module vendor ke data ko direct read karta hai (Purchase Orders, Invoices, Contracts, RFQs wagera mein).
+>    - Agar **Procurement module ON** ho aur **WorkOrder module OFF** ho, tab bhi Procurement ke saare documents (POs, RFQs, Invoices) bilkul normal chalte hain kyunki `vendors` database table common aur shared hai.
+>    - Lekin `/account/vendors` ka controller aur full CRUD interface WorkOrder module ki routing (`Modules\WorkOrder\Routes\web.php`) ke tehat registered hai.
+>    - Isliye WorkOrder module ke files ko chheRey baghair Procurement ka poora pipeline 100% complete ho chuka hai.
 
 ---
 
-## 4. Free-Text Search Scope Per Module
-
-Adhering strictly to the **Dropdown Separation Rule**:
-
-* **DR:** `demand_number`, `purpose`, items (`item_name`). *(Department & Status in dropdowns)*
-* **PR:** `pr_number`, `demand_number`, `title`, items (`item_name`). *(Department & Status in dropdowns)*
-* **RFQ:** `rfq_number`, `demand_number`, `pr_number`, items (`item_name`). *(Status & Source in dropdowns)*
-* **CS:** `cs_number`, `rfq_number`, `pr_number`, items (`item_name`). *(Status in dropdown)*
-* **PO:** `po_number`, `rfq_number`, `cs_number`, items (`item_name`). *(Vendor & Status in dropdowns)*
-* **GRN:** `grn_number`, `po_number`, `delivery_challan_no`, `gate_pass_number`, items (`item_name`). *(Vendor & Status in dropdowns)*
-
----
-
-## 5. Recent Git Commits Log (4-Nov-2026)
+## 4. Git Commits Log (Standardization Milestone)
 
 ```text
+407add37 - feat(procurement): align Department Budgets to Worksuite filter standard, Product table styling, and silent AJAX
+e3690638 - feat(procurement): align Contracts to Worksuite filter standard, Product table styling, and silent AJAX
+b1e76ceb - feat(procurement): align Payments to Worksuite filter standard, Product table styling, and silent AJAX
+7883c9d3 - feat(procurement): align Invoices to Worksuite filter standard, Product table styling, and silent AJAX
 79f755e4 - fix(procurement): standardize conditional table-responsive syntax on PO and GRN
 5f0d6fc7 - feat(procurement): align GRN to Worksuite filter standard, Product table styling, and silent AJAX
 874adae3 - feat(procurement): align PO to Worksuite filter standard, Product table styling, and silent AJAX
@@ -100,20 +89,3 @@ b5fedc3a - perf(procurement): remove redundant department search from DR & PR fr
 fb531ca7 - feat(procurement): align purchase requisitions (PR) to Worksuite filter standard and silent AJAX
 9fef455c - feat(procurement): create shared filter_js and align DR pilot
 ```
-
----
-
-## 6. Next Steps (Next Session Plan)
-
-1. **Module 7: Purchase Invoices (`procurement/invoices`):**
-   - Controller: `PurchaseInvoiceController.php`
-   - Extract table into `invoices/ajax/table.blade.php`.
-   - Update `invoices/index.blade.php` to include standard `<x-filters.filter-box>`, silent AJAX engine, conditional `.procurement-table-responsive`, and 3-dots action kebab menu.
-   - Run verification test script and commit.
-2. **Module 8: Payments (`procurement/payments`):**
-   - `PaymentVoucherController.php` & `payments/index.blade.php`.
-3. **Module 9: Vendor Contracts (`procurement/contracts`):**
-   - `VendorContractController.php` & `contracts/index.blade.php`.
-4. **Module 10: Vendors (`account/vendors`):**
-   - Final review and full regression testing across all procurement submodules.
-
