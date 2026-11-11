@@ -1,0 +1,10 @@
+Stock in and Stock Out pages  dono pr ek common bug hi jo hmm pehlee al;ready solved kr chuklein hi procurmtnet mien 
+
+2 trha ki bugs hmnee solved krein thien procremtn mein se references lena ki whnn pr hmne kia fixed kra tha 
+First was ki image ka show na huna jo route glt ya wrnmg directory ko utah raha hi iskoo proepr check kroo and bato ki hmne ye cheez already proper Procurmtne mien kafee reasearhc k baat set krlein thien tw hein se references loun batoo kia krna chayein ?
+
+2nd  was ki  imaeg ka apna workuit laigend  option dropiy and dropzoen ye 2 systemin mein buit in thien hmnee esee ko usee kra tha yahn pr konsa lgeega ye chekc kri bataoun ?
+
+bacially in 2 page sko bhi usee time set hujana chayein bss ekh loo ki reh gyaa sett hune se
+
+kahir abhi fix nhi kroo bss batao kia krna hu kis cheez ki leye
