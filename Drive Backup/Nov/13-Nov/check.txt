@@ -1,0 +1,11 @@
+https://github.com/uziii-stack/pms_badar/commit/f422f264b466fa8f925a5baec6002e918211b79b
+
+
+MENE Gate paass ye ye chnages krdien hi commit mein bhi dkeh sktien meinnb bhi bata rahau hu , whta exactly i wanst to did ,
+
+dkeoo led ki kehnee ki according hmnee apnee palns ko skip/hold krdeya bcz uska aprroval still pending tha,  samjh gyaa tmm  so mene lead ki according dekhoo stok out pr hrr  source yani both of source ka record create hu raha tha lead ne bhi yahji khn ki ek button de dw simple ki us pr click krnee pr gatepass bn jayein samjhaa , soo abb  rkna abss ye hi abhi jo new requirment ki according na jbb mein gate pass buttonm  pr lcick krtaa huna tw woo fiorm  sahi se fiolled ya  proepr nhi hi 
+
+
+
+http://127.0.0.1:8000/account/gate-pass/39
+http://127.0.0.1:8000/account/inventory-stock-out/21
