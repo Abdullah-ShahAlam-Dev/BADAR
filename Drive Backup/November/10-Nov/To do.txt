@@ -1,0 +1,10 @@
+php -v 
+
+Home pr 8.3.33 hi 
+
+check vendor folder ye git pr upload  nhi huta
+
+bootsrap/cache
+ye folder check krna hi kia empty tha jo last push pr gaaya nhi?
+
+vendor/composer/autoload_phpunit.php
