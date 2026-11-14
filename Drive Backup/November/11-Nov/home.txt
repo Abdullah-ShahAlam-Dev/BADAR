@@ -1,0 +1,28 @@
+HeidiSQL me isay drop karke naya database banane aur file import karne ka sabse aasan tareeqa ye hai:
+
+---
+
+### Step 1: Purana Database Drop (Delete) Karein
+1. Left side panel me jo **`laravel`** likha nazar aa raha hai (blue highlighted), us par **Right-Click** karein.
+2. Menu me se **"Drop"** (ya **"Delete"**) par click karein.
+3. Confirmation popup aayega, us par **"OK"** / **"Yes"** kar dein. 
+*(Purana database khatam ho jayega)*
+
+---
+
+### Step 2: Naya Clean Database Banayein
+1. Left side par jo sabse upar **`Laragon.MySQL`** likha hai, us par **Right-Click** karein.
+2. **Create new** ➡️ **Database** par click karein.
+3. Naam likhein (e.g., **`pms_badar`** ya wapas **`laravel`** jo aap rakhna chahein).
+4. **Collation** me `utf8mb4_unicode_ci` select karke **OK** kar dein.
+
+---
+
+### Step 3: Office wali `.sql` File Import Karein
+1. Naye bane hue database par click karke usay select karein.
+2. Top menu bar me jayein:
+   👉 **File** ➡️ **Load SQL file...** (ya keyboard se `Ctrl + O` dabayein).
+3. Apni office wali backup `.sql` file select karein.
+4. HeidiSQL me wo file open ho jayegi. Ab upar **Blue Play Button (▶)** dabayein (ya keyboard par **`F9`** press karein).
+
+Poori script run ho jayegi aur saare original tables data ke sath import ho jayenge!
