@@ -1,0 +1,49 @@
+Analyzed show.blade.php:L1-16
+Analyzed show.blade.php:L1-120
+
+Aapke screenshot (`/account/gate-pass/46` - Gate Pass Out) aur iske code ([ajax/show.blade.php](file:///c:/wamp64/www/pms_badar/Modules/GatePass/Resources/views/ajax/show.blade.php)) ka **mukammal UI/UX audit** yeh raha:
+
+*(Aapki hidayat ke mutabiq **kuch bhi fix nahi kiya gaya**, sirf audit points hain):*
+
+---
+
+### UI Phati Hui Aur Non-Aligned Kyun Lag Rahi Hai? (Audit Breakdown)
+
+#### 1. Faint & Washed-out Typography (`text-lightest`)
+* Labels ke liye `text-lightest` use kiya hua hai jo screen par itna halka hai ke aankhon ko dhoondla aur phata hua lagta hai.
+* Worksuite standard (jaise Stock Out show page par hai):
+  * **Label:** `<p class="text-muted f-12 text-uppercase mb-1">`
+  * **Value:** `<h6 class="font-weight-bold text-dark mb-0">`
+  Yahan yeh hierarchy miss hone ki wajah se poora page flat aur ajeeb lag raha hai.
+
+#### 2. Ugly Ad-hoc Boxes (Transport & Document Flow Cards)
+* **Transport & Locations Box:**
+  * Screen ke beech mein ek ajeeb sa grey bordered box (`bg-light border`) daal diya hai jismein pills lage hain (`[No Vehicle Recorded]`, `[No Driver Recorded]`).
+  * Worksuite mein yeh alag dabba banane ke bajaye standard detail grid (columns) ke andar clean tareeqe se render hota hai.
+* **"Related Documents & Return Entries" Box:**
+  * Screen ka **30% hissa** ek aise box ne ghera hua hai jo sirf yeh keh raha hai: *"No child return documents (GP-RET) have been recorded for this gate pass yet."*
+  * Jab koi return document bana hi nahi, toh itna bara empty placeholder dabba screen par phaila hua bohot bura lag raha hai.
+
+#### 3. Items Table Ka Context Aur Gaudy Colors (Bara Issue)
+* **Status abhi `PENDING HOD` hai** (Pass approve bhi nahi hua, store se nikla bhi nahi), lekin table ka naam hai:
+  * `Items Tracking (Sent / Returned / Settled / Pending)`
+* Aur columns mein:
+  * `Returned Qty: 0.00` (Bright Green)
+  * `Settled Qty: 0.00` (Bright Yellow/Gold)
+  * `Pending Qty: 2` (Bright Red)
+* **Masla:** Jab cheez abhi gate se nikli hi nahi, toh Return aur Settle 0.00 red/green mein dikhana glitch lagta hai.
+* **Standard Worksuite Design:** Initial stage par table bilkul Create/Edit jaisi clean honi chahiye:
+  `Product | Quantity | Unit | Serials / Asset Tag | Returnable? | Remarks`
+  (Aur Return/Settlement tracking tab active ho jab pass actually dispatch/exit ho chuka ho).
+
+#### 4. Header Badges & Spacing
+* Top right par `Linked Stock Out #ISS-00032`, `Print Pass`, aur `PENDING HOD` badge ke darmiyan gaps aur vertical alignment standard Worksuite button toolbar jaisi aligned nahi hai.
+
+#### 5. Approval Action Box
+* Neeche HOD remarks aur buttons ek raw `bg-light-grey` dabbe mein paray hain jo Worksuite ke action panel (jaise Stock Out ke footer buttons hote hain) ke sath match nahi kar rahe.
+
+---
+
+### Nateeja:
+Stock Out ka Show page is liye classy lagta hai kyunki wo clean cards, standard uppercase muted labels, dark bold values, aur proper tables use karta hai. 
+Jabke Gate Pass Show page mein kisi ne custom grey containers, colored numbers (`0.00`), aur unnecessary boxes add kar diye the jisse UI phati hui lag rahi hai.
