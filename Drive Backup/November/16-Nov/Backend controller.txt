@@ -1,0 +1,7 @@
+
+
+        // Prevent duplicate products in the same issue request
+        $productIds = array_column($request->items, 'product_id');
+        if (count($productIds) !== count(array_unique($productIds))) {
+            return Reply::error('Duplicate products are not allowed in the same issue request. Please combine quantities into a single row.');
+        }
