@@ -1,0 +1,7 @@
+- [x] **Step 2D: GatePass Refactoring [STATUS: COMPLETED - 20-Nov-2026] *(Commit: `b09a2d910`)*:** Refactored `GatePassApprovalController@recordReturn` to delegate to `StockReturnService`.
+- [x] **Step 2D: GatePass Refactoring [STATUS: COMPLETED - 20-Nov-2026] *(Commits: `b09a2d910`, `9265b7ca6`)*:** Refactored `GatePassApprovalController@recordReturn` to delegate to `StockReturnService`.
+  - When Gate Pass is linked to an ISS (`stock_out_id` present), validates lines against `stock_out_items`, creates `GatePassReturn` (`GP-RET-XXXX`), invokes `StockReturnService::processReturn` with `source_channel = 'gate_pass'`, cross-links `GatePassItemReturn` to both `return_id` and `inventory_return_id`, and logs linked voucher in `GatePassApprovalLog`.
+  - When Gate Pass is manual (`stock_out_id` is null), preserves existing manual return fallback.
+  - Verified with 11-case automated test suite (`GatePassReturnWireTest.php` in `20-Nov` backup) with 100% assertions passing.
+  - Aligned return voucher naming and ledger references (`inventory_returns.return_number` and `inventory_transactions.reference_number`) to `GP-RET-YYYY-XXXX` when channel is `gate_pass`, while maintaining `RET-XXXX` for store returns.
+  - Verified with 12-case automated test suite (`GatePassReturnWireTest.php` in `20-Nov` backup) with 100% assertions passing.

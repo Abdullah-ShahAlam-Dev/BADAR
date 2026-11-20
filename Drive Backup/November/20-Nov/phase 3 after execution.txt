@@ -1,0 +1,69 @@
+Edited create.blade.php
+Analyzed create.blade.php:L380-438
+Edited create.blade.php
+Ran lint all modified PHP files
+Ran check git diff stats
+Ran check StockReturnService specific diff
+
+Tamam 4 additions ke sath implementation complete ho gayi hai. Aapke hukum ke mutabiq **koi commit nahi kiya gaya hai**.
+
+---
+
+### 1. Final Payload Field Names (Returns Page ke sath 100% Matched)
+
+Form se server par jane wale field names yeh hain:
+- **`stock_out_id`** (Selected Issue ID)
+- **`return_items[index][stock_out_item_id]`** (Line item ki exact DB primary key)
+- **`return_items[index][return_qty]`** (Good / Restockable quantity)
+- **`return_items[index][missing_qty]`** (Missing / Consumed / Write-off quantity)
+- **`return_items[index][damage_qty]`** (Damaged quantity)
+- **`return_items[index][condition]`** (`'good'`, `'missing'`, `'damaged'`)
+- **`return_items[index][serials][sIndex][id]`** (Serial DB ID)
+- **`return_items[index][serials][sIndex][condition]`** (Serial condition)
+
+---
+
+### 2. Service ka Dedicated Diff (Strictly Addition 1, 2, 4)
+
+`StockReturnService.php` ke baaki logic ko bilkul touch nahi kiya gaya, sirf yeh specific security additions hue hain:
+1. **`Exception` $\rightarrow$ `StockReturnException`:** Tamam domain validation errors ab dedicated `StockReturnException` throw karte hain.
+2. **Scoping Line to ISS (`stock_out_id`):** 
+   ```php
+   if (!$candidateItem || (int) $candidateItem->stock_out_id !== (int) $stockOut->id) {
+       throw new StockReturnException("Stock issue line #{$lineInput['stock_out_item_id']} does not belong to Issue voucher #{$stockOut->issue_number}.");
+   }
+   ```
+   Koi doosre ISS ki line ID bhej kar kisi aur ISS par return nahi daal sakta.
+3. **Serial Ownership & Count Validation:**
+   Serial tracked line par check hota hai ke tamam serials usi line ke hon (`stock_out_item_id`), unka status `'issued'` ho, aur unka count return quantity se match kare.
+4. **Database-enforced Warehouse:** Client ke warehouse ID par bharosa nahi kiya gaya, database se `$stockOutItem->warehouse_id` enforce kiya gaya hai.
+
+---
+
+### 3. Git Diff Stat
+
+```text
+git status --short:
+ M Modules/Inventory/Http/Controllers/InventoryStockInController.php
+ M Modules/Inventory/Resources/views/stock-in/create.blade.php
+ M Modules/Inventory/Services/StockReturnService.php
+?? Modules/Inventory/Exceptions/
+```
+
+#### `git diff --stat`:
+```text
+ Modules/Inventory/Http/Controllers/InventoryStockInController.php |  91 +++++-
+ Modules/Inventory/Resources/views/stock-in/create.blade.php      | 352 ++++++++++++++++-----
+ Modules/Inventory/Services/StockReturnService.php                |  59 +++-
+ 3 files changed, 403 insertions(+), 99 deletions(-)
+```
+
+#### `git diff -w --stat` (Ignoring whitespace):
+```text
+ Modules/Inventory/Http/Controllers/InventoryStockInController.php |  89 +++++++++-
+ Modules/Inventory/Resources/views/stock-in/create.blade.php      | 194 ++++++++++++++++++++-
+ Modules/Inventory/Services/StockReturnService.php                |  59 +++++--
+ 3 files changed, 323 insertions(+), 19 deletions(-)
+```
+
+PHP syntax check (`php -l`) tamam files par 100% pass hai. Koi commit nahi hua hai, aap review kar lein.

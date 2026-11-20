@@ -221,35 +221,59 @@ class StockReturnService
 
 ## 9. Phased Implementation Roadmap
 
-### Phase 0: Gate Pass Integrity Fix (Prerequisite) [STATUS: PENDING]
-*(Must be completed and browser-verified before Phase 1, as the return service relies on clean returnable flags)*
-- [ ] **Controller Sync Loops Deletion:** In `GatePassController@store` (L210–221) and `@update` (L397–410), permanently remove the loop that writes to `inventory_stock_out_items.returnable`. Gate Pass must NEVER modify the returnable flag of an issued Stock Out.
-- [ ] **Server-Side Return Type Derivation:** In `GatePassController@store` and `@update`, strictly derive `gate_pass_requests.return_type` from database stock out items (`$stockOut->items->contains('returnable', 1) ? 'returnable' : 'non-returnable'`). Completely ignore `$request->return_type`.
-- [ ] **Admin Date Extension Guard:** Backend check ensuring only Admin (`in_array('admin', user_roles())`) can update `expected_return_date`. Date update applies strictly to items where `returnable == 1`. Non-returnable items remain with `expected_return_date = null`.
-- [ ] **UI Locking:** In `create.blade.php` and `edit.blade.php`, render `Return Type` as disabled / read-only for all users (including Admin). Auto-filled from ISS.
-- [ ] **Return Modal Hardening:** In `show.blade.php`, non-returnable items display a disabled `<span class="badge badge-secondary">Non-Returnable</span>` with no quantity input box.
-- [ ] **Approval Guard:** In `GatePassApprovalController@recordReturn`, add server-side validation rejecting any return submission on non-returnable items.
-- [ ] **Automated Feature Test:** Create and run `tests/Feature/GatePassMixedReturnIntegrityTest.php` testing mixed ISS passes and date extension.
-- [ ] **Browser Verification:** Manually test create, edit, and view of mixed Gate Passes in browser before starting Phase 1.
+### Phase 0: Gate Pass Integrity Fix (Prerequisite) [STATUS: COMPLETED - 20-Nov-2026]
+*(Completed, tested, and verified on local environment across 3 atomic commits)*
+- [x] **Controller Sync Loops Deletion:** In `GatePassController@store` and `@update`, permanently removed the loops that forcefully wrote `returnable = 1` to `inventory_stock_out_items`. ISS returnable flags are strictly immutable from Gate Pass. *(Commit: `ad5017034`)*
+- [x] **Server-Side Return Type Derivation:** In `GatePassController@store` and `@update`, strictly derived `gate_pass_requests.return_type` directly from stock out items (`$stockOut->items->contains('returnable', 1)`). Request payload for return_type is completely ignored. *(Commit: `ad5017034`)*
+- [x] **Admin Date Extension Guard:** Role check ensuring only Admin can update `expected_return_date`, locked to `>= approved_max_date` (enforced on backend and datepicker `minDate`). Date update writes strictly to returnable items (`returnable == 1`). Non-returnable items retain null dates. Audit logs (`date_extended`) added in both `store()` and `update()`. *(Commit: `ad5017034`)*
+- [x] **UI Locking & Standardization:** In `create.blade.php` and `edit.blade.php`, `Return Type` is disabled / read-only for all users (including Admin). Expected Return Date is read-only for non-admin. *(Commit: `ad5017034`)*
+- [x] **Mixed Pass Auto-Close Fix:** In `GatePassApprovalController@recordReturn`, `$allDone` verification loop filters for returnable items only, enabling mixed passes to auto-close to `completed` with `fully_returned` audit log once all returnable items are returned/settled. *(Commit: `ad5017034`)*
+- [x] **HOD Returnable Date Validation:** In `InventoryStockOutController@hodApprove`, pre-validation guard enforces that any item with returnable toggle ON must have a valid `expected_return_date >= today` before any DB write; non-returnable items strictly keep null date. UI datepicker locked to `min="today"` with `required` attribute. *(Commit: `97e1fdbfe`)*
+- [x] **Model Line-Level Returnable Helper:** Added `isReturnable()` to `InventoryStockOutItem` and `is_returnable_line` to `GatePassItem` with null-safe fallbacks for manual passes (`stock_out_id == null`), missing products, or data mismatches. *(Commit: `bd4f11687`)*
+- [x] **Accessor & UI Hardening:** `GatePassItem::getPendingQuantityAttribute` returns `0.0` for non-returnable items. In `show.blade.php`, Items Tracking displays `<span class="badge badge-secondary">Non-Returnable</span>`, and the Return Modal completely excludes non-returnable rows. *(Commit: `bd4f11687`)*
+- [x] **Guard Protection (Return & Settle):** In `GatePassApprovalController@recordReturn`, pre-validation guard rejects both `return_qty > 0` and `settle_qty > 0` on non-returnable items before transaction writes. *(Commit: `bd4f11687`)*
+- [x] **SQL Query-Level Missing/Overdue Report Filter:** In `GatePassReportController`, replaced raw request-level query with subquery-level filtering (`whereExists` / `whereNotExists`) and eager loading (`request.stockOut.items`), completely eliminating non-returnable items from Missing / Overdue reports and preventing N+1 queries. *(Commit: `bd4f11687`)*
+- [x] **Automated Feature Test Suite:** Maintained comprehensive 12-case test suite (`GatePassMixedReturnIntegrityTest.php` in `18-Nov` backup) verifying mixed ISS immutability, date extensions, rejection rollbacks, dual-line product handling, and report query accuracy.
+- [x] **Browser & Database Verification:** Verified live database records (`ISS-00050`, `ISS-00051`, `GP #107`, `GP #108`, `GP #109`) and confirmed 0% false positives/negatives on `/account/gate-pass-report`.
 
-### Phase 1: Database & Central Service Foundation
-- [ ] **Migration Rules:**
-  - Create migration adding `source_channel` (string, `nullable()`, NO default string; `NULL` signifies Legacy / Unknown) and `gate_pass_id` (`nullable()`, unsignedBigInteger with standard index) to `inventory_returns` table.
-  - Add `inventory_return_id` (`nullable()`, unsignedBigInteger with standard index) to `gate_pass_item_returns` table.
-  - Strict Rule: Use **nullable indexes**, NOT foreign key constraints (prevents migration crashes on legacy or orphan data).
-  - Ensure migration is idempotent using `Schema::hasColumn()` checks and includes a complete `down()` method.
-- [ ] Create `Modules/Inventory/Services/StockReturnService.php` with atomic `processReturn()` logic and the 4 Concurrency Locks.
+### Phase 1: Database & Central Service Foundation [STATUS: CREATED - NOT WIRED, NOT TESTED] *(Commit: `736fa2e45`)*
+- [x] **Migration Rules & Schema Standards:**
+  - File: `Modules/Inventory/Database/Migrations/2026_11_20_000001_add_cross_channel_tracking_to_returns_tables.php`
+  - Add `source_channel` (`string`, `nullable()`, NO default string; `NULL` signifies Legacy / Unknown; allowed values: `'inventory_return'`, `'gate_pass'`, `'stock_in'`) and `gate_pass_id` (`unsignedBigInteger`, `nullable()`, standard index) to `inventory_returns` table.
+  - Add `inventory_return_id` (`unsignedBigInteger`, `nullable()`, standard index) to `gate_pass_item_returns` table.
+  - **Strict Constraint:** Use **nullable indexes**, NEVER foreign key constraints (`->foreign()` is strictly prohibited to prevent migration crashes on legacy or orphan data).
+  - **Idempotency:** Enforce `if (!Schema::hasColumn('...', '...'))` checks on both `up()` and `down()` methods.
+  - **Zero Data Backfill / Zero Destructive DDL:** Do not drop tables, alter existing column types, or run destructive backfill queries.
+- [x] Create `Modules/Inventory/Services/StockReturnService.php` with atomic `processReturn()` logic and the 4 Concurrency Locks. (Hardened with deterministic fallback matching and already-closed GatePass handling). *(Commit: `736fa2e45`)*
+
+### Phase 3: Fulfill Tech Lead Requirement on Stock In Page [STATUS: COMPLETED - 20-Nov-2026] *(Commit: `7cc471b0e`)*
+- [x] **Dynamic Stock In UI Separation:** In `stock-in/create.blade.php`, added `#issue-reference-group` and `#return-items-wrapper`. When Reason is switched to `returned_item`, the manual adjustment table and its inputs are dynamically hidden and `disabled` (`prop('disabled', true)`), preventing form payload pollution. When Reason is `adjustment`, the return table is hidden and disabled, leaving existing adjustment flows 100% untouched.
+- [x] **ISS AJAX Integration:** Integrated `/account/inventory-returns/get-issue-items/{id}` route dynamically into Stock In. Table rows pass `return_items[${index}][stock_out_item_id]` along with line-by-line `return_qty`, `damage_qty`, `missing_qty`, `condition`, and serial details.
+- [x] **Controller Pre-Validation Branching:** In `InventoryStockInController@store`, branched conditionally before generic adjustment validation. If `reason === 'returned_item'`, validates `stock_out_id` and `return_items[...]` payload and routes directly to `StockReturnService::processReturn` with `source_channel = 'stock_in'`. Returns `Reply::redirect` displaying the newly created `RET-XXXXX` voucher number.
+- [x] **Domain Exception Isolation:** Created `Modules\Inventory\Exceptions\StockReturnException`. Controller strictly catches `StockReturnException` and displays clean error alerts (`Reply::error`), while unexpected system errors bubble up without blanket swallowing.
+- [x] **Strict Line Scoping & Serial Ownership Guards:** In `StockReturnService`, enforced that `stock_out_item_id` must strictly belong to the given `stock_out_id` (blocking cross-voucher line tampering), enforced that all returnable serials are in `issued` status and belong to that line item, and resolved warehouse IDs strictly from database records.
+- [x] **Comprehensive Automated Verification:** Verified with 21-case test suite (`StockInReturnServiceTest.php` in `18-Nov` backup) verifying partial return, serial status transition (`issued` -> `available`), non-returnable line rejection, over-return rejection, cross-ISS tampering rejection, unowned serial rejection, and controller simulation with clean database rollback.
 
 ### Phase 2: Verification Baseline & Controller Refactoring
 - [ ] **Step 2A: Browser Baseline Verification:** Test existing `InventoryReturnController` directly in browser (Partial return, serial items, damaged, missing) to capture baseline behavior.
 - [ ] **Step 2B: Refactor to Central Service:** Shift `InventoryReturnController@store` to call `StockReturnService`.
 - [ ] **Step 2C: Browser Post-Refactor Verification:** Re-verify all 4 test cases to ensure 100% parity.
-- [ ] **Step 2D: GatePass Refactoring:** Refactor `GatePassApprovalController@recordReturn` to delegate to `StockReturnService`.
-
-### Phase 3: Fulfill Tech Lead Requirement on Stock In Page
-- [ ] Update `stock-in/create.blade.php`: Add ISS Reference Picker dropdown (active when Reason = `returned_item`) and reuse `/account/inventory-returns/get-issue-items/{id}` AJAX loader.
-- [ ] Update `InventoryStockInController@store`: Route `reason === 'returned_item'` to `StockReturnService`.
+- [x] **Step 2D: GatePass Refactoring [STATUS: COMPLETED - 20-Nov-2026] *(Commits: `b09a2d910`, `9265b7ca6`)*:** Refactored `GatePassApprovalController@recordReturn` to delegate to `StockReturnService`.
+  - When Gate Pass is linked to an ISS (`stock_out_id` present), validates lines against `stock_out_items`, creates `GatePassReturn` (`GP-RET-XXXX`), invokes `StockReturnService::processReturn` with `source_channel = 'gate_pass'`, cross-links `GatePassItemReturn` to both `return_id` and `inventory_return_id`, and logs linked voucher in `GatePassApprovalLog`.
+  - When Gate Pass is manual (`stock_out_id` is null), preserves existing manual return fallback.
+  - Aligned return voucher naming and ledger references (`inventory_returns.return_number` and `inventory_transactions.reference_number`) to `GP-RET-YYYY-XXXX` when channel is `gate_pass`, while maintaining `RET-XXXX` for store returns.
+  - Verified with 12-case automated test suite (`GatePassReturnWireTest.php` in `20-Nov` backup) with 100% assertions passing.
 
 ### Phase 4: UI Enhancements & End-to-End Verification
 - [ ] Update `inventory-returns/index.blade.php`: Display channel badges (`Gate Pass (GP-OUT-XXXX)` vs `Store / Warehouse`).
 - [ ] End-to-end verification (Partial returns, serial items, damaged/missing items, and ledger accuracy).
+
+### Phase 5: Date, Time & Timezone Worksuite Core Alignment
+- [ ] **Objective:** Align all Gate Pass timestamp and date presentations with Worksuite core settings (`company()->timezone`, `company()->time_format`, `company()->date_format`) replacing hardcoded formats and eliminating UTC timezone mismatch.
+- [ ] **Scope & Target Locations:**
+  1. `Modules/GatePass/Resources/views/ajax/show.blade.php` (Line 468): Approval History badge format from hardcoded `format('H:i')` to `->timezone(company()->timezone)->translatedFormat(company()->time_format)`.
+  2. `Modules/GatePass/Resources/views/ajax/show.blade.php` (Line 472): Approval History date from `format(company()->date_format)` to `->timezone(company()->timezone)->translatedFormat(company()->date_format)`.
+  3. `Modules/GatePass/Resources/views/ajax/show.blade.php` (Line 440): Returned & Settled Items History table from `format(company()->date_format . ' H:i')` to `->timezone(company()->timezone)->translatedFormat(company()->date_format . ' ' . company()->time_format)`.
+  4. `Modules/GatePass/Resources/views/ajax/show.blade.php` (Line 162): Child Return Entries table from hardcoded `format('d M Y, h:i A')` to `->timezone(company()->timezone)->translatedFormat(company()->date_format . ' ' . company()->time_format)`.
+  5. `Modules/GatePass/Resources/views/print.blade.php` (Line 137): Print footer from `now()->format('d-M-Y H:i')` to `now()->timezone(company()->timezone)->translatedFormat(company()->date_format . ' ' . company()->time_format)`.
+

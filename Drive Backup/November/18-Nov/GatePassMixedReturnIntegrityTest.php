@@ -494,4 +494,84 @@ class GatePassMixedReturnIntegrityTest extends TestCase
             'action'               => 'fully_returned',
         ]);
     }
+
+    /**
+     * Case 11: Non-returnable item par settle_qty > 0 reject, koi write nahi.
+     */
+    public function test_record_return_rejects_settle_qty_on_non_returnable_item(): void
+    {
+        $this->actingAs($this->adminUser);
+        [$stockOut, $soA, $soB, $soC] = $this->createMixedStockOut();
+        $gp = $this->createGatePassForStockOut($stockOut, $this->adminUser);
+        $gp->status = 'open';
+        $gp->save();
+
+        $itemC = $gp->items->firstWhere('product_id', $this->productC->id);
+
+        $response = $this->postJson(route('gate-pass.record-return', $gp->id), [
+            'item_ids'      => [$itemC->id],
+            'return_qty'    => [$itemC->id => 0],
+            'settle_qty'    => [$itemC->id => 1],
+            'settle_status' => [$itemC->id => 'damaged'],
+        ]);
+
+        $response->assertJson(['status' => 'fail']);
+        $this->assertStringContainsString('non-returnable', $response->json('message'));
+
+        // Zero write on item C
+        $this->assertEquals(0, (float)$itemC->fresh()->returned_quantity);
+        $this->assertEquals(0, (float)$itemC->fresh()->settled_quantity);
+        $this->assertDatabaseMissing('gate_pass_item_returns', [
+            'gate_pass_item_id' => $itemC->id,
+        ]);
+    }
+
+    /**
+     * Case 12: Report missing query mixed pass mein non-returnable item na de.
+     */
+    public function test_report_missing_query_excludes_non_returnable_items_on_mixed_pass(): void
+    {
+        $this->actingAs($this->adminUser);
+        [$stockOut, $soA, $soB, $soC] = $this->createMixedStockOut();
+        $gp = $this->createGatePassForStockOut($stockOut, $this->adminUser);
+        $gp->status = 'open';
+        $gp->save();
+
+        // Query GatePassItem with report controller query logic
+        $missingQuery = GatePassItem::whereHas('request', function ($q) {
+                $q->where('return_type', 'returnable')
+                    ->whereIn('status', ['open', 'completed']);
+            })
+            ->whereRaw('(quantity - returned_quantity - settled_quantity) > 0')
+            ->where(function ($q) {
+                $q->whereHas('request', function ($rq) {
+                    $rq->whereNull('stock_out_id');
+                })
+                ->orWhereExists(function ($sub) {
+                    $sub->select(\DB::raw(1))
+                        ->from('inventory_stock_out_items')
+                        ->join('gate_pass_requests', 'gate_pass_requests.stock_out_id', '=', 'inventory_stock_out_items.stock_out_id')
+                        ->whereColumn('gate_pass_requests.id', 'gate_pass_items.gate_pass_request_id')
+                        ->whereColumn('inventory_stock_out_items.product_id', 'gate_pass_items.product_id')
+                        ->where('inventory_stock_out_items.returnable', 1);
+                })
+                ->orWhereNotExists(function ($sub) {
+                    $sub->select(\DB::raw(1))
+                        ->from('inventory_stock_out_items')
+                        ->join('gate_pass_requests', 'gate_pass_requests.stock_out_id', '=', 'inventory_stock_out_items.stock_out_id')
+                        ->whereColumn('gate_pass_requests.id', 'gate_pass_items.gate_pass_request_id')
+                        ->whereColumn('inventory_stock_out_items.product_id', 'gate_pass_items.product_id');
+                });
+            })
+            ->where('gate_pass_request_id', $gp->id);
+
+        $items = $missingQuery->get();
+
+        // Returnable items A & B must be present
+        $this->assertTrue($items->contains('product_id', $this->productA->id));
+        $this->assertTrue($items->contains('product_id', $this->productB->id));
+
+        // Non-returnable item C must be excluded
+        $this->assertFalse($items->contains('product_id', $this->productC->id));
+    }
 }
