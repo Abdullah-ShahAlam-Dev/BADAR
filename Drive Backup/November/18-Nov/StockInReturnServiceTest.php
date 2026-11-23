@@ -1,12 +1,14 @@
 <?php
 
-require 'c:/wamp64\www\pms_badar/vendor/autoload.php';
-$app = require_once 'c:/wamp64\www\pms_badar/bootstrap/app.php';
+require 'c:/laragon/www/New folder/pms_badar/vendor/autoload.php';
+$app = require_once 'c:/laragon/www/New folder/pms_badar/bootstrap/app.php';
 $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
 $kernel->bootstrap();
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
+use Modules\Inventory\Entities\InventoryWarehouse;
+use App\Models\Product;
 use Modules\Inventory\Entities\InventoryStockOut;
 use Modules\Inventory\Entities\InventoryStockOutItem;
 use Modules\Inventory\Entities\InventoryReturn;
@@ -38,15 +40,69 @@ DB::beginTransaction();
 
 try {
     // -------------------------------------------------------------
-    // SETUP: Use ISS-00058 (ID 94)
+    // SETUP: Self-sufficient Test ISS & Lines
     // -------------------------------------------------------------
-    $iss = InventoryStockOut::with('items')->findOrFail(94);
-    $returnableLine = $iss->items->firstWhere('id', 143); // Keyboard, returnable=1, qty=5, ret=0
-    $nonReturnableLine = $iss->items->firstWhere('id', 144); // Printer, returnable=0
-
-    // Set auth user context
     $adminUser = \App\Models\User::first();
     auth()->login($adminUser);
+    $companyId = $adminUser->company_id ?? 1;
+
+    $warehouse = InventoryWarehouse::firstOrCreate(
+        ['company_id' => $companyId],
+        ['name' => 'StockIn Test WH ' . uniqid(), 'status' => 'active']
+    );
+
+    $prod1 = Product::create([
+        'company_id' => $companyId,
+        'name' => 'StockIn Returnable Keyboard ' . uniqid(),
+        'status' => 'active',
+    ]);
+
+    $prod2 = Product::create([
+        'company_id' => $companyId,
+        'name' => 'StockIn NonRet Printer ' . uniqid(),
+        'status' => 'active',
+    ]);
+
+    InventoryProductWarehouse::create([
+        'company_id' => $companyId,
+        'product_id' => $prod1->id,
+        'warehouse_id' => $warehouse->id,
+        'current_stock' => 10.0,
+        'available_stock' => 10.0,
+    ]);
+
+    $iss = InventoryStockOut::create([
+        'company_id' => $companyId,
+        'issue_number' => 'ISS-STKIN-' . uniqid(),
+        'employee_id' => $adminUser->id,
+        'status' => 'issued',
+    ]);
+
+    $returnableLine = InventoryStockOutItem::create([
+        'stock_out_id' => $iss->id,
+        'product_id' => $prod1->id,
+        'warehouse_id' => $warehouse->id,
+        'quantity' => 10,
+        'returned_quantity' => 0,
+        'missing_qty' => 0,
+        'damage_qty' => 0,
+        'returnable' => 1,
+        'status' => 'issued',
+    ]);
+
+    $nonReturnableLine = InventoryStockOutItem::create([
+        'stock_out_id' => $iss->id,
+        'product_id' => $prod2->id,
+        'warehouse_id' => $warehouse->id,
+        'quantity' => 5,
+        'returned_quantity' => 0,
+        'missing_qty' => 0,
+        'damage_qty' => 0,
+        'returnable' => 0,
+        'status' => 'issued',
+    ]);
+
+    $iss->load('items');
 
     // Initial stock in warehouse
     $initialWhStock = InventoryProductWarehouse::where('product_id', $returnableLine->product_id)

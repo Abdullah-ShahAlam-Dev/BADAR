@@ -1,0 +1,797 @@
+@extends('layouts.app')
+
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('vendor/css/dropzone.min.css') }}">
+@endpush
+
+@section('content')
+    <div class="content-wrapper">
+        <div class="d-flex align-items-center justify-content-between mb-4 mt-2">
+            <div>
+                <h4 class="font-weight-bold text-dark mb-1">Create Purchase Requisition</h4>
+                <p class="text-muted f-13 mb-0">Fill in details and add multi-item line requests for approval.</p>
+            </div>
+            <div>
+                <a href="{{ route('procurement.pr.index') }}" class="btn btn-outline-secondary btn-sm rounded">
+                    <i class="bi bi-arrow-left mr-1"></i>Back to Requisitions
+                </a>
+            </div>
+        </div>
+
+        <form id="createPrForm" action="{{ route('procurement.pr.store') }}" method="POST" enctype="multipart/form-data">
+            @csrf
+            <input type="hidden" name="action" id="formAction" value="submit">
+
+            @if(isset($dr) && $dr)
+                <div class="alert alert-info border-0 shadow-sm d-flex align-items-center justify-content-between mb-4 rounded-lg">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-link-45deg f-22 mr-3 text-info"></i>
+                        <div>
+                            <strong class="f-14">Creating Purchase Requisition from Demand Request: {{ $dr->dr_number }}</strong>
+                            <p class="mb-0 text-muted f-12">
+                                Warehouse: <strong>{{ $dr->warehouse->name ?? '—' }}</strong> |
+                                Segment: <strong>{{ $dr->segment->name ?? '—' }}</strong> |
+                                Department: <strong>{{ $dr->department->team_name ?? '—' }}</strong>.
+                                Quantities have been pre-filled with remaining uncovered amounts.
+                            </p>
+                        </div>
+                    </div>
+                    <a href="{{ route('procurement.dr.show', $dr->id) }}" class="btn btn-outline-info btn-sm rounded" target="_blank">
+                        <i class="bi bi-eye mr-1"></i>View DR
+                    </a>
+                </div>
+                <input type="hidden" name="dr_id" value="{{ $dr->id }}">
+                <input type="hidden" name="warehouse_id" value="{{ $dr->warehouse_id }}">
+                <input type="hidden" name="segment_id" value="{{ $dr->segment_id }}">
+            @else
+                <div class="card border-0 shadow-sm rounded-lg mb-4">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h6 class="font-weight-bold mb-0 text-dark">
+                            <i class="bi bi-file-earmark-check text-primary mr-1"></i>Select Approved Demand Request (DR) <span class="text-danger">*</span>
+                        </h6>
+                    </div>
+                    <div class="card-body p-4 bg-light">
+                        @if(isset($eligibleDrs) && count($eligibleDrs) > 0)
+                            <div class="form-group mb-0">
+                                <label class="f-14 text-dark-grey font-weight-bold mb-2">
+                                    Approved Demand Request
+                                </label>
+                                <select name="dr_id_picker" id="dr_id_selector" class="form-control height-35 f-14 select-picker" data-live-search="true" data-size="8" data-display="static" data-dropup-auto="false" required onchange="if(this.value){ window.location.href='{{ route('procurement.pr.create') }}?dr_id=' + this.value; }">
+                                    <option value="">-- Choose Approved DR to Generate PR --</option>
+                                    @foreach($eligibleDrs as $itemDr)
+                                        <option value="{{ $itemDr->id }}">
+                                            {{ $itemDr->dr_number }} &bull; {{ $itemDr->department->team_name ?? 'Dept' }} (Warehouse: {{ $itemDr->warehouse->name ?? '—' }}) &bull; {{ $itemDr->items->count() }} item(s)
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <small class="text-muted d-block mt-2 f-12">
+                                    <i class="bi bi-info-circle mr-1"></i>Selecting an approved Demand Request will automatically lock the department, warehouse, and pre-populate the items requiring procurement.
+                                </small>
+                            </div>
+                        @else
+                            <div class="alert alert-warning mb-0 f-13">
+                                <i class="bi bi-exclamation-triangle-fill mr-1"></i>
+                                <strong>No Eligible Demand Requests Found.</strong> A Purchase Requisition requires an approved Demand Request (DR) with uncovered purchasable items. Please review Demand Requests from the <a href="{{ route('procurement.dr.index') }}" class="font-weight-bold text-dark text-underline">Demand Requests</a> screen.
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            @endif
+
+            <!-- Top Details Card -->
+            <div class="card border-0 shadow-sm rounded-lg mb-4">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h6 class="font-weight-bold mb-0 text-dark">General Information</h6>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label class="f-14 text-dark-grey font-weight-bold mb-1">PR Number <span
+                                    class="text-danger">*</span></label>
+                            <input type="text" name="pr_number"
+                                class="form-control height-35 f-14 bg-light font-weight-bold" value="{{ $prNumber }}"
+                                readonly>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="f-14 text-dark-grey font-weight-bold mb-1">Request Date <span
+                                    class="text-danger">*</span></label>
+                            <input type="date" name="request_date" class="form-control height-35 f-14"
+                                value="{{ now(company()->timezone)->format('Y-m-d') }}" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="f-14 text-dark-grey font-weight-bold mb-1">Required By Date</label>
+                            <input type="date" name="required_date" class="form-control height-35 f-14"
+                                value="{{ now(company()->timezone)->addDays(7)->format('Y-m-d') }}">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="f-14 text-dark-grey font-weight-bold mb-1">Priority <span
+                                    class="text-danger">*</span></label>
+                            <select name="priority" class="form-control height-35 f-14 select-picker" data-size="8"
+                                required>
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                                <option value="urgent">Urgent</option>
+                            </select>
+                        </div>
+
+                        @php
+                            $canViewBudget = in_array('admin', user_roles()) || user()->permission('manage_department_budgets') == 'all' || user()->permission('allocate_department_budget') == 'all';
+                        @endphp
+
+                        <div class="{{ $canViewBudget ? 'col-md-6' : 'col-md-12' }} mb-3">
+                            <label class="f-14 text-dark-grey font-weight-bold mb-1">Department <span class="text-danger">*</span></label>
+                            @if(isset($dr) && $dr)
+                                <input type="hidden" name="department_id" id="department_id" value="{{ $dr->department_id }}">
+                                <input type="text" class="form-control height-35 f-14 bg-light font-weight-bold" value="{{ $dr->department->team_name ?? 'Department' }}" readonly>
+                            @else
+                                <input type="text" class="form-control height-35 f-14 bg-light text-muted" value="Locked to selected Demand Request" readonly>
+                            @endif
+                        </div>
+
+                        @if($canViewBudget)
+                            <div class="col-md-6 mb-3">
+                                <label class="f-14 text-dark-grey font-weight-bold mb-1">Department Budget Status</label>
+                                <div id="budgetInfoBox"
+                                    class="border rounded bg-light d-flex align-items-center justify-content-between px-3 height-35">
+                                    <span id="budgetText" class="f-13 font-weight-bold text-dark">Select a department to view
+                                        remaining budget</span>
+                                    <span id="budgetBadge" class="badge badge-secondary py-1 px-2 f-12">N/A</span>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+
+
+            <!-- Line Items Card -->
+            <div class="card border-0 shadow-sm rounded-lg mb-4">
+                <div class="card-header bg-white border-bottom py-3 d-flex align-items-center justify-content-between">
+                    <h6 class="font-weight-bold mb-0 text-dark">Requisition Line Items</h6>
+                    @if(isset($dr) && $dr)
+                        <span class="badge badge-light-primary f-12 py-1 px-2">
+                            <i class="bi bi-info-circle mr-1"></i>Pre-filled from DR #{{ $dr->dr_number }} uncovered items
+                        </span>
+                    @endif
+                </div>
+                <div class="card-body p-3">
+                    @if(isset($dr) && $dr && isset($prefillItems) && $prefillItems->isNotEmpty())
+                        <!-- Desktop Column Headers -->
+                        <div
+                            class="d-none d-md-flex row font-weight-bold f-13 text-dark bg-light rounded py-2 px-2 mb-2 mx-0 border">
+                            <div class="col-md-6 px-1">Product / Item Name <span class="text-danger">*</span></div>
+                            <div class="col-md-3 px-1">Item Remarks</div>
+                            <div class="col-md-1 px-1">Qty <span class="text-danger">*</span></div>
+                            <div class="col-md-1 px-1">Unit</div>
+                            <div class="col-md-1 px-1 text-right">Est. Total</div>
+                        </div>
+
+                        <!-- Line Items List -->
+                        <div id="itemsTableBody">
+                            @foreach($prefillItems as $index => $pItem)
+                                @php
+                                    $unitPrice = (float) ($pItem->product->price ?? 0);
+                                    $purchasableQty = (int) $pItem->purchasable_quantity;
+                                    $estTotal = $purchasableQty * $unitPrice;
+                                @endphp
+                                <div class="item-row bg-white rounded border p-2 mb-2" data-index="{{ $index }}">
+                                    <div class="row align-items-center mx-0">
+                                        <div class="col-md-6 px-1 mb-2 mb-md-0">
+                                            <label class="d-md-none f-12 text-dark-grey font-weight-bold mb-1">Product <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control height-35 f-13 bg-light font-weight-500" value="{{ $pItem->item_name }} @if($pItem->product && $pItem->product->price) ({{ currency_format($pItem->product->price) }}) @endif" readonly>
+                                            <input type="hidden" name="items[{{ $index }}][dr_item_id]" value="{{ $pItem->id }}">
+                                            <input type="hidden" name="items[{{ $index }}][product_id]" class="product-id-input" value="{{ $pItem->product_id }}">
+                                            <input type="hidden" name="items[{{ $index }}][item_name]" class="item-name-input" value="{{ $pItem->item_name }}">
+                                        </div>
+                                        <div class="col-md-3 px-1 mb-2 mb-md-0">
+                                            <label class="d-md-none f-12 text-dark-grey font-weight-bold mb-1">Item Remarks</label>
+                                            <textarea name="items[{{ $index }}][item_description]" class="form-control f-13" rows="2" placeholder="Item remarks / notes">{{ $pItem->remarks }}</textarea>
+                                        </div>
+                                        <div class="col-md-1 px-1 mb-2 mb-md-0">
+                                            <label class="d-md-none f-12 text-dark-grey font-weight-bold mb-1">Qty <span class="text-danger">*</span></label>
+                                            <input type="text" inputmode="numeric" data-int-only data-max="{{ $purchasableQty }}" name="items[{{ $index }}][quantity]"
+                                                class="form-control height-35 f-13 qty-input text-right" value="{{ $purchasableQty }}" required>
+                                            <small class="text-muted d-block text-right f-11">Max: <strong>{{ number_format($purchasableQty) }}</strong></small>
+                                        </div>
+                                        <div class="col-md-1 px-1 mb-2 mb-md-0">
+                                            <label class="d-md-none f-12 text-dark-grey font-weight-bold mb-1">Unit</label>
+                                            <input type="text" name="items[{{ $index }}][unit]" class="form-control height-35 f-13 unit-input"
+                                                value="{{ $pItem->product->unit->unit_type ?? 'Pcs' }}" placeholder="Pcs, Kg, Box">
+                                            <input type="hidden" name="items[{{ $index }}][estimated_unit_price]" class="unit-price-input" value="{{ number_format($unitPrice, 2, '.', '') }}">
+                                        </div>
+                                        <div class="col-md-1 px-1 mb-2 mb-md-0">
+                                            <label class="d-md-none f-12 text-dark-grey font-weight-bold mb-1">Est. Total</label>
+                                            <div class="d-flex align-items-center">
+                                                <input type="text"
+                                                    class="form-control height-35 f-13 row-total-input text-right font-weight-bold bg-light flex-grow-1"
+                                                    value="{{ number_format($estTotal, 2, '.', '') }}" readonly>
+                                                <button type="button" class="btn btn-sm text-danger remove-row-btn p-0 ml-1"
+                                                    title="Remove item">
+                                                    <i class="bi bi-trash f-16"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="alert alert-light border text-center py-4 mb-0">
+                            <i class="bi bi-arrow-up-circle text-primary f-24 d-block mb-2"></i>
+                            <span class="f-14 font-weight-bold text-dark">Please select an Approved Demand Request (DR) above.</span>
+                            <p class="text-muted f-12 mb-0">Requisition items and quantities will be automatically populated from the selected Demand Request.</p>
+                        </div>
+                    @endif
+
+                    <!-- Grand Total Summary -->
+                    <div class="d-flex justify-content-end align-items-center bg-light rounded p-3 mt-3 border">
+                        <span class="f-14 text-dark-grey font-weight-bold mr-3">Estimated Total Amount:</span>
+                        <span class="f-16 font-weight-bold text-dark" id="grandTotalDisplay">0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <style>
+                /* 1. Dropdown button ke 100% width ke barabar rahe */
+                .item-row .bootstrap-select .dropdown-menu {
+                    max-width: 100% !important;
+                    width: 100% !important;
+                }
+
+                /* 2. 24px default padding ko compact karke 10px karna */
+                .item-row .bootstrap-select .dropdown-menu li a.dropdown-item {
+                    padding: 4px 10px !important;
+                }
+
+                /* 3. Worksuite ki redundant 20px padding khatam karna */
+                .item-row .bootstrap-select .dropdown-menu li a span.text {
+                    padding-right: 0 !important;
+                }
+            </style>
+
+
+            <!-- Remarks & Attachments Card -->
+            <div class="card border-0 shadow-sm rounded-lg mb-4">
+                <div class="card-body p-4">
+                    <div class="row">
+                        <div class="col-md-12 mb-2">
+                            <label class="f-14 text-dark-grey font-weight-bold mb-1">Remarks / Purpose of Requisition</label>
+                            <textarea name="remarks" class="form-control f-13" rows="3"
+                                placeholder="Provide justification or background for this requisition...">{{ (isset($dr) && $dr) ? ('From Demand Request #' . $dr->dr_number . ($dr->description ? ' — ' . $dr->description : '')) : '' }}</textarea>
+                        </div>
+
+                        <!-- Ticket-Style Multi-File Attachment -->
+                        <div class="col-md-12">
+                            <div class="my-3">
+                                <a class="f-15 f-w-500" href="javascript:;" id="add-file">
+                                    <i class="fa fa-paperclip font-weight-bold mr-1"></i>@lang('modules.projects.uploadFile')
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <x-forms.file-multiple class="mr-0 mr-lg-2 mr-md-2 upload-section d-none"
+                                                   :fieldLabel="__('app.menu.addFile')"
+                                                   fieldName="file" fieldId="pr-file-upload-dropzone"/>
+                            <input type="hidden" name="pr_id" id="pr_id">
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-top py-3 d-flex align-items-center justify-content-between">
+                    <a href="{{ route('procurement.pr.index') }}"
+                        class="btn btn-outline-secondary btn-sm rounded px-3">Cancel</a>
+                    <div>
+                        <button type="button" class="btn btn-secondary btn-sm rounded px-3 mr-2" id="saveDraftBtn">
+                            <i class="bi bi-file-earmark mr-1"></i>Save as Draft
+                        </button>
+                        <button type="button" class="btn btn-primary btn-sm rounded px-4 shadow-sm" id="submitApprovalBtn">
+                            <i class="bi bi-send mr-1"></i>Submit for Approval
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    @push('scripts')
+        <script src="{{ asset('vendor/jquery/dropzone.min.js') }}"></script>
+        <script>
+            var rowIndex = {{ (isset($prefillItems) && $prefillItems->count() > 0 ? $prefillItems->count() : 1) }};
+            var $activeTargetRow = null;
+            var prDropzone;
+
+            // Toggle Dropzone section like Tickets
+            $('#add-file').click(function () {
+                $('.upload-section').removeClass('d-none');
+                $(this).addClass('d-none');
+            });
+
+            // Initialize Dropzone
+            if (Dropzone.instances.length > 0) {
+                Dropzone.instances.forEach(function (dz) {
+                    if (dz.element.id === 'pr-file-upload-dropzone') dz.destroy();
+                });
+            }
+
+            prDropzone = new Dropzone("div#pr-file-upload-dropzone", {
+                dictDefaultMessage: "{{ __('app.dragDrop') }}",
+                url: "{{ route('procurement.pr.upload-file') }}",
+                headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                paramName: "file",
+                maxFilesize: DROPZONE_MAX_FILESIZE,
+                maxFiles: DROPZONE_MAX_FILES,
+                autoProcessQueue: false,
+                uploadMultiple: true,
+                addRemoveLinks: true,
+                parallelUploads: DROPZONE_MAX_FILES,
+                acceptedFiles: DROPZONE_FILE_ALLOW,
+                init: function () {
+                    prDropzone = this;
+                }
+            });
+
+            prDropzone.on('sending', function (file, xhr, formData) {
+                var prId = $('#pr_id').val();
+                formData.append('pr_id', prId);
+                $.easyBlockUI();
+            });
+
+            prDropzone.on('queuecomplete', function () {
+                window.location.href = "{{ route('procurement.pr.index') }}";
+            });
+
+            prDropzone.on('error', function (file, message) {
+                this.removeFile(file);
+                var grp = $(this.element).closest(".form-group");
+                grp.find(".help-block").remove();
+                grp.append('<div class="help-block invalid-feedback d-block">' + message + '</div>');
+                grp.addClass("has-error");
+                grp.find("label").addClass("is-invalid");
+            });
+
+            // Recalculate row total and grand total
+            function calculateTotals() {
+                var grandTotal = 0;
+                $('.item-row').each(function () {
+                    var qty = parseInt($(this).find('.qty-input').val(), 10) || 0;
+                    var price = parseFloat($(this).find('.unit-price-input').val()) || 0;
+                    var rowTotal = qty * price;
+                    $(this).find('.row-total-input').val(rowTotal.toFixed(2));
+                    grandTotal += rowTotal;
+                });
+                $('#grandTotalDisplay').text(grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+                checkBudgetStatus(grandTotal);
+            }
+
+            // Check budget status via AJAX
+            function checkBudgetStatus(amount) {
+                if ($('#budgetInfoBox').length === 0) return;
+                var deptId = $('#department_id').val();
+                if (!deptId) return;
+
+                $.ajax({
+                    url: "{{ route('procurement.pr.check-budget') }}",
+                    type: "POST",
+                    data: {
+                        _token: "{{ csrf_token() }}",
+                        department_id: deptId,
+                        amount: amount
+                    },
+                    success: function (res) {
+                        if (res.has_budget) {
+                            $('#budgetText').text("Available: " + parseFloat(res.available_budget).toLocaleString('en-US', { minimumFractionDigits: 2 }) + " | Consumed: " + parseFloat(res.consumed_amount).toLocaleString('en-US', { minimumFractionDigits: 2 }));
+                            if (res.exceeds) {
+                                $('#budgetBadge').removeClass().addClass('badge badge-danger py-1 px-2').text('Budget Exceeded');
+                                $('#budgetInfoBox').removeClass('bg-light').addClass('bg-light-danger');
+                            } else {
+                                $('#budgetBadge').removeClass().addClass('badge badge-success py-1 px-2').text('Within Budget');
+                                $('#budgetInfoBox').removeClass('bg-light-danger').addClass('bg-light');
+                            }
+                        } else {
+                            $('#budgetText').text(res.message);
+                            $('#budgetBadge').removeClass().addClass('badge badge-secondary py-1 px-2').text('No Limit Set');
+                            $('#budgetInfoBox').removeClass('bg-light-danger').addClass('bg-light');
+                        }
+                    },
+                    error: function () {
+                        $('#budgetText').text("Budget verification currently unavailable");
+                        $('#budgetBadge').removeClass().addClass('badge badge-secondary py-1 px-2').text('N/A');
+                    }
+                });
+            }
+
+            $('#department_id').change(function () {
+                calculateTotals();
+            });
+
+            // Handle product selection from dropdown
+            $(document).on('change', 'select.product-select', function () {
+                var row = $(this).closest('.item-row');
+                var selected = $(this).find(':selected');
+                var productId = $(this).val();
+
+                if (productId) {
+                    var prodName = selected.data('name') || selected.text().trim().replace(/\s*\([^)]*\)$/, '');
+                    var prodPrice = selected.data('price') !== undefined ? selected.data('price') : (selected.data('rate') || 0);
+                    var prodUnit = selected.data('unit') || 'Pcs';
+
+                    row.find('.product-id-input').val(productId);
+                    row.find('.item-name-input').val(prodName);
+                    row.find('.unit-price-input').val(prodPrice);
+                    row.find('.unit-input').val(prodUnit);
+                } else {
+                    row.find('.product-id-input').val('');
+                    row.find('.item-name-input').val('');
+                }
+                calculateTotals();
+            });
+
+            $(document).on('input', '.qty-input', function () {
+                var max = parseFloat($(this).attr('max'));
+                var val = parseFloat($(this).val());
+                if (!isNaN(max) && val > max) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Quantity Exceeds Uncovered',
+                        text: 'The quantity cannot exceed the remaining uncovered quantity (' + max + ').'
+                    });
+                    $(this).val(max);
+                }
+                calculateTotals();
+            });
+
+            $(document).on('input', '.unit-price-input', function () {
+                calculateTotals();
+            });
+
+            // ── Open Quick Add Product Modal Helper ─────────────────────────────────
+            function openQuickAddProductModal() {
+                if ($('#quickAddProductModal').parent()[0] !== document.body) {
+                    $('#quickAddProductModal').appendTo('body');
+                }
+                var $form = $('#quick-add-product-form');
+                if ($form.length) {
+                    $form[0].reset();
+                    $('#quick_minimum_stock').val(0);
+                    $('#quick_product_price').val(0);
+                    $('#quickAddProductModal .select-picker').val('').selectpicker('refresh');
+                    var defaultUnit = $('#quick_unit_type option').filter(function () {
+                        return $(this).text().trim().toLowerCase() === 'pcs';
+                    }).val();
+                    if (defaultUnit) {
+                        $('#quick_unit_type').val(defaultUnit).selectpicker('refresh');
+                    }
+                }
+                $('#quickAddProductModal').modal('show');
+            }
+
+            // Click from row button
+            $(document).on('click', '.add-product-from-row-btn', function (e) {
+                e.preventDefault();
+                $activeTargetRow = $(this).closest('.item-row');
+                openQuickAddProductModal();
+            });
+
+            // Click from header button
+            $(document).on('click', '#quickAddProductBtn', function (e) {
+                e.preventDefault();
+                var $emptyRow = $('.item-row').filter(function () {
+                    return !$(this).find('.product-id-input').val();
+                }).first();
+
+                if ($emptyRow.length) {
+                    $activeTargetRow = $emptyRow;
+                } else {
+                    $('#addItemRowBtn').trigger('click');
+                    $activeTargetRow = $('.item-row').last();
+                }
+                openQuickAddProductModal();
+            });
+
+            // Modal bootstrap events
+            $(document).off('show.bs.modal', '#quickAddProductModal').on('show.bs.modal', '#quickAddProductModal', function () {
+                if ($(this).parent()[0] !== document.body) {
+                    $(this).appendTo('body');
+                }
+                $('#quickAddProductModal .select-picker').selectpicker({
+                    dropupAuto: false
+                });
+                setTimeout(function () {
+                    var $backdrops = $('.modal-backdrop');
+                    $backdrops.last().css('z-index', 1085).addClass('quick-product-backdrop');
+                    $('#quickAddProductModal').css('z-index', 1090);
+                    $('#quickAddProductModal .select-picker').selectpicker('refresh');
+                }, 10);
+            });
+
+            $(document).off('shown.bs.modal', '#quickAddProductModal').on('shown.bs.modal', '#quickAddProductModal', function () {
+                $('#quickAddProductModal .select-picker').selectpicker('refresh');
+            });
+
+            $(document).off('hidden.bs.modal', '#quickAddProductModal').on('hidden.bs.modal', '#quickAddProductModal', function () {
+                $('.quick-product-backdrop').remove();
+            });
+
+            // Category -> Subcategory filter in modal
+            $(document).off('change', '#quick_category_id').on('change', '#quick_category_id', function () {
+                var selectedCatId = $(this).val();
+                var $subCatSelect = $('#quick_sub_category_id');
+                $subCatSelect.find('option').each(function () {
+                    var catId = $(this).data('category-id');
+                    if (!catId || !selectedCatId || catId == selectedCatId) {
+                        $(this).prop('disabled', false).show();
+                    } else {
+                        $(this).prop('disabled', true).hide();
+                    }
+                });
+                $subCatSelect.val('').selectpicker('refresh');
+            });
+
+            // Quick Add Product: Save Submission
+            $(document).off('click', '#save-quick-product-btn').on('click', '#save-quick-product-btn', function (e) {
+                e.preventDefault();
+                var $form = $('#quick-add-product-form');
+
+                var nameVal = $('#quick_product_name').val().trim();
+                var priceVal = $('#quick_product_price').val();
+                var whVal = $('#quick_warehouse_id').val();
+
+                if (!nameVal) {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({ icon: 'warning', text: 'Product Name is required.' });
+                    } else {
+                        alert('Product Name is required.');
+                    }
+                    return;
+                }
+                if (priceVal === '' || isNaN(priceVal)) {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({ icon: 'warning', text: 'Valid Product Price is required.' });
+                    } else {
+                        alert('Valid Product Price is required.');
+                    }
+                    return;
+                }
+                if (!whVal) {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({ icon: 'warning', text: 'Please select a Warehouse / Store.' });
+                    } else {
+                        alert('Please select a Warehouse / Store.');
+                    }
+                    return;
+                }
+
+                $.easyAjax({
+                    url: "{{ route('products.store') }}",
+                    container: '#quick-add-product-form',
+                    type: 'POST',
+                    disableButton: true,
+                    buttonSelector: '#save-quick-product-btn',
+                    data: $form.serialize(),
+                    success: function (response) {
+                        if (response.status === 'success') {
+                            $('#quickAddProductModal').modal('hide');
+                            $form[0].reset();
+
+                            // Refresh products list for all dropdowns
+                            $.easyAjax({
+                                url: "{{ route('products.options') }}",
+                                type: "GET",
+                                success: function (optionsResponse) {
+                                    var optionsHtml = '<option value="">-- Choose Existing Product --</option>' + optionsResponse.products;
+
+                                    $('select.product-select').each(function () {
+                                        var currentVal = $(this).val();
+                                        $(this).html(optionsHtml);
+                                        if (currentVal) {
+                                            $(this).val(currentVal);
+                                        }
+                                        if ($(this).hasClass('select-picker')) {
+                                            $(this).selectpicker('refresh');
+                                        }
+                                    });
+
+                                    // Auto-select newly created product in active target row
+                                    if (response && response.productID) {
+                                        if (!$activeTargetRow || !$activeTargetRow.length || !$.contains(document, $activeTargetRow[0])) {
+                                            $activeTargetRow = $('.item-row').filter(function () {
+                                                return !$(this).find('.product-id-input').val() && !$(this).find('select.product-select').val();
+                                            }).first();
+                                        }
+
+                                        if ($activeTargetRow && $activeTargetRow.length) {
+                                            var $sel = $activeTargetRow.find('select.product-select');
+                                            $sel.val(response.productID);
+                                            if ($sel.hasClass('select-picker')) {
+                                                $sel.selectpicker('refresh');
+                                            }
+                                            $sel.trigger('change');
+                                        }
+                                    }
+                                    calculateTotals();
+                                }
+                            });
+                        }
+                    }
+                });
+            });
+
+            // Add new row
+            $('#addItemRowBtn').click(function () {
+                var currentOptions = $('select.product-select').first().html();
+                var newRow = `
+                                    <div class="item-row bg-white rounded border p-2 mb-2" data-index="${rowIndex}">
+                                        <div class="row align-items-center mx-0">
+                                            <div class="col-md-6 px-1 mb-2 mb-md-0">
+                                                <label class="d-md-none f-12 text-dark-grey font-weight-bold mb-1">Product <span class="text-danger">*</span></label>
+                                                <select class="form-control height-35 f-13 product-select select-picker w-100" data-live-search="true" data-size="8">
+                                                    ${currentOptions}
+                                                </select>
+                                                <input type="hidden" name="items[${rowIndex}][product_id]" class="product-id-input" value="">
+                                                <input type="hidden" name="items[${rowIndex}][item_name]" class="item-name-input" value="">
+                                                @if(in_array('admin', user_roles()) || user()->permission('add_product') != 'none')
+                                                    <div class="mt-1">
+                                                        <button type="button" class="btn btn-xs btn-outline-success add-product-from-row-btn py-0 px-2 rounded" style="font-size: 11px; height: 24px; line-height: 22px;">
+                                                            <i class="bi bi-plus mr-1"></i>Add product if Not exist
+                                                        </button>
+                                                    </div>
+                                                @endif
+                                            </div>
+                                            <div class="col-md-3 px-1 mb-2 mb-md-0">
+                                                <label class="d-md-none f-12 text-dark-grey font-weight-bold mb-1">Product Remarks</label>
+                                                <textarea name="items[${rowIndex}][item_description]" class="form-control f-13" rows="2" placeholder="Specifications, purpose, or remarks"></textarea>
+                                            </div>
+                                            <div class="col-md-1 px-1 mb-2 mb-md-0">
+                                                <label class="d-md-none f-12 text-dark-grey font-weight-bold mb-1">Qty <span class="text-danger">*</span></label>
+                                                <input type="text" inputmode="numeric" data-int-only name="items[${rowIndex}][quantity]" class="form-control height-35 f-13 qty-input text-right" value="1" required>
+                                            </div>
+                                            <div class="col-md-1 px-1 mb-2 mb-md-0">
+                                                <label class="d-md-none f-12 text-dark-grey font-weight-bold mb-1">Unit</label>
+                                                <input type="text" name="items[${rowIndex}][unit]" class="form-control height-35 f-13 unit-input" value="Pcs" placeholder="Pcs, Kg, Box">
+                                                <input type="hidden" name="items[${rowIndex}][estimated_unit_price]" class="unit-price-input" value="0.00">
+                                            </div>
+                                            <div class="col-md-1 px-1 mb-2 mb-md-0">
+                                                <label class="d-md-none f-12 text-dark-grey font-weight-bold mb-1">Est. Total</label>
+                                                <div class="d-flex align-items-center">
+                                                    <input type="text" class="form-control height-35 f-13 row-total-input text-right font-weight-bold bg-light flex-grow-1" value="0.00" readonly>
+                                                    <button type="button" class="btn btn-sm text-danger remove-row-btn p-0 ml-1" title="Remove item">
+                                                        <i class="bi bi-trash f-16"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                var $appendedRow = $(newRow);
+                $('#itemsTableBody').append($appendedRow);
+                $appendedRow.find('.select-picker').selectpicker();
+                rowIndex++;
+                calculateTotals();
+            });
+
+            // Remove row
+            $(document).on('click', '.remove-row-btn', function () {
+                if ($('.item-row').length > 1) {
+                    $(this).closest('.item-row').remove();
+                    calculateTotals();
+                } else {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Minimum 1 Item',
+                        text: 'A requisition must have at least one line item.'
+                    });
+                }
+            });
+
+            // Save as draft
+            $('#saveDraftBtn').click(function () {
+                $('#formAction').val('draft');
+                submitForm();
+            });
+
+            // Submit for approval
+            $('#submitApprovalBtn').click(function () {
+                $('#formAction').val('submit');
+                submitForm();
+            });
+
+            function submitForm() {
+                var form = $('#createPrForm')[0];
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+
+                // 1. Validate DR Selection
+                var drId = $('input[name="dr_id"]').val();
+                if (!drId) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Missing Required Field',
+                        text: 'Please select an Approved Demand Request (DR) to create a Purchase Requisition.'
+                    });
+                    if ($('#dr_id_selector').length) {
+                        $('#dr_id_selector').focus();
+                    }
+                    return;
+                }
+
+                // 2. Validate line items
+                var rows = $('.item-row');
+                if (rows.length === 0) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Missing Line Items',
+                        text: 'A Purchase Requisition must contain at least one line item from the selected Demand Request.'
+                    });
+                    return;
+                }
+
+                // Check duplicate line items
+                var seenDrItemIds = [];
+                var hasDuplicateDrItem = false;
+                rows.each(function () {
+                    var drItemId = $(this).find('input[name$="[dr_item_id]"]').val();
+                    if (drItemId) {
+                        if (seenDrItemIds.includes(String(drItemId))) {
+                            hasDuplicateDrItem = true;
+                        }
+                        seenDrItemIds.push(String(drItemId));
+                    }
+                });
+                if (hasDuplicateDrItem) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Duplicate Items Detected',
+                        text: 'Duplicate line items are not allowed in the same Purchase Requisition.'
+                    });
+                    return;
+                }
+
+                var quantityExceeded = false;
+                rows.each(function () {
+                    var max = parseInt($(this).find('.qty-input').data('max') || $(this).find('.qty-input').attr('max'), 10);
+                    var qty = parseInt($(this).find('.qty-input').val(), 10);
+                    if (!isNaN(max) && !isNaN(qty) && qty > max) {
+                        quantityExceeded = true;
+                    }
+                });
+
+                if (quantityExceeded) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Quantity Exceeded',
+                        text: 'One or more line items exceed the remaining uncovered quantity.'
+                    });
+                    return;
+                }
+
+                var formData = new FormData(form);
+                $.easyAjax({
+                    url: "{{ route('procurement.pr.store') }}",
+                    type: "POST",
+                    container: "#createPrForm",
+                    file: true,
+                    data: formData,
+                    success: function (response) {
+                        if (response.status === 'success') {
+                            if (typeof prDropzone !== 'undefined' && prDropzone.getQueuedFiles().length > 0) {
+                                $('#pr_id').val(response.pr_id);
+                                prDropzone.processQueue();
+                            } else {
+                                window.location.href = response.redirectUrl;
+                            }
+                        }
+                    }
+                });
+            }
+
+            $(document).ready(function () {
+                $('.select-picker').selectpicker();
+                calculateTotals();
+            });
+        </script>
+    @endpush
+@endsection

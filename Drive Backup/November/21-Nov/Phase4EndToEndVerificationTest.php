@@ -1,6 +1,6 @@
-﻿<?php
-require 'c:/wamp64/www/pms_badar/vendor/autoload.php';
-$app = require_once 'c:/wamp64/www/pms_badar/bootstrap/app.php';
+<?php
+require 'c:/laragon/www/New folder/pms_badar/vendor/autoload.php';
+$app = require_once 'c:/laragon/www/New folder/pms_badar/bootstrap/app.php';
 $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
 $kernel->bootstrap();
 
@@ -232,7 +232,7 @@ try {
     $stockOut->refresh();
     assertCondition((float)$soItem->returned_quantity === 3.0, "ISS returned_quantity updated to 3.0", $passed, $failed);
     assertCondition($soItem->status === 'returned', "ISS item status is 'returned' (3 ret + 1 dmg + 1 mis = 5 total)", $passed, $failed);
-    assertCondition($stockOut->status === 'returned', "Stock Out voucher status is 'returned'", $passed, $failed);
+    assertCondition($stockOut->status === 'issued', "Stock Out voucher status remains 'issued' (Option 1 ERP Standard, never blank)", $passed, $failed);
 
     $gatePass->refresh();
     assertCondition($gatePass->status === 'completed', "Gate Pass status auto-closed to 'completed'", $passed, $failed);

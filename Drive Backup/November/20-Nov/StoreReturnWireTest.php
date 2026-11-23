@@ -1,7 +1,7 @@
 <?php
 
-require 'c:/wamp64\www\pms_badar/vendor/autoload.php';
-$app = require_once 'c:/wamp64\www\pms_badar/bootstrap/app.php';
+require 'c:/laragon/www/New folder/pms_badar/vendor/autoload.php';
+$app = require_once 'c:/laragon/www/New folder/pms_badar/bootstrap/app.php';
 $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
 $kernel->bootstrap();
 

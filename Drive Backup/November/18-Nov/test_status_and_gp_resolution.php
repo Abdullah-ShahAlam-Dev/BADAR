@@ -1,6 +1,6 @@
 <?php
-require 'c:/wamp64/www/pms_badar/vendor/autoload.php';
-$app = require_once 'c:/wamp64/www/pms_badar/bootstrap/app.php';
+require 'c:/laragon/www/New folder/pms_badar/vendor/autoload.php';
+$app = require_once 'c:/laragon/www/New folder/pms_badar/bootstrap/app.php';
 $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
 $kernel->bootstrap();
 
@@ -131,7 +131,7 @@ try {
     $soItemA->refresh();
 
     echo "  Current stockOutA->status value in DB: '{$stockOutA->status}'\n";
-    check($stockOutA->status === 'returned', "CASE B: Parent InventoryStockOut status transitions to 'returned'", $passed, $failed);
+    check($stockOutA->status === 'issued', "CASE B: Parent InventoryStockOut status remains 'issued' (ERP Option 1 standard, never blank)", $passed, $failed);
     check($soItemA->status === 'returned', "CASE B: Child line item status transitions to 'returned'", $passed, $failed);
 
     $stillInDropdown = InventoryStockOut::where('status', 'issued')

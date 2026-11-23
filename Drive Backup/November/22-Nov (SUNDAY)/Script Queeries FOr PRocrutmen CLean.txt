@@ -1,0 +1,34 @@
+SET FOREIGN_KEY_CHECKS = 0;
+
+TRUNCATE TABLE demand_request_issue_logs;
+TRUNCATE TABLE demand_request_items;
+TRUNCATE TABLE demand_requests;
+TRUNCATE TABLE procurement_document_files;
+TRUNCATE TABLE procurement_approval_logs;
+TRUNCATE TABLE procurement_audit_logs;
+TRUNCATE TABLE procurement_pr_items;
+TRUNCATE TABLE procurement_purchase_requisitions;
+TRUNCATE TABLE procurement_rfq_vendors;
+TRUNCATE TABLE procurement_rfq_items;
+TRUNCATE TABLE procurement_rfqs;
+TRUNCATE TABLE procurement_quotation_items;
+TRUNCATE TABLE procurement_vendor_quotations;
+TRUNCATE TABLE procurement_cs_items;
+TRUNCATE TABLE procurement_comparative_statements;
+TRUNCATE TABLE procurement_po_items;
+TRUNCATE TABLE procurement_po_revisions;
+TRUNCATE TABLE procurement_purchase_orders;
+TRUNCATE TABLE procurement_inspection_items;
+TRUNCATE TABLE procurement_quality_inspections;
+TRUNCATE TABLE procurement_grn_items;
+TRUNCATE TABLE procurement_grns;
+TRUNCATE TABLE procurement_invoice_grns;
+TRUNCATE TABLE procurement_invoice_items;
+TRUNCATE TABLE procurement_purchase_invoices;
+TRUNCATE TABLE procurement_payments;
+TRUNCATE TABLE procurement_contracts;
+
+-- Reset Document Numbering Sequences
+UPDATE document_sequences SET last_number = 0 WHERE doc_type IN ('dr', 'pr', 'rfq', 'quotation', 'cs', 'po', 'grn', 'qc', 'invoice', 'payment');
+
+SET FOREIGN_KEY_CHECKS = 1;

@@ -187,6 +187,27 @@ class StockReturnService
 4. **Lock 4: Live UI Quantity Bounds:**
    UI input `max` attribute dynamically binds to live remaining issued balance, preventing over-return attempts at the browser level.
 
+---
+
+### The Golden Rule of Stock Out Header Status (Zero Mutation Policy)
+> [!CRITICAL]
+> **`InventoryStockOut` Header Status MUST NEVER BE CHANGED ON RETURN (`status = 'issued'` is IMMUTABLE).**
+> Under no circumstances should `StockReturnService` or any return workflow update `inventory_stock_outs.status` to `'returned'`, `'partial_returned'`, or any value other than `'issued'`.
+
+**Why this rule is permanent and non-negotiable:**
+1. **UI Blade Badge Breakdown:** Both `Modules/Inventory/Resources/views/stock-out/index.blade.php` (L94-107) and `show.blade.php` (L67-80) only define badge cases for:
+   `pending_hod_approval`, `pending_store_approval`, `issued`, and `rejected`.
+   Writing any status other than these (e.g. `returned` or `partial_returned`) causes the status badge to render **100% BLANK / EMPTY** on both the listing table and detail view.
+2. **Index Filters:** The Stock Out index view filter dropdown (`InventoryStockOutController@index` L53) only filters by `issued`. Changing status causes returned issues to vanish from "Issued" filter results.
+3. **Gate Pass Generation Gate:** `GatePassController@createFromStockOut` (L616) strictly checks:
+   `if ($stockOut->status !== 'issued') { return Reply::error('Gate Pass can only be created for issued stock.'); }`
+   Changing the header status locks out gate pass operations.
+4. **Automated Return Reminders:** `SendInventoryAlertsCommand` (L87) queries `whereHas('stockOut', fn($q) => $q->where('status', 'issued'))` to send return reminders to employees. Mutating header status silently kills reminders for unreturned items.
+5. **Dropdown Self-Sufficiency:** `InventoryReturnController@create` (L44) and `InventoryStockInController@create` (L107) filter selection dropdowns using:
+   `whereRaw('quantity > (returned_quantity + missing_qty + damage_qty)')`
+   at the item line level. Fully returned records naturally drop out of dropdown queries without touching the parent header.
+6. **ERP Industry Standard (SAP / Oracle / Odoo):** Goods Issue (ISS) is an immutable issuance document. Return workflows are tracked via child line balances (`returned_quantity`) and dedicated return vouchers (`RET-XXXX`, `GP-RET-XXXX`), never by retroactively modifying the original issuance document header.
+
 ### The 3 Invocation Points:
 1. **`InventoryReturnController@store`:** Form submission from `/account/inventory-returns/create`.
 2. **`InventoryStockInController@store`:** Form submission from `/account/inventory-stock-ins/create` when `reason === 'returned_item'`.
@@ -198,13 +219,14 @@ class StockReturnService
 
 | # | Edge Case | Business Rule | Current State | Target State in Service |
 | :---: | :--- | :--- | :--- | :--- |
-| **1** | **Partial Return** | Line item status = `partial_returned`; parent remains open for remaining balance. | Functional in Returns page. | Standardized: sets `partial_returned` on both stock out and gate pass items. |
+| **1** | **Partial Return** | Line item status = `partial_returned`; parent ISS header status strictly remains `issued` (immutable). | Functional in Returns page. | Standardized: sets `partial_returned` on both stock out and gate pass items; ISS header untouched (`issued`). |
 | **2** | **Serial Tracked Items** | Serials switch status (`issued` $\rightarrow$ `available` / `damaged` / `missing`). No duplicate check. | Works in Returns; crashes in Stock In. | Centralized serial transition using IDs; duplicate creation avoided. |
 | **3** | **Damaged / Missing Items** | Missing/Damaged must NOT increase live inventory balance. Serials marked accordingly. | Handled in Returns; basic in GatePass. | Standardized: Only `return_qty` (Good) increments stock; damaged/missing logged for audit/disposal. |
 | **4** | **Over-Return** ($Qty > Issued$) | Hard validation exception: Return quantity cannot exceed outstanding issued quantity. | Handled in Returns & GatePass. | Centralized guard clause throwing descriptive exception. |
 | **5** | **Non-Returnable Pass Return** | Return blocked strictly. No exception. Admin status override is a separate non-stock flow. | Stock Out enforces `returnable = 1`. Gate Pass ISS ka returnable flag kabhi write nahi karta (Phase 0 ke baad). Return Type server par derive hota hai, admin ke liye bhi locked. | Service verifies `returnable == 1` before allowing return. If false, hard reject. |
 | **6** | **Mixed ISS (1+ Returnable, 1+ Non-Returnable)** | Header `Return Type` auto-derived. Return modal aur backend service sirf `returnable == 1` items par chalen. Non-returnable item ki expected date hamesha `null`. | GatePass loops previously forced all items to `returnable = 1` on admin save (Identified bug). | Phase 0 fixes this: zero write to ISS flags, Return modal disables input for non-returnable lines. |
 | **7** | **Admin Date Extension** | Sirf Admin date extend kar sake (backend role check). Date sirf `returnable == 1` items par apply ho. Admin header return type ya ISS item returnable flag nahi badal sakta. | Admin previously had uncontrolled override on both type and items. | Backend verifies role; updates expected_return_date ONLY on returnable line items. Non-returnable lines remain untouched. |
+| **8** | **Full Return (100% Items Returned)** | Line item status = `returned`; parent ISS header status strictly remains `issued` (immutable). Parent ISS naturally drops out from Return & Stock-In dropdowns via `quantity > returned_quantity` check. Gate Pass auto-closes to `completed`. | Previously attempted to set parent header to `returned`, causing blank badge in UI. | Fixed (Commit `f372f6ab`): Header stays `issued`, items drop out via query calculation, UI badges stay green. |
 
 ---
 
@@ -216,6 +238,7 @@ class StockReturnService
 | **R-2** | **Missing Tracking Columns:** `inventory_returns` and `gate_pass_item_returns` lack cross-linking columns. | **MEDIUM** | Migration adding `source_channel`, `gate_pass_id` to `inventory_returns`, and `inventory_return_id` to `gate_pass_item_returns` (Nullable indexes, no rigid foreign keys). |
 | **R-3** | **Stock In UI Regression:** Adding return picker disrupts normal `adjustment` entries. | **LOW** | Clean JS toggle: if Reason = `adjustment`, keep manual table; if Reason = `returned_item`, display ISS Reference Picker. |
 | **R-4** | **Gate Pass Writes ISS Returnable Flag:** Mixed ISS mein non-returnable item ghalti se returnable ban sakta hai. | **HIGH** | Phase 0 fix (sync loop deletion + server-side derivation) aur service ke andar hard check `stock_out_item.returnable == 1`. |
+| **R-5** | **Overwriting Stock Out Header Status:** Mutating `InventoryStockOut.status` to `returned` or `partial_returned` breaks UI badges (blank status in table), breaks index filters, and blocks gate pass creation. | **CRITICAL** | **Zero Mutation Policy in `StockReturnService` Step 5A:** Parent ISS header status is strictly immutable as `'issued'`. Return tracking is managed 100% at line-item and return voucher level. Verified by 47 automated tests. *(Commit: `f372f6ab`)* |
 
 ---
 
@@ -255,14 +278,26 @@ class StockReturnService
 - [x] **Comprehensive Automated Verification:** Verified with 21-case test suite (`StockInReturnServiceTest.php` in `18-Nov` backup) verifying partial return, serial status transition (`issued` -> `available`), non-returnable line rejection, over-return rejection, cross-ISS tampering rejection, unowned serial rejection, and controller simulation with clean database rollback.
 
 ### Phase 2: Verification Baseline & Controller Refactoring
-- [ ] **Step 2A: Browser Baseline Verification:** Test existing `InventoryReturnController` directly in browser (Partial return, serial items, damaged, missing) to capture baseline behavior.
-- [ ] **Step 2B: Refactor to Central Service:** Shift `InventoryReturnController@store` to call `StockReturnService`.
-- [ ] **Step 2C: Browser Post-Refactor Verification:** Re-verify all 4 test cases to ensure 100% parity.
+- [x] **Step 2A: Browser Baseline Verification:** Captured baseline behavior across partial returns, serial transitions, damaged, and missing items.
+- [x] **Step 2B: Refactor to Central Service [STATUS: COMPLETED - 21-Nov-2026] *(Commit: `dd223a714`)*:** Shifted `InventoryReturnController@store` to lean delegator calling `StockReturnService::processReturn` with `source_channel = 'inventory_return'`. Auto-settles linked open Gate Passes with same-product disambiguation guard and quantity capping.
+- [x] **Step 2C: Post-Refactor Verification:** Verified parity across returns, serials, and auto-settle workflows.
 - [x] **Step 2D: GatePass Refactoring [STATUS: COMPLETED - 20-Nov-2026] *(Commits: `b09a2d910`, `9265b7ca6`)*:** Refactored `GatePassApprovalController@recordReturn` to delegate to `StockReturnService`.
   - When Gate Pass is linked to an ISS (`stock_out_id` present), validates lines against `stock_out_items`, creates `GatePassReturn` (`GP-RET-XXXX`), invokes `StockReturnService::processReturn` with `source_channel = 'gate_pass'`, cross-links `GatePassItemReturn` to both `return_id` and `inventory_return_id`, and logs linked voucher in `GatePassApprovalLog`.
   - When Gate Pass is manual (`stock_out_id` is null), preserves existing manual return fallback.
   - Aligned return voucher naming and ledger references (`inventory_returns.return_number` and `inventory_transactions.reference_number`) to `GP-RET-YYYY-XXXX` when channel is `gate_pass`, while maintaining `RET-XXXX` for store returns.
   - Verified with 12-case automated test suite (`GatePassReturnWireTest.php` in `20-Nov` backup) with 100% assertions passing.
+- [x] **Step 2E: StockOut Header Status Immortality & ERP Standard Alignment [STATUS: COMPLETED - 22-Nov-2026] *(Commit: `f372f6ab`)*:**
+  - Removed all mutations to `InventoryStockOut.status` inside `StockReturnService` Step 5A. Parent ISS header status is preserved permanently as `'issued'`.
+  - Eliminates blank status badge bug on `stock-out/index.blade.php` and `show.blade.php`.
+  - Preserves GatePass generation and automated inventory reminder alerts.
+  - Verified with 47-assertion master test suite (`MasterEndToEndReturnIntegrityTest.php` in `22-Nov` backup) covering initial state, Gate Pass returns, Store returns, Stock In returns, damage/missing settlements, and security tampering rejection.
+- [x] **Step 2F: Dead Code Cleanup in GatePass Approval Controller [STATUS: COMPLETED - 22-Nov-2026] *(Commit: `7c5bcfa1`)*:**
+  - Removed unreachable dead code blocks in `GatePassApprovalController@recordReturn` Branch 2 (the dead `if ($gatePass->stock_out_id)` check and redundant stock increment).
+  - Kept manual Gate Pass fallback clean and isolated.
+- [x] **Step 2G: Cross-Module Safety & Graceful Decoupling Guards [STATUS: COMPLETED - 23-Nov-2026] *(Commit: `da063b0a`)*:**
+  - Added `class_exists(GatePassRequest::class)` guards in `StockReturnService.php` at Line 93 (GatePass resolution) and Line 420 (Step 5B GatePass auto-close).
+  - Ensures if GatePass module is uninstalled, disabled, or removed, Inventory Store Returns and Stock In returns continue processing warehouse inventory without crashing.
+  - Verified with 59 automated test assertions passing 100%.
 
 ### Phase 4: UI Enhancements & End-to-End Verification
 - [ ] Update `inventory-returns/index.blade.php`: Display channel badges (`Gate Pass (GP-OUT-XXXX)` vs `Store / Warehouse`).
