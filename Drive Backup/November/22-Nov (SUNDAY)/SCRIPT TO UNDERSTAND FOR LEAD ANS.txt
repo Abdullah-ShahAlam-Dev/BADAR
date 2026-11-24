@@ -1,0 +1,27 @@
+Fayda 1: Zero Linkage Guesswork (Rider & Guard Friction Khatam)
+Problem (agar alag IN pass banta): Guard ya store officer ko rider ke aane par poore system mein dhoondhna padta ke "Ye 3 laptops kis din, kis department aur kis bande ke naam par bahar gaye the?" Security guard accountant nahi hota ke cross-lookup kare.
+Solution (jo humne kiya): Rider ke haath mein wapas aate waqt original OUT pass ki copy ya number hota hai (e.g. GP-2026-0045). Guard/Store officer sirf wo pass number search karta hai, modal kholta hai, aur return mark kar deta hai. Direct 1-to-1 match!
+Fayda 2: Strict Over-Return & Fraud Prevention (Balance Control)
+Agar alag "IN Pass" banta, to guard ghalati se 5 laptops return kar sakta tha jabke bahar sirf 2 gaye the!
+OUT pass par return lene se system pending balance enforce karta hai:
+Pending Balance
+=
+Total Issued
+−
+(
+Returned
++
+Settled
+)
+Pending Balance=Total Issued−(Returned+Settled)
+Outstanding balance se 1 piece bhi zyada koi return ya accept nahi kar sakta.
+Fayda 3: Single Audit Trail & Auto-Close
+Ek hi pass ke upar poori timeline mil jati hai:
+Kab issue hua (ISS-XXXX)
+Kab gate se bahar gaya (GP-OUT-XXXX)
+Kab 1st partial return hui (GP-RET-0001)
+Kab baaki item wapas aaya (GP-RET-0002)
+Aur jaise hi pending balance 0 hua, Gate Pass khud-ba-khud completed mark ho gaya.
+Fayda 4: Type = 'IN' Gate Pass ka asli maqsad kya hota hai?
+Lead ko batayein ke ERP standard mein type = 'in' pass tab banta hai jab bahar ka vendor/contractor apna equipment/machine company ke andar laata hai (e.g. repairing tools, AC technician ka saman, client demo machine) jo kaam khatam hone ke baad bahar jayega.
+Company ke apne warehouse se nikle hue returnable assets ke liye hamesha Outward Pass ke against Return Voucher (GP-RET) hi worldwide standard practice hai.

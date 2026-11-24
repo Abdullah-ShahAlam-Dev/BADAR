@@ -11,3 +11,45 @@ Issue Stock / Release (Store)
 
 
 RBAC ki ye permisosn mene banyein hi tw mere branch se push hui hungee wrna ye lead  ne kr ahi tw  khein aur bracnh se ayein hugee zaroor isko check krwaoo
+
+
+
+
+RESPONSE:
+Ran list all module permission display names
+
+Ye rahi complete module-wise RBAC permissions ki list (author ke sath):
+
+1. **Procurement** — *Author: `Abdullah-ShahAlam-Dev`*
+   - Granular Procurement & Demand Request (DR) permissions (Add/View/Edit/Delete, independent Approve / Reject / Send-Back permissions across document types).
+   - Files: `Modules/Procurement/Database/Migrations/` & `resources/lang/en/permissions.php`
+
+2. **Inventory** — *Author: `uzair baig`*
+   - `Manage Stock In`, `Manage Stock Out`, `Approve Stock Out (HOD)`, `Issue Stock / Release (Store)` (aur related inventory permissions).
+   - Files: `Modules/Inventory/Database/Migrations/2026_07_02_134513_create_inventory_module_and_permissions.php`, `Modules/Inventory/Console/ActivateModuleCommand.php`
+
+3. **GatePass** — *Author: `uzair baig`*
+   - `Add Gate Pass`, `View Gate Pass`, `Edit Gate Pass`, `Delete Gate Pass`, `Approve Gate Pass (HOD)`, `Verify Gate Pass (Store)`
+   - File: `Modules/GatePass/Database/Migrations/2026_05_16_000001_register_gate_pass_module.php`
+
+4. **WorkOrder** — *Author: `uzair baig`*
+   - `Add Vendor`, `View Vendor`, `Edit Vendor`, `Delete Vendor`, `Add Work Order`, `View Work Order`, `Edit Work Order`, `Delete Work Order`, `Approve Work Order`, `Manage Approval Mappings`, `View Work Order Reports`, `Manage Vendor Payments`
+   - File: `Modules/WorkOrder/Database/Migrations/2026_05_18_000001_register_work_order_module.php`
+
+5. **DailyReports** — *Author: `uzair baig`*
+   - `Add Daily Report`, `View Daily Report`, `Edit Daily Report`, `Delete Daily Report`, `View All Daily Reports`
+   - File: `Modules/DailyReports/Database/Migrations/2024_05_06_000001_register_daily_reports_module.php`
+
+6. **CRMEmail** — *Author: `uzair baig`*
+   - `Add CRM Email`, `View CRM Email`, `Edit CRM Email`, `Delete CRM Email`
+   - File: `Modules/CRMEmail/Database/Migrations/2026_06_11_000001_register_crm_email_module.php`
+
+7. **Biometric**
+   - `Manage Biometric Devices`, `View Biometric Dashboard`, `Manage Biometric Mappings`, `Reprocess Biometric Logs`, `View Biometric Devices`, `View Biometric Logs`, `View Biometric Sync History`, `View Biometric Commands`, `Manage Biometric Commands`, `View Biometric Mappings`, `View Biometric Reports`, `Export Biometric Reports`
+   - File: `Modules/Biometric/Database/Seeders/BiometricPermissionSeeder.php`
+
+8. **Recruit** & **Zoom** — *Author: `Muhammad Ghufran` (initial repo setup)*
+   - **Recruit**: `edit_offer_letter`, `delete_offer_letter`, `add_footer_link`, `edit_footer_link`, `delete_footer_link`, `view_report`, `recruit_settings`, `view_dashboard`, etc.
+   - **Zoom**: `Add Meetings`, `View Meetings`, `Edit Meetings`, `Delete Meetings`, `Manage Zoom category`
+
+*(Complete raw grep output [yahan](file:///C:/Users/abdul/.gemini/antigravity/brain/738e1351-90a7-48db-ac9f-d6f23f9e5bf8/.system_generated/steps/20/output.txt) save hai.)*
