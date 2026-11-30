@@ -13,6 +13,7 @@ if not exist "%BUNDLE_PATH%" (
     exit /b
 )
 
-python "%~dp0sync_antigravity.py" --import-bundle "%BUNDLE_PATH%"
+where python >nul 2>nul && (set PY_CMD=python) || (set PY_CMD=py)
+%PY_CMD% "%~dp0sync_antigravity.py" --import-bundle "%BUNDLE_PATH%"
 echo.
 pause

@@ -294,17 +294,33 @@ def sync_antigravity(source_dir, target_dir, is_target_home=True):
                 shutil.copy2(s_ct, t_ct)
 
             # 4. Upsert into target conversation_summaries
-            c_t.execute("""
-                INSERT INTO conversation_summaries (conversation_id, title, preview, step_count, last_modified_time, workspace_uris, project_id)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT(conversation_id) DO UPDATE SET
-                    title = excluded.title,
-                    preview = excluded.preview,
-                    step_count = excluded.step_count,
-                    last_modified_time = excluded.last_modified_time,
-                    workspace_uris = excluded.workspace_uris,
-                    project_id = excluded.project_id
-            """, (cid, title, preview, steps, lmt, adapted_ws_uris, adapted_proj_id))
+            c_t.execute("PRAGMA table_info(conversation_summaries)")
+            target_cols = {r[1] for r in c_t.fetchall()}
+            if 'last_user_input_time' in target_cols:
+                c_t.execute("""
+                    INSERT INTO conversation_summaries (conversation_id, title, preview, step_count, last_modified_time, last_user_input_time, workspace_uris, project_id)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(conversation_id) DO UPDATE SET
+                        title = excluded.title,
+                        preview = excluded.preview,
+                        step_count = excluded.step_count,
+                        last_modified_time = excluded.last_modified_time,
+                        last_user_input_time = excluded.last_user_input_time,
+                        workspace_uris = excluded.workspace_uris,
+                        project_id = excluded.project_id
+                """, (cid, title, preview, steps, lmt, lmt, adapted_ws_uris, adapted_proj_id))
+            else:
+                c_t.execute("""
+                    INSERT INTO conversation_summaries (conversation_id, title, preview, step_count, last_modified_time, workspace_uris, project_id)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(conversation_id) DO UPDATE SET
+                        title = excluded.title,
+                        preview = excluded.preview,
+                        step_count = excluded.step_count,
+                        last_modified_time = excluded.last_modified_time,
+                        workspace_uris = excluded.workspace_uris,
+                        project_id = excluded.project_id
+                """, (cid, title, preview, steps, lmt, adapted_ws_uris, adapted_proj_id))
 
             # 5. Sync FTS entry
             c_t.execute("DELETE FROM conversations_fts WHERE conversation_id = ?", (cid,))
