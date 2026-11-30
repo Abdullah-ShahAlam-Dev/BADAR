@@ -1,0 +1,16 @@
+READ-ONLY. Edit/commit mat karo. Sirf Procurement.
+
+
+
+
+READ-ONLY FINAL CHECK. Koi edit/commit mat karo. Sirf Procurement. Output chhota rakho: sirf tables, PASS/FAIL.
+
+1. Modules/Procurement/Resources/views mein <input type="date"> bacha hai? File:line list. Har date input (create/edit/modal/filter) par datepicker init hai? Table: Page | Field | Native/Datepicker | Init.
+2. Poore Modules/Procurement mein __('procurement::modules...', ['default' => ...]) bacha hai? List.
+3. Har controller jisme Carbon:: use hai, top par use Carbon\Carbon hai? (git grep intersection.) php -l sab controllers par.
+4. Core comparison: sirf Worksuite ke ORIGINAL modules (LeaveController, EmployeeController, AttendanceController, TaskController, HolidayController) mein date parsing pattern: createFromFormat seedha ya try/catch + Carbon::parse fallback? Date validation rule kaise? 2 examples file:line. Table: Module | Input | Parsing | Fallback? | Display. Verdict: Procurement pattern match karta hai ya farq?
+5. Procurement mein jahan Carbon::parse fallback hai, wahan galat/invalid input par exception (500) aata hai ya nahi? Sirf code padh ke batao.
+6. git log origin/procurement-module..HEAD --oneline aur git show e13b2506 994f3d1a --format=%B -s (Carbon aur closure wali lines commit message mein hain?).
+7. Reports (pr, rfq, po-status, grn-summary, baqi) mein date filter inputs hain? Kaunsa native, kaunsa datepicker?
+8. Har date input (create/edit/modal/filters) par datepicker init hai ya nahi? Table: Page | Field | Native/Datepicker | Init maujood?
+Sirf Reports dww , NO FIXING

@@ -1,0 +1,24 @@
+fix(procurement): [Phase 4] parse company date format in GoodsReceivedNoteController
+
+Phase 4 - Task 4 of 6 (PO + GRN + QC Inspection)
+
+Problem:
+GoodsReceivedNoteController store() and storeInspection() validated dates with strict 'date' rule (which rejects company formats like d-m-Y) and assigned raw request strings without normalizing to MySQL Y-m-d format.
+
+Root cause:
+GoodsReceivedNoteController.php:133, 136, 184-185, 290, 353 introduced in 134b30c5 (28 Sep 2026). In storeInspection(), the record creation ran inside DB::transaction(function () use (...)) without passing the parsed date variable into the closure scope.
+
+Fix:
+- Added missing use Carbon\Carbon import (caught in manual test, not by script)
+- Added $parsedInspectionDate to DB::transaction closure use(...) (caught in manual test, not by script)
+- In store(), relaxed validation rule on 'receiving_date' and 'delivery_challan_date' to accept company date format
+- In store(), parsed receiving_date and optional delivery_challan_date with Carbon::createFromFormat(company()->date_format, ...) and Carbon::parse() fallback
+- In storeInspection(), relaxed validation rule on 'inspection_date' and parsed with company date format and fallback
+
+Files changed:
+- Modules/Procurement/Http/Controllers/GoodsReceivedNoteController.php
+
+Testing:
+Automated 14/14 + manual browser test (PO create/draft/submit, GRN create, QC modal) pass.
+
+DB impact: None (preserves standard MySQL Y-m-d storage).

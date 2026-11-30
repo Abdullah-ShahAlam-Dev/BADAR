@@ -1,0 +1,22 @@
+fix(procurement): [Phase 4] standardize GRN create datepicker with Worksuite core
+
+Phase 4 - Task 5 of 6 (PO + GRN + QC Inspection)
+
+Problem:
+GRN create form used HTML5 native type="date" inputs for receiving_date and delivery_challan_date with hardcoded Y-m-d format, bypassing company configured date format and Worksuite datepicker component.
+
+Root cause:
+grn/create.blade.php:79, 87 introduced in 134b30c5 (28 Sep 2026). Inputs used native type="date" with Y-m-d.
+
+Fix:
+- Replaced type="date" inputs with Worksuite standard <input type="text" class="form-control form-control-sm date-picker">
+- Updated initial values to format with company()->date_format
+- Added flatpickr datepicker('#receiving_date') and datepicker('#delivery_challan_date') initializations with position 'bl' and ...datepickerConfig in document ready
+
+Files changed:
+- Modules/Procurement/Resources/views/grn/create.blade.php
+
+Testing:
+Automated 14/14 + manual browser test (PO create/draft/submit, GRN create, QC modal) pass.
+
+DB impact: None.

@@ -1,0 +1,23 @@
+fix(procurement): [Phase 4] standardize QC inspection modal datepicker and z-index
+
+Phase 4 - Task 6 of 6 (PO + GRN + QC Inspection) - Phase 4 END
+
+Problem:
+QC inspection modal in grn/show.blade.php used native type="date" with hardcoded Y-m-d format. When flatpickr datepicker was added to Bootstrap modal (z-index 1050), datepicker popup container defaulted to z-index 9001, but required explicit modal z-index elevation (1060) to avoid any rendering clipping inside dialog overlays.
+
+Root cause:
+grn/show.blade.php:229 introduced in 134b30c5 (28 Sep 2026). Input used native type="date".
+
+Fix:
+- Replaced type="date" input with Worksuite standard <input type="text" class="form-control form-control-sm date-picker">
+- Value prefilled with now(company()->timezone)->format(company()->date_format)
+- Initialized flatpickr datepicker('#inspection_date') in document ready with position 'bl' and ...datepickerConfig
+- Added scoped CSS for .qs-datepicker-container with z-index: 1060 !important ensuring calendar renders above Bootstrap modal overlay
+
+Files changed:
+- Modules/Procurement/Resources/views/grn/show.blade.php
+
+Testing:
+Automated 14/14 + manual browser test (PO create/draft/submit, GRN create, QC modal) pass.
+
+DB impact: None.

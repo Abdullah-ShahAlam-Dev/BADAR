@@ -1,0 +1,23 @@
+fix(procurement): [Phase 4] standardize PO create datepicker with Worksuite core
+
+Phase 4 - Task 2 of 6 (PO + GRN + QC Inspection)
+
+Problem:
+PO create form used HTML5 native type="date" inputs hardcoded to Y-m-d format for po_date and expected_delivery_date, bypassing Worksuite datepicker component and company configured date format.
+
+Root cause:
+po/create.blade.php:96-102, 152 introduced in 134b30c5 (28 Sep 2026). Native inputs failed to open Worksuite theme calendar and submitted raw browser format.
+
+Fix:
+- Replaced type="date" inputs with Worksuite standard <input type="text" class="form-control height-35 f-14 rounded date-picker">
+- Updated initial values to format with company()->date_format and company()->timezone
+- Added flatpickr datepicker('#po_date') and datepicker('#expected_delivery_date') initializations with position 'bl' and ...datepickerConfig in document ready
+- Updated scoped CSS at line 152 to apply Worksuite 39px standard height to .date-picker.height-35
+
+Files changed:
+- Modules/Procurement/Resources/views/po/create.blade.php
+
+Testing:
+Automated 14/14 + manual browser test (PO create/draft/submit, GRN create, QC modal) pass.
+
+DB impact: None.

@@ -1,0 +1,23 @@
+fix(procurement): [Phase 4] standardize PO edit datepicker and prefill format
+
+Phase 4 - Task 3 of 6 (PO + GRN + QC Inspection)
+
+Problem:
+PO edit form used HTML5 native type="date" inputs prefilled with hardcoded format('Y-m-d'), displaying dates inconsistently with company settings and submitting raw browser format.
+
+Root cause:
+po/edit.blade.php:49-53, 98 introduced in 134b30c5 (28 Sep 2026). Native inputs hardcoded Y-m-d format.
+
+Fix:
+- Replaced type="date" inputs with Worksuite standard <input type="text" class="form-control height-35 f-14 rounded date-picker">
+- Updated prefill values to null-safe company()->date_format: $po->po_date ? $po->po_date->format(company()->date_format) : ...
+- Added flatpickr datepicker('#po_date') and datepicker('#expected_delivery_date') initializations with position 'bl' and ...datepickerConfig in document ready
+- Updated scoped CSS at line 98 to apply Worksuite 39px standard height to .date-picker.height-35
+
+Files changed:
+- Modules/Procurement/Resources/views/po/edit.blade.php
+
+Testing:
+Automated 14/14 + manual browser test (PO create/draft/submit, GRN create, QC modal) pass.
+
+DB impact: None.

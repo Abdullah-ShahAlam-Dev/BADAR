@@ -1,0 +1,19 @@
+@push('scripts')
+<script>
+    $(document).ready(function() {
+        datepicker('#start_date', {
+            position: 'bl',
+            ...datepickerConfig
+        });
+        datepicker('#end_date', {
+            position: 'bl',
+            ...datepickerConfig
+        });
+    });
+</script>
+
+
+mujhee itn acode hrr datepicker ki leey elag se likhan pr raha hi ye core mdouel ko calla kio nhi kr wa raha ya phir jo hmnee ek filter ki leye moduel helper banaya tha whn  agr likh dein tw wo page bhi sb mein call hua huga na tw hujyeega ? 
+
+
+ya ye btaaoo bhai ki iskoo worksuti se cala krne ki X forms modals hi krna x zarroori huga means dkeho tw DR se GRN tk ka flow set hi apna ok bss abb ye btaoo ki bhai , sacene kia ye esa koi poissble scee hi ki hrr page min jhn date picker hi woo  uski leye ye code krna pr raha hi ya abhi rehnee doun infutre woruste satndard X modal pr shift hua tb hi krnegee iak? abhi tw center page loader se load huta hi 
