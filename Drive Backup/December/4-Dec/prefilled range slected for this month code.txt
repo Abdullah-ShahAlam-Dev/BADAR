@@ -1,0 +1,9 @@
+Future Reference (Agar kabhi Biometric jaisa "This Month" prefill lagana ho): pr-report.blade.php mein sirf ye 2 cheezein badalni hongi:
+
+autoUpdateInput: false hata dein (ya true rakhein).
+start aur end ko startOf('month') par set karein:
+javascript
+var start = existingStart ? moment(existingStart, dateFormat) : moment().startOf('month');
+var end   = existingEnd ? moment(existingEnd, dateFormat) : moment();
+
+(Aur agar page load par default filter bhi apply karwana ho toh $('#start_date').val(start.format(dateFormat)) aur $('#end_date').val(end.format(dateFormat)) set kar dein.)

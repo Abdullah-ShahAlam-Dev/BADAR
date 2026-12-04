@@ -1,0 +1,56 @@
+**Haan, bilkul!** Field ke neeche red error text dikhane ke liye sirf ye **2 cheezein** karni hoti hain (save kar lein):
+
+1. **Blade mein:** Har input ko `<div class="form-group">` ke andar rakhein (ya `<x-forms.datepicker>` use karein).
+2. **Submit JS mein:** Raw `$.ajax` ki jagah Worksuite ka `$.easyAjax` use karein aur `container` pass karein:
+   ```javascript
+   $.easyAjax({
+       url: "{{ route('...') }}",
+       container: '#yourFormId',
+       type: "POST",
+       disableButton: true,
+       blockUI: true,
+       buttonSelector: "#saveBtn",
+       data: $('#yourFormId').serialize(),
+       success: function(response) {
+           if (response.status == 'success') {
+               window.location.href = response.redirectUrl;
+           }
+       }
+   });
+   ```
+   *(Reference: `resources/views/tasks/ajax/create.blade.php` — `container` pass karne se `$.easyAjax` automatically 422 errors ko har field ke neeche red text mein dikha deta hai!)*
+
+Bataiye, ab `RfqController.php` commit kar doon aur next (`VendorQuotationController.php`) par move karein?
+
+
+
+
+
+Ran commit RfqController date_format cleanup
+Ran check easyAjax vs Swal in all Procurement forms · Exited with code 1
+Ran scan all Procurement forms for easyAjax vs Swal
+
+**Commit done:** `36005a300` — `fix(procurement): [Cleanup] Rfq date_format validation, no 500 on invalid date`
+
+---
+
+### Notes Ke Liye: Kis Page Par `$.easyAjax` (Toast) Hai Aur Kis Par `Swal.fire` (Center Popup)
+
+| Form | Submit Method | UI Error Behaviour |
+| :--- | :--- | :--- |
+| `dr/create`, `dr/edit` | `$.easyAjax` (+ Swal confirm) | **Toast + red field border** |
+| `pr/create`, `pr/edit` | `$.easyAjax` (+ Swal confirm) | **Toast + red field border** |
+| `grn/show` (QC Modal) | `$.easyAjax` | **Toast + red field border** |
+| `invoices/create` | `$.easyAjax` | **Toast + red field border** |
+| `payments/create` | `$.easyAjax` | **Toast + red field border** |
+| `contracts/create`, `contracts/edit` | `$.easyAjax` | **Toast + red field border** |
+| `rfq/create`, `rfq/edit` | Raw `$.ajax` + `Swal.fire` | **Center Swal popup** |
+| `quotations/create` | Raw `$.ajax` + `Swal.fire` | **Center Swal popup** |
+| `cs/create` | Raw `$.ajax` + `Swal.fire` | **Center Swal popup** |
+| `po/create`, `po/edit` | Raw `$.ajax` + `Swal.fire` | **Center Swal popup** |
+| `grn/create` | Raw `$.ajax` + `Swal.fire` | **Center Swal popup** |
+| `contracts/show` (Renew Modal) | Raw `$.ajax` + `Swal.fire` | **Center Swal popup** |
+
+*(In future jab UI polish karein, sirf neeche wale 6 forms (`rfq`, `quotations`, `cs`, `po`, `grn/create`, `contracts/show`) ko `$.easyAjax` + `<div class="form-group">` par shift karna hoga.)*
+
+Bataiye, ab next controller (`VendorQuotationController.php` — 7 of 8) par move karein?
