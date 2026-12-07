@@ -13,7 +13,17 @@
 | **Pre-Generate by Cron** | Rows exist before user opens page. | Wastes rows on weekends/holidays/leave; complicates multi-company timezones and mid-day Load Mode toggles. |
 | **Hybrid** | Over-engineered for 5–9 rows per user. | Unnecessary complexity. |
 
-**Recommendation:** **On-Demand** via `SlotGeneratorService::ensureSlotsForReport(DailyReport $report, DailyReportSetting $setting)`. When a user opens `create` or `edit` (or toggles Load Mode), the service generates the slots idempotently (`firstOrCreate` on `(daily_report_id, slot_start_utc)`).
+**Recommendation:** **On-Demand + Lazy Header Creation.** Opening `create` computes the slot windows **in memory only** (`SlotGeneratorService::computeWindows(...)`) and renders them **without writing any rows to the database**. The `daily_reports` header + `daily_report_slots` rows are created atomically in one `DB::transaction` only on the first `slotSave` that contains non-empty `work_notes`. This guarantees zero empty draft rows in `daily_reports`, so existing Enforcement and Missing Reports ("any row = done") logic requires no complex content-checking.
+
+---
+
+## 1B. Settings Validation (Prevent Infinite Loops)
+Before saving `daily_report_settings` (and guarded inside `SlotGeneratorService`):
+- `slot_interval_minutes`: required integer, `min:15, max:720` (15 mins to 12 hours).
+- `day_start_time < day_end_time` (strictly less than).
+- Break window: if either `break_start_time` or `break_end_time` is provided, both are required, `break_start_time < break_end_time`, and `day_start_time <= break_start_time` and `break_end_time <= day_end_time`.
+- `load_start_time != load_end_time` (cross-midnight `18:00` → `09:00` next day).
+- Generator safety guard: `$intervalMinutes = max(15, (int) $intervalMinutes)`.
 
 ---
 
@@ -38,15 +48,15 @@ One shared method `generateWindows(Carbon $startLocal, Carbon $endLocal, int $in
    - `$endLocal = Carbon::parse("$reportDate $dayEndTime", $tz)`
    - `$breakStartLocal` / `$breakEndLocal` parsed on `$reportDate` (if both non-null).
 3. For **Load Mode** (`shift_type = 'load'`, D5, D7):
-   - **Exact Date-Attribution Rule (12:00 AM – 9:00 AM Cutoff):**
-     - The cutoff is `day_start_time` from `daily_report_settings` (default `09:00:00`) in `company()->timezone`.
-     - If a user toggles Load Mode ON when `localTime < day_start_time` (i.e. between `12:00 AM` and `8:59 AM`), the shift **started yesterday** at `load_start_time` (`6:00 PM`), so `report_date = today - 1 day`.
-     - If a user toggles Load Mode ON when `localTime >= day_start_time` (i.e. `9:00 AM` to `11:59 PM`), `report_date = today`.
-     - **Examples (with `day_start_time = 09:00 AM` on Dec 6):**
-       - Toggle ON at **1:00 AM** (Dec 6) → `01:00 < 09:00` → `report_date = 2026-12-05` (Dec 5 6:00 PM – Dec 6 9:00 AM).
-       - Toggle ON at **7:00 AM** (Dec 6) → `07:00 < 09:00` → `report_date = 2026-12-05` (Dec 5 6:00 PM – Dec 6 9:00 AM).
-       - Toggle ON at **3:00 PM** (Dec 6) → `15:00 >= 09:00` → `report_date = 2026-12-06` (Dec 6 6:00 PM – Dec 7 9:00 AM).
-       - Toggle ON at **7:00 PM** (Dec 6) → `19:00 >= 09:00` → `report_date = 2026-12-06` (Dec 6 6:00 PM – Dec 7 9:00 AM).
+   - **Exact Date-Attribution Rule (12:00 AM – `load_end_time` Cutoff):**
+     - The cutoff is `load_end_time` from `daily_report_settings` (default `09:00:00`) in `company()->timezone` (never hardcoded).
+     - If a user toggles Load Mode ON when `localTime < load_end_time` (i.e. between `12:00 AM` and `8:59 AM`), the shift **started yesterday** at `load_start_time` (`6:00 PM`), so `report_date = today - 1 day`.
+     - If a user toggles Load Mode ON when `localTime >= load_end_time` (i.e. `9:00 AM` to `11:59 PM`), `report_date = today`.
+     - **Examples (with `load_end_time = 09:00 AM` on Dec 6):**
+       - Toggle ON at **1:00 AM** (Dec 6) → `01:00 < 09:00` (`load_end_time`) → `report_date = 2026-12-05` (Dec 5 6:00 PM – Dec 6 9:00 AM).
+       - Toggle ON at **7:00 AM** (Dec 6) → `07:00 < 09:00` (`load_end_time`) → `report_date = 2026-12-05` (Dec 5 6:00 PM – Dec 6 9:00 AM).
+       - Toggle ON at **3:00 PM** (Dec 6) → `15:00 >= 09:00` (`load_end_time`) → `report_date = 2026-12-06` (Dec 6 6:00 PM – Dec 7 9:00 AM).
+       - Toggle ON at **7:00 PM** (Dec 6) → `19:00 >= 09:00` (`load_end_time`) → `report_date = 2026-12-06` (Dec 6 6:00 PM – Dec 7 9:00 AM).
    - `$startLocal = Carbon::parse("$reportDate $loadStartTime", $tz)` (e.g. `18:00` on `report_date`)
    - `$endLocal = Carbon::parse("$reportDate $loadEndTime", $tz)->addDay()` (e.g. `09:00` **next calendar day**)
    - Break window is `null` (D5: lunch break applies to day window only).
@@ -72,12 +82,14 @@ One shared method `generateWindows(Carbon $startLocal, Carbon $endLocal, int $in
 
 ---
 
-## 4. Enforcing D8 (Interval Change Effective Next Day)
-- When admin saves a new interval in Settings:
-  - Store `pending_interval_minutes = $newInterval` and `effective_from = now($tz)->addDay()->toDateString()`.
-  - Leave `slot_interval_minutes` unchanged for today.
-- When `SlotGeneratorService` runs for `$reportDate`:
-  - If `effective_from !== null && $reportDate >= $effective_from` and `pending_interval_minutes !== null`:
-    - Promote `slot_interval_minutes = pending_interval_minutes`, clear `pending_interval_minutes = null`, `effective_from = null`.
-  - Otherwise use `slot_interval_minutes`.
+## 4. Enforcing D8 (Interval Change Effective Next Day — Read-Only on User Requests)
+- **On Admin Settings Save:**
+  1. First promote any expired pending interval: if `effective_from !== null && $today >= $effective_from && pending_interval_minutes !== null`, set `slot_interval_minutes = pending_interval_minutes`, and clear `pending_interval_minutes = null`, `effective_from = null`.
+  2. Then, if the submitted interval differs from `slot_interval_minutes`, store `pending_interval_minutes = $newInterval` and `effective_from = now($tz)->addDay()->toDateString()`.
+- **Worked Example:**
+  - Initially `slot_interval_minutes = 120` (2h).
+  - On **Dec 1**, admin changes interval to **1h (60)**: `slot_interval_minutes` stays `120`; `pending_interval_minutes = 60`, `effective_from = 2026-12-02`.
+  - On **Dec 3**, admin changes interval to **3h (180)**: admin save first promotes `60` (`2026-12-02 <= 2026-12-03`) into `slot_interval_minutes = 60`, then stores `pending_interval_minutes = 180`, `effective_from = 2026-12-04`.
+- **Never write to `daily_report_settings` from user requests.** `SlotGeneratorService` computes the effective interval at read time:
+  - `$effectiveInterval = ($setting->effective_from && $reportDate >= $setting->effective_from && $setting->pending_interval_minutes) ? $setting->pending_interval_minutes : $setting->slot_interval_minutes;`
   - Existing `daily_report_slots` rows are never regenerated or deleted.

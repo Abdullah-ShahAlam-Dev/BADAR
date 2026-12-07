@@ -1,5 +1,6 @@
 # 05 — Open Questions for Lead
 
+> **SUPERSEDED by PHASE2 decisions** (all developer decisions D1–D13 are documented in `PHASE2/`).  
 > **Mode:** Audit Only — Please confirm these with the lead before Phase 2 (Technical Design & Implementation).
 
 1. **Uneven Interval Remainder (9:00 AM – 6:00 PM = 9 hours):**  

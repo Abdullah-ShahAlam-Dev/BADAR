@@ -1,5 +1,6 @@
 # 03 — Slot Generation, Settings UI & Cron Audit
 
+> **SUPERSEDED by PHASE2 decisions** (no `slot_reporting_enabled` master toggle; see `PHASE2/` for final design).  
 > **Mode:** Audit Only (No code or DB changes made)
 
 ---

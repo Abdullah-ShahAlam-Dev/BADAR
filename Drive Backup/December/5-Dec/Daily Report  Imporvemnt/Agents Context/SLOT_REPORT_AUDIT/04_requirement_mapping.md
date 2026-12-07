@@ -1,5 +1,6 @@
 # 04 — Requirement Mapping (Lead's 6 Requirements)
 
+> **SUPERSEDED by PHASE2 decisions** (no `slot_reporting_enabled` master toggle; see `PHASE2/` for final design).  
 > **Mode:** Audit Only (No code or DB changes made)
 
 | # | Requirement (Dec 2 Email) | What Exists Now | What Is Missing | Risk Level | Likely Files Affected |

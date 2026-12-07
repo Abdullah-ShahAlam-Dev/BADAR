@@ -1,0 +1,3 @@
+git pull
+php artisan migrate --force
+php artisan optimize:clear
