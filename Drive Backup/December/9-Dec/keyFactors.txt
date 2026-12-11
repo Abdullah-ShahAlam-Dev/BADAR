@@ -1,0 +1,6 @@
+Categories
+Sub Categories
+SKU
+Variation===>(Color, size, Colour, Shade)
+UoM
+

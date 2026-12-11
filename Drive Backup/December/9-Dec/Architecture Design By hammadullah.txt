@@ -1,0 +1,16 @@
+Products management
+Products module (completed)
+
+(CRUD) Main modules (kisi k sath linked nahi hen)
+1. Attributes
+name, value, category_id, sub category id
+
+
+Products module (existing):
+Add  products form (variations and attributes fetch from main table)
+attributes fetch by category and sub category id in to product creating from
+select category based attributes then select, then create variations
+
+new table: product_variations (for variations saving)
+fields: id, product_id, variation_id,price, stock, sku	
+

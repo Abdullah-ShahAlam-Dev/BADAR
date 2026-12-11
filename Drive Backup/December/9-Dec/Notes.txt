@@ -1,0 +1,15 @@
+Bilkul simple rule hai:
+
+- **Unit Type** = **Choti / Base Unit** jismein aapka stock count hoga (e.g. **`Meter`**).
+- **Convert From Unit** = **Bari / Packing Unit** jismein aap kharidte ya issue karte hain (e.g. **`Roll`** ya **`Rim`**).
+- **Factor** = Ek bari unit mein kitni choti units hain (e.g. **`10`** — matlab **1 Roll = 10 Meter**).
+
+**Example (10 Meter Wire):**
+1. Agar aap **Roll** mein kharidte hain aur **Meter** mein stock rakhte hain:  
+   - **Unit Type**: `Meter`  
+   - **Convert From Unit**: `Roll`  
+   - **Factor**: `10`  
+   *(Matlab: 1 Roll = 10 Meter)*
+2. Agar aap **sirf Meter** mein hi kharidte aur stock rakhte hain (koi Roll/Box nahi):  
+   - **Unit Type**: `Meter`  
+   - **Convert From Unit**: khali chhor dein.
