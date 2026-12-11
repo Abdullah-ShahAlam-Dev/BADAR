@@ -1,0 +1,200 @@
+TASK: Build an idempotent Artisan seeding command for warehouse C2. Laravel/Worksuite project (pms_badar). No commit/push without approval. Do not touch the existing ~4,000 products.
+
+CONTEXT
+- D4 Warehouse Rule (products.warehouse_id, one product = one warehouse) stays as-is. Do not modify it.
+- Before writing insert logic, inspect app/Http/Requests/Product/StoreProductRequest.php and UpdateProductRequest.php: report the exact uniqueness rule on products.name / product_code (per company_id only, or per company_id + warehouse_id?). The seeder must not violate it — if name uniqueness is company-wide, make seeded names unique in a way that still reads cleanly (e.g. keep brand in the name only where it already was, do not add artificial suffixes unless truly required to satisfy the constraint).
+- Find or create Warehouse "C2" (code 11B-C2) using the existing Warehouse entity.
+
+DATA: the MASTER INVENTORY sheet only (not any other sheet in the workbook), 3 sections:
+
+SOUND INVENTORY (Category, Item Name, Qty, Remarks):
+PA System, Line Array Speaker 1 (Audio Inn by Qazzafi), 1, "total 8 hai"
+PA System, Line Array Speaker 2 (Audio Inn by Qazzafi), 1
+PA System, Line Array Speaker 3 (Audio Inn by Qazzafi), 1
+PA System, Line Array Speaker 4 (Audio Inn by Qazzafi), 1
+PA System, Line Array Speaker 5 (Audio Inn by Qazzafi), 1
+PA System, Line Array Speaker 6 (Audio Inn by Qazzafi), 1
+PA System, Line Array Speaker 7 (Audio Inn by Qazzafi), 1
+PA System, Line Array Speaker 8 (Audio Inn by Qazzafi), 1
+PA System, Subwoofer Speaker 1 (Audio Inn by Qazzafi), 1, "total 2 hai"
+PA System, Subwoofer Speaker 2 (Audio Inn by Qazzafi), 1
+PA System, 4 Acoustic Monitor Speaker 1 (Audio Inn by Qazzafi), 1, "total 8 hai"
+PA System, 4 Acoustic Monitor Speaker 2 (Audio Inn by Qazzafi), 1
+PA System, 4 Acoustic Monitor Speaker 3 (Audio Inn by Qazzafi), 1
+PA System, 4 Acoustic Monitor Speaker 4 (Audio Inn by Qazzafi), 1
+PA System, 4 Acoustic Monitor Speaker 5 (Audio Inn by Qazzafi), 1
+PA System, 4 Acoustic Monitor Speaker 6 (Audio Inn by Qazzafi), 1
+PA System, 4 Acoustic Monitor Speaker 7 (Audio Inn by Qazzafi), 1
+PA System, 4 Acoustic Monitor Speaker 8 (Audio Inn by Qazzafi), 1
+PA System, JBL Monitor Speaker 1 (Audio Inn by Qazzafi), 1, "total 4 hai"
+PA System, JBL Monitor Speaker 2 (Audio Inn by Qazzafi), 1
+PA System, JBL Monitor Speaker 3 (Audio Inn by Qazzafi), 1
+PA System, JBL Monitor Speaker 4 (Audio Inn by Qazzafi), 1
+PA System, JBL Main Speaker 1 (Audio Inn by Qazzafi), 1, "total 4 hai"
+PA System, JBL Main Speaker 2 (Audio Inn by Qazzafi), 1
+PA System, JBL Main Speaker 3 (Audio Inn by Qazzafi), 1
+PA System, JBL Main Speaker 4 (Audio Inn by Qazzafi), 1
+PA System, Front Fill Speaker, blank  [category was blank in source, set to "PA System"]
+PA System, Stage Monitor / Wedge, blank  [category was blank in source, set to "PA System"]
+PA System, Drum Fill Speaker, blank  [category was blank in source, set to "PA System"]
+PA System, Side Fill Speaker, blank  [category was blank in source, set to "PA System"]
+Amplification, Power Amplifier, blank
+Processing, DSP / Speaker Processor, blank
+Processing, System Controller, blank
+Audio Mixer, Digital Mixing Console, blank
+Audio Mixer, Analog Mixing Console, blank
+Audio Mixer, Digital Stage Box, blank
+Audio Mixer, Analog Stage Box / Snake, blank
+Audio Mixer, Audio Splitter, blank
+Microphones, Wireless Handheld Microphone, blank
+Microphones, Wireless Headset Microphone, blank
+Microphones, Wireless Lavalier Microphone, blank
+Microphones, Wired Vocal Microphone, blank
+Microphones, Wired Instrument Microphone, blank
+Microphones, Podium / Gooseneck Microphone, blank
+Microphones, Boundary / Conference Microphone, blank
+Microphones, Drum Microphone Set, blank
+DI / Audio, DI Box - Active, blank
+DI / Audio, DI Box - Passive, blank
+Playback, Media / Playback Player, blank
+Playback, Laptop / Playback Computer, blank
+Monitoring, In-Ear Monitor System, blank
+Monitoring, Wireless IEM Transmitter, blank
+Monitoring, Wireless IEM Receiver, blank
+Communication, Stage Intercom / Talkback System, blank
+Stands, Microphone Stand - Boom, blank
+Stands, Microphone Stand - Straight, blank
+Stands, Speaker Stand / Tripod, blank
+Stands, Speaker Pole / Distance Rod, blank
+Rigging, Speaker Rigging Frame / Hardware, blank
+Cabling, XLR Microphone Cable, blank
+Cabling, Speaker Cable, blank
+Cabling, Multicore / Snake Cable, blank
+Cabling, AES / Digital Audio Cable, blank
+Cabling, Patch Cable, blank
+Cabling, Cable Reel, blank
+Power, Power Distribution Box, blank
+Power, Power Extension Cable, blank
+Accessories, Flight Case / Rack Case, blank
+Accessories, Microphone Clip, blank
+Accessories, DI Box Accessories, blank
+Accessories, Spare Connectors / Adapters, blank
+Accessories, Cable Ramp / Cable Protector, blank
+Accessories, Gaffer Tape / Marking Tape, blank
+
+LIGHT INVENTORY (all Qty blank, Category, Item Name):
+Moving Lights, Moving Head Beam
+Moving Lights, Moving Head Spot
+Moving Lights, Moving Head Wash
+Moving Lights, Moving Head Hybrid
+Moving Lights, LED Moving Head
+LED Fixtures, LED PAR
+LED Fixtures, LED Bar / Batten
+LED Fixtures, Pixel Bar
+LED Fixtures, LED Profile / Ellipsoidal
+LED Fixtures, LED Fresnel
+Conventional, Fresnel Light
+Conventional, Follow Spot
+Conventional, Profile / Ellipsoidal Spotlight
+Effects, Blinder / Audience Blinder
+Effects, Strobe Light
+Effects, Hazer Machine
+Effects, Fog Machine
+Effects, Confetti / Effect Lighting Fixture
+Control, Lighting Console
+Control, Backup Lighting Console
+Control, DMX Controller
+Control, DMX Interface / Node
+Control, DMX Splitter / Booster
+Control, Wireless DMX System
+Control, DMX Terminator
+Rigging, Lighting Truss - Straight
+Rigging, Lighting Truss - Corner
+Rigging, Truss Base / Tower
+Rigging, Motor / Hoist
+Rigging, Coupler / Clamp
+Rigging, Safety Cable
+Rigging, Half Coupler
+Stands, Lighting Stand
+Stands, Heavy Duty Lighting Stand
+Stands, Follow Spot Stand
+Cabling, DMX Cable
+Cabling, Power Cable
+Cabling, Power Extension Cable
+Cabling, Power Link Cable
+Cabling, Cable Reel
+Power, Power Distribution Box
+Power, Dimmer Pack
+Power, Power Sequencer
+Accessories, Gel / Filter Frame
+Accessories, Barn Door
+Accessories, Gobo Holder
+Accessories, Gobo Set
+Accessories, Flight Case
+Accessories, Clamp / Mounting Hardware
+Accessories, Blackout / Lighting Accessories
+
+SMD INVENTORY (all Qty blank, Category, Item Name):
+LED Screen, Indoor LED Panel
+LED Screen, Outdoor LED Panel
+LED Screen, Curved LED Panel
+LED Screen, Transparent LED Panel
+LED Screen, LED Floor Panel
+LED Screen, LED Banner / Mesh Panel
+LED Screen, LED Screen Module
+Processing, LED Video Processor
+Processing, LED Video Scaler
+Processing, LED Video Controller
+Processing, Video Switcher
+Processing, Seamless Switcher
+Processing, Image Splitter / Distribution Unit
+Sending, LED Sending Card
+Sending, Sending Box / Sender
+Receiving, LED Receiving Card
+Receiving, Receiving Box
+Control, LED Control System
+Control, Control Laptop / Computer
+Control, Backup Control System
+Signal, HDMI Cable
+Signal, SDI Cable
+Signal, DVI Cable
+Signal, DisplayPort Cable
+Signal, CAT6 / Data Cable
+Signal, Fiber Optic Signal Cable
+Signal, Signal Converter / Extender
+Power, LED Power Supply
+Power, Power Distribution Box
+Power, Power Cable / Link Cable
+Power, Power Extension Cable
+Power, Power Connector / Link
+Structure, Ground Support Structure
+Structure, LED Hanging Frame
+Structure, Stacking Base / Support
+Structure, LED Screen Truss
+Structure, Rigging Clamp / Hardware
+Structure, Safety Cable
+Accessories, LED Panel Flight Case
+Accessories, LED Module Spare
+Accessories, Spare Power Supply
+Accessories, Spare Receiving Card
+Accessories, Spare Data Cable
+Accessories, Spare Signal Adapter
+Accessories, LED Panel Repair Tools
+Accessories, LED Module Mask / Spare Parts
+Accessories, Pixel / Cabinet Service Accessories
+Testing, LED Screen Test Card / Tester
+Testing, Signal / Cable Tester
+
+RULES
+1. Hardcode this data as a PHP array in the command.
+2. Section -> product_category ("Sound Inventory", "Light Inventory", "SMD Inventory"). Category column -> product_sub_category under that category.
+3. Group the 5 "total N hai" sequences (Line Array x8, Subwoofer x2, Acoustic Monitor x8, JBL Monitor x4, JBL Main x4 = 26 source rows) into ONE product each, with has_serial_tracking = true and opening quantity = N. Do NOT create 26 separate products or 26 variant rows.
+4. Extract "(Audio Inn by Qazzafi)" out of the name into products.brand; clean name becomes e.g. "Line Array Speaker".
+5. All other 142 rows (blank Qty) become ordinary catalog products with qty = 0, no stock entry.
+6. Set on every created product: warehouse_id = C2's id, is_template = 0, item_type = 'stockable', track_inventory = 1, company_id = <ask me if ambiguous>, unit_id = default "Pcs" unit (ask me if no such unit type exists).
+7. Idempotency: skip creating a product if one already exists with the same (name, warehouse_id, company_id); on re-run do not duplicate stock entries either.
+8. For the 26 rows with Qty, call Modules\Inventory\Services\StockManagerService::addStock() with transactionType = 'opening', warehouseId = C2's id.
+9. Each product + its stock entry in its own DB transaction; collect and report any row that fails instead of stopping the whole run.
+10. Add a --dry-run flag that prints a preview (resulting product name, category, sub-category, brand, qty, serial count) without writing to DB, and a final count: total source rows read (168), total products that will be created, total skipped as already existing.
+
+OUTPUT: run with --dry-run first and paste me the full preview + counts. Do not run for real until I approve it.
