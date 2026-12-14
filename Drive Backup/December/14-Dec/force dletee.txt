@@ -1,0 +1,19 @@
+TASK: Fix an inconsistency in admin-level force-delete check. Laravel project (pms_badar). No commit without approval.
+
+In Modules/Inventory/Http/Controllers/ProductAttributeController.php, deleteValue():
+Currently it checks `user()->permission('manage_product_attributes') !== 'all'` to decide whether to block a force-delete.
+This is inconsistent with authorizeAttributes() in the same file, which grants access via `in_array('admin', user_roles())` OR permission check.
+
+Update deleteValue()'s privileged check to also allow users with the 'admin' role, matching authorizeAttributes()'s pattern:
+Replace the condition with something like:
+if ($count > 0) {
+    $isAdmin = in_array('admin', user_roles()) || user()->permission('manage_product_attributes') === 'all';
+    if (!$isAdmin) {
+        return Reply::error(...);
+    }
+    ...
+}
+
+Verify: an admin-role user (even if manage_product_attributes permission is not literally 'all') can now see the "confirm_required" response and successfully force-delete an in-use value. A non-admin, non-'all'-permission user still gets blocked. Do not change anything else in this method.
+
+Report the diff only. No commit until approved.

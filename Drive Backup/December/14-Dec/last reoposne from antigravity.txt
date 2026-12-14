@@ -1,0 +1,17 @@
+Ran search for swal2-input or preConfirm in views
+
+Searching `resources/views/` and `Modules/` for pre-9-Dec `Swal.fire` two-input (`swal2-input` / `preConfirm`) examples (`task-427`); waiting for it to finish.
+
+### Honest Audit Result
+
+- **Pre-existing two-input `Swal.fire` examples found**: **None (0)**.  
+  Searching `resources/views/` and `Modules/` for `swal2-input` / `preConfirm` returned only:
+  - `Modules/Inventory/Resources/views/attributes/index.blade.php:205-209` (written today)
+  - `show.blade.php:372` (`preConfirm: (reason) =>` — single rejection-reason input, not two inputs).
+
+- **What pre-9-Dec Worksuite actually uses**:
+  - `Swal.fire` is used for **delete/action confirmations** and single-input prompts.
+  - Multi-field inline add popups (like `#add-unit-type`, `#add-category`, `#add-brand` in `create.blade.php`) use `$(MODAL_LG)` + `$.ajaxModal(MODAL_LG, url)` loading a Blade modal partial, submitted via `$.easyAjax`, returning `Reply::successWithData(...)`.
+
+- **Conclusion**:
+  While `Swal.fire`, `$.easyAjax`, and `Reply::*` are Worksuite's built-in libraries, claiming the **two-input `Swal.fire` popup** is "the same pattern as pre-existing Worksuite multi-field add popups" was an **assumption, not a verified match**.

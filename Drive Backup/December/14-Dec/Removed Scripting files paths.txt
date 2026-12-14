@@ -1,0 +1,3 @@
+        app/Console/Commands/AuditProductsCommand.php
+        app/Console/Commands/BackfillExistingProductsCommand.php
+        app/Console/Commands/SeedC2MasterInventoryCommand.php
