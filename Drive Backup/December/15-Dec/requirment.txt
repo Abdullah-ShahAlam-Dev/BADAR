@@ -1,0 +1,12 @@
+JO existing hceezhien hi sbb kxh theke hi bss thoree si o impormet chayein jo mein baat raha hu
+
+requirment ye hain ki 
+
+Opeinign Stock form pr Pick by reference chayein ok  that means  ki  user product sleect krien tw uska all related filed jo bhi datya hi wwo fetch hu kr ajyein 
+
+Opeining Stock page ka proper View bneega. lead nee bss itna bola hi furthe mera sunoo ( jis se jo bhi openign stokc atien jatein hi wo index pr ajyeega ? show page bneega  klia ? us mien kia huga iska ans krooge app mujhee ?
+
+product/create form means Add product button krne pr jo form ata hina abb whnn se  hamein pricing  warehouse hatana hi 
+means (http://127.0.0.1:8000/account/products/create) is page  pr warehouse hateega ok and is mien se  hi pricing  bhi hatane hi means  Senior team lead ka idea ye hain ki bhai hmm product moduel ko bss ye as a show krnegee ki bhai apki system mein yee yee producty  exist krtiihain emans jo mene varaituins wala kaam kra hi woo unko psnd aya hi keh rhien ki bhai varaitouion product wgeera sbb add krna product/create foirm mein hujyeega pricing filed
+Purchase Price, price ye donoo hteega na ? i might  be prcing easilyy hujyeega but ware house chukein hrr product se tioghtlyy coplued hi shydd isko proer check krrorgee khein  koi bhi esee cheez nhi hunee chayein ki previous record dirty ki wjahse codee prodcution mein phtein 
+
