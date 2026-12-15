@@ -1,0 +1,6 @@
+page 
+ProductController.php
+
+Line 119 pr         $product->price = $request->filled('price') ? $request->price : 0;
+
+abhi ye rakaha hi tkaein Schema pr jo contraint laaga hua hi not Null ka us wajah se crash na krein 
