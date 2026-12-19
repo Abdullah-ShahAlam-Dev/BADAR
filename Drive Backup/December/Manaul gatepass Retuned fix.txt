@@ -1,0 +1,6 @@
+
+@if($gatePass->status == 'open' && user()->permission('verify_gate_pass') != 'none')
+
+
+
+@if($gatePass->status == 'open' && !$gatePass->stock_out_id && user()->permission('verify_gate_pass') != 'none')

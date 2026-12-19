@@ -1,0 +1,20 @@
+Ran search all action comparisons on GatePassApprovalLog · Exited with code 1
+Ran search all action references in GatePass and Inventory
+
+### 1. Audit Result: `GatePassApprovalLog->action` Dependencies
+Poore `Modules/GatePass/` aur `Modules/Inventory/` mein `git grep` kar liya hai — **`'returned'` action ko kahin bhi match/compare nahi kiya jata!**
+- Sirf ek jagah read hota hai: [show.blade.php](file:///c:/wamp64/www/pms_badar/Modules/GatePass/Resources/views/ajax/show.blade.php#L486):
+  `{{ strtoupper(str_replace('_', ' ', $log->action)) }}`
+- Kisi controller, service, notification, ya report mein `where('action', 'returned')` ya `$log->action == 'returned'` nahi hai — yani **0% regression risk**.
+
+---
+
+### 2. Design Confirmation (Point 3: Batch-Level Summary)
+Current fix **per-RETURN-CALL (batch) level summary** hai:
+- Agar ek Return submission mein 3 items hon (`1 Good`, `1 Damaged`, `1 Missing`), to **1 `GatePassApprovalLog` row** banegi:
+  - **Action:** `partial_settled` → UI par **`PARTIAL SETTLED`**
+  - **Remarks:** `Mixed return/settlement (Ret: 1, Dmg: 1, Lost: 1) recorded at Warehouse Store by ... via RET-XXXXX`
+- Agar poora batch sirf Good ho → **`RETURNED`**, sirf Damaged ho → **`DAMAGED SETTLED`**, sirf Missing ho → **`MISSING SETTLED`**.
+- *(Aur item-by-item detail upar `Returned & Settled Items History` table mein pehle se hi alag-alag rows mein dikhti hai!)*
+
+Aap ye audit result Claude ko bhej dein, aur browser mein ek naya test return karke Approval History check kar lein — phir bolein to `StockReturnService.php` commit kar doon!
