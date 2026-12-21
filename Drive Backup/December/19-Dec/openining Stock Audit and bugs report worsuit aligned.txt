@@ -10,6 +10,21 @@ Is page par yeh **6 exact issues** hain:
 - [ajax/create.blade.php](file:///c:/wamp64/www/pms_badar/Modules/Inventory/Resources/views/opening-stock/ajax/create.blade.php#L27-L36) (Right Modal form) mein bhi **same** `id="warehouse_id"` aur `id="product_id"` hain.
 - Jab `openRightModal` open hota hai, toh modal ka JS (`$('#warehouse_id').change(...)` aur `$('#product_id').change(...)`) DOM ke pehle element yani **index filter** ko target karta hai, modal ke select ko nahi.
 
+
+
+Fix apply kar diya hai opening-stock/ajax/create.blade.php mein:
+
+Modal ke <select> IDs ko opening_warehouse_id aur opening_product_id kar diya hai (name="warehouse_id" aur name="product_id" bilkul same hain).
+Modal ke JS selectors (#opening_warehouse_id, #opening_product_id) ab sirf modal ke dropdowns ko target karte hain, index filter bar ko nahi.
+
+Ab aap /account/inventory-opening-stock par + Add Opening Stock open karke Warehouse select karein — Product dropdown aur Product Reference Details card dono turant kaam karenge!
+
+acga ye warehouse id and oeping warehouse id emin kai frq hi ?
+
+Farq sirf HTML id aur form name ka hai:
+
+name="warehouse_id" (Backend ke liye): Jab form save hota hai toh controller $request->warehouse_id padhta hai — yeh bilkul same warehouse_id hi hai.
+id="opening_warehouse_id" (Frontend / jQuery ke liye): Ek HTML page par do elements ka same id nahi hona chahiye. Index page ke filter par id="warehouse_id" pehle se laga hai, isliye modal ke select ka id opening_warehouse_id rakha taake dono clash na karein.
 ### 4. Lock / Unlock UX Deadlock (`index.blade.php` + `ajax/create.blade.php`)
 - [index.blade.php](file:///c:/wamp64/www/pms_badar/Modules/Inventory/Resources/views/opening-stock/index.blade.php#L71-L75) mein jab `inventory_opening_locked` true hota hai, toh **"Add Opening Stock"** button hide ho jata hai.
 - Lekin **Lock/Unlock button** (`#toggle-lock-btn`) sirf [ajax/create.blade.php](file:///c:/wamp64/www/pms_badar/Modules/Inventory/Resources/views/opening-stock/ajax/create.blade.php#L7-L12) ke andar hai — matlab agar lock ho gaya toh admin is page se Create modal open hi nahi kar sakta unlock karne ke liye.

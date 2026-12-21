@@ -1,0 +1,34 @@
+TransactionReportDataTable.php
+
+
+In Modules/Inventory, please do the following Core Worksuite UI/UX & DataTable polish items (ask me before changing anything outside this list, and test every endpoint + sort query after editing):
+
+1. Fix DataTable Column Titles (`DT_RowIndex` showing as "D T Row Index"):
+   - Add explicit `'title' => '#'` on `DT_RowIndex` and explicit `'title' => ...` on all columns in `getColumns()` (like `app/DataTables/ProductsDataTable.php`) across:
+     - `Modules/Inventory/DataTables/WarehousesDataTable.php`
+     - `Modules/Inventory/DataTables/StockInDataTable.php`
+     - `Modules/Inventory/DataTables/StockOutDataTable.php`
+     - `Modules/Inventory/DataTables/ReturnsDataTable.php`
+     - `Modules/Inventory/DataTables/AssetsDataTable.php`
+     - `Modules/Inventory/DataTables/AdjustmentsDataTable.php`
+     - `Modules/Inventory/DataTables/Reports/*.php` (all 6 report DataTables)
+
+2. Enable BelongsTo Relation Column Sorting (and live-test each sort query):
+   - Replace `'orderable' => false` with proper BelongsTo dot-notation `'name'` where safe:
+     - `AdjustmentsDataTable.php`: `product.name`, `warehouse.name`, `creator.name`
+     - `AssetsDataTable.php` & `Reports/AssetReportDataTable.php`: `employee.name`
+     - `StockInDataTable.php`: `creator.name`
+     - `StockOutDataTable.php`: `employee.name`, `department.team_name`, `HOD.name`, `storeStaff.name`
+     - `Reports/TransactionReportDataTable.php`: `product.name`, `warehouse.name`, `creator.name`
+     - `Reports/AuditLogReportDataTable.php`: `user.name`
+   - Keep `'orderable' => false` on `#`, `Action`, attachments, and computed/aggregate columns (`total_value`, `current_stock`, `qty_display`, `original_issue_ref`, `returned_by`, `category_name`).
+
+3. `StockOutDataTable.php` Status Column Alignment:
+   - Update `editColumn('status')` to Core Worksuite colored dot + text style (`<i class="fa fa-circle mr-1 ... f-10"></i>`) and handle `returned` and `partial_returned` statuses as well.
+
+4. `OpeningStock` Fixes (held earlier):
+   - Fix duplicate `#warehouse_id` / `#product_id` IDs between `opening-stock/index.blade.php` filters and `opening-stock/ajax/create.blade.php` modal.
+   - Move/expose `#toggle-lock-btn` on `opening-stock/index.blade.php` when `inventory_opening_locked` is true so admin can unlock from the index page.
+
+5. Optional `inventory-ledger` (`/account/inventory-ledger`):
+   - Audit `InventoryLedgerController` and `ledger/index.blade.php` (`Stock Ledger` + `Document Edit History` tabs) and align with `x-filters.filter-box` + Yajra DataTables while preserving the `Closing Balance` calculation when filtered by product.
