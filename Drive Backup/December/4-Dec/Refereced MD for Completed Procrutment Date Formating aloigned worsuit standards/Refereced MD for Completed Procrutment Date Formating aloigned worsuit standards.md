@@ -19,24 +19,58 @@
 
 ## 2. Form Date Inputs (Create / Edit / Modals)
 - **Never use `<input type="date">`** (browser native picker ignores `company()->date_format`).
-- **Standard Input:**
-  ```html
-  <input type="text" name="my_date" id="my_date" class="form-control date-picker"
-      placeholder="{{ __('placeholders.date') }}"
-      value="{{ now(company()->timezone)->format(company()->date_format) }}" autocomplete="off" required>
+- **Standard Input (`<x-forms.datepicker>`):**
+  ```blade
+  <x-forms.datepicker fieldId="my_date" fieldLabel="My Date Label"
+      fieldName="my_date" fieldRequired="true"
+      :fieldPlaceholder="__('placeholders.date')"
+      :fieldValue="now(company()->timezone)->format(company()->date_format)" />
   ```
-- **Edit Prefill (Null-Safe):**
-  ```php
-  value="{{ $model->my_date ? $model->my_date->format(company()->date_format) : '' }}"
+- **Edit Prefill (Null-Safe) — depends on whether the Model casts this field:**
+
+  **If Model has `$casts = ['my_date' => 'date']` (or `protected $dates`) — Core Worksuite standard for cast fields (expenses, tasks, projects, employees' `joining_date`/`date_of_birth`/`last_date`):**
+  ```blade
+  :fieldValue="$model->my_date ? $model->my_date->format(company()->date_format) : ''"
   ```
+
+  **If Model does NOT cast this field (confirmed uncast columns — employees' `probation_end_date`/`notice_period_*`/`internship_end_date`/`contract_end_date`/`marriage_anniversary_date`, and currently Inventory's `InventoryAsset` `assigned_date`/`return_date`):**
+  ```blade
+  :fieldValue="$model->my_date ? \Carbon\Carbon::parse($model->my_date)->format(company()->date_format) : ''"
+  ```
+
+  > **Rule verified against Core Worksuite source:** Cast fields never use `Carbon::parse()` on read (show/edit/table) — direct `->format()`/`->translatedFormat()` works because Eloquent already returns a Carbon instance. Uncast fields MUST use `Carbon::parse()` to avoid a crash (`Call to a member function format() on string`), since the raw DB string is returned as-is.
+  >
+  > **Save/Controller side is unaffected by casting** — `Carbon::createFromFormat(company()->date_format, $request->my_date)->format('Y-m-d')` is always required at save time regardless of whether the Model casts the field, because form input always arrives as a plain string in the company's display format.
+  >
+  > **Best practice for new modules:** add `$casts` for every date column at Model-creation time (cleaner reads everywhere — show, edit, DataTables, alerts, date math). The uncast pattern above is a safe fallback, not something to intentionally choose for new modules.
+
 - **JS Initialization:**
   ```javascript
   datepicker('#my_date', { position: 'bl', ...datepickerConfig });
   ```
-- **Bootstrap Modal Datepicker Fix:**
-  ```css
-  .qs-datepicker-container { z-index: 1060 !important; }
-  ```
+
+> **NOTE (added after Inventory module alignment):** `<x-forms.datepicker>` is the correct component-based pattern, confirmed universal across `employees`/`leaves`/`expenses`/`tasks`/`projects`. Raw `<x-forms.label>` + manual `<input>` was an inconsistency found only in Procurement module and should NOT be used as reference for new modules.
+
+### ⚠️ Known Inconsistency — Procurement Module (Not Yet Fixed)
+The following Procurement files still use the OLD/WRONG raw `<x-forms.label>` + `<input class="date-picker">` pattern instead of `<x-forms.datepicker>`. These were NOT fixed during the Inventory alignment pass and are flagged here so they are NOT mistaken for a valid reference pattern in future sessions:
+
+- `Modules/Procurement/Resources/views/contracts/create.blade.php` — fields: `start_date`, `end_date`, `renewal_date`
+- `Modules/Procurement/Resources/views/contracts/edit.blade.php` — fields: `start_date`, `end_date`, `renewal_date`
+- `Modules/Procurement/Resources/views/contracts/show.blade.php` — field: `new_end_date`
+- `Modules/Procurement/Resources/views/cs/create.blade.php` — field: `evaluation_date`
+- `Modules/Procurement/Resources/views/grn/create.blade.php` — fields: `receiving_date`, `delivery_challan_date`
+- `Modules/Procurement/Resources/views/grn/show.blade.php` — field: `inspection_date`
+- `Modules/Procurement/Resources/views/invoices/create.blade.php` — fields: `invoice_date`, `due_date`
+- `Modules/Procurement/Resources/views/payments/create.blade.php` — field: `payment_date`
+- `Modules/Procurement/Resources/views/po/create.blade.php` — fields: `po_date`, `expected_delivery_date`
+- `Modules/Procurement/Resources/views/po/edit.blade.php` — fields: `po_date`, `expected_delivery_date`
+- `Modules/Procurement/Resources/views/pr/create.blade.php` — fields: `request_date`, `required_date`
+- `Modules/Procurement/Resources/views/pr/edit.blade.php` — fields: `request_date`, `required_date`
+- `Modules/Procurement/Resources/views/quotations/create.blade.php` — fields: `quotation_date`, `valid_until`
+- `Modules/Procurement/Resources/views/rfq/create.blade.php` — fields: `issue_date`, `submission_deadline`
+- `Modules/Procurement/Resources/views/rfq/edit.blade.php` — fields: `issue_date`, `submission_deadline`
+
+**Action for future session:** These should eventually be converted to `<x-forms.datepicker>` the same way Inventory's `assets` forms were — this is tracked technical debt, not a pattern to copy.
 
 ---
 

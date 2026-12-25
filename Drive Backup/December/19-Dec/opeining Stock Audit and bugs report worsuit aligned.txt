@@ -1,0 +1,23 @@
+Is page par yeh **6 exact issues** hain:
+
+---
+
+### 2. DataTable Column Sorting / Searching (`OpeningStockDataTable.php`)
+- [OpeningStockDataTable.php](file:///c:/wamp64/www/pms_badar/Modules/Inventory/DataTables/OpeningStockDataTable.php#L114-L127) mein `product_name` (`product.name`), `warehouse_name` (`warehouse.name`), aur `added_by` (`creator.name`) columns **orderable/searchable** hain, lekin `query()` mein in tables ka `join` nahi hai (sirf `with()` eager-load hai). In column headers par click karke sort karne par SQL error aa sakta hai.
+
+### 3. Duplicate IDs Bug — Create Modal vs Index Filters
+- [index.blade.php](file:///c:/wamp64/www/pms_badar/Modules/Inventory/Resources/views/opening-stock/index.blade.php#L13-L25) ke filter bar mein `id="warehouse_id"` aur `id="product_id"` hain.
+- [ajax/create.blade.php](file:///c:/wamp64/www/pms_badar/Modules/Inventory/Resources/views/opening-stock/ajax/create.blade.php#L27-L36) (Right Modal form) mein bhi **same** `id="warehouse_id"` aur `id="product_id"` hain.
+- Jab `openRightModal` open hota hai, toh modal ka JS (`$('#warehouse_id').change(...)` aur `$('#product_id').change(...)`) DOM ke pehle element yani **index filter** ko target karta hai, modal ke select ko nahi.
+
+### 4. Lock / Unlock UX Deadlock (`index.blade.php` + `ajax/create.blade.php`)
+- [index.blade.php](file:///c:/wamp64/www/pms_badar/Modules/Inventory/Resources/views/opening-stock/index.blade.php#L71-L75) mein jab `inventory_opening_locked` true hota hai, toh **"Add Opening Stock"** button hide ho jata hai.
+- Lekin **Lock/Unlock button** (`#toggle-lock-btn`) sirf [ajax/create.blade.php](file:///c:/wamp64/www/pms_badar/Modules/Inventory/Resources/views/opening-stock/ajax/create.blade.php#L7-L12) ke andar hai — matlab agar lock ho gaya toh admin is page se Create modal open hi nahi kar sakta unlock karne ke liye.
+
+
+### 6. Show View (`show.blade.php`)
+- **Yahan koi issue nahi hai** — [show.blade.php](file:///c:/wamp64/www/pms_badar/Modules/Inventory/Resources/views/opening-stock/show.blade.php) `x-cards.data` aur `x-cards.data-row` use karta hai aur Core Worksuite se aligned hai.
+
+---
+
+Bata dein agar in sab ko (Action dropdown, DataTable joins/orderable, duplicate IDs, lock button placement, aur Right Modal refresh) abhi fix karna hai.

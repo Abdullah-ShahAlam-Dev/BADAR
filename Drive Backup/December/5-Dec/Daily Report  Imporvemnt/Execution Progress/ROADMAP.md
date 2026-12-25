@@ -18,8 +18,8 @@
 | **Phase 2C** | `PmsActivitySyncService`, `ticket_activities` table + `TicketObserver` | **Done & Verified** | `e0aef6c65` |
 | **Phase 2D-1** | Backend slot endpoints (`slots`, `slotSave`), lock rules & snapshot wiring | **Done & Verified** | `99ef99343` |
 | **Phase 2D-2** | Slot Workspace UI (`day` shift, Quill, auto-save, Dropzone) | **Done & Verified** | `99ef99343` |
-| **Phase 2D-3** | `show`, `index`, `DailyReportDataTable`, Employee-wise reports | Pending | — |
-| **Phase 2E** | Load Mode UI (`GET /load-mode`, `load_mode_user_ids` gate) & Load Auto-Lock Cron | Pending | — |
+| **Phase 2D-3** | `show`, `index`, `DailyReportDataTable`, Employee-wise reports | **Done & Verified** | `206594d3c` |
+| **Phase 2E** | Load Mode UI (`load_mode_user_ids` gate) & Load Auto-Lock Cron | **Done & Verified** | `f5822a526` |
 
 ---
 

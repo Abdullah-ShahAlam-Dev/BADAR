@@ -1,0 +1,60 @@
+Bhai, code ka kaam khatam hone ko hai. Ab asli kaam production ki safety hai, aur isme 4 steps hain.
+
+1. Local settings wapas default karo
+
+Test ke liye jo times badle the (Load Start 09:30 AM waghera), unhe wapas rakho: Day 09:00 AM–06:00 PM, Lunch 01:00–02:00 PM, Load 06:00 PM–09:00 AM, Auto-Lock Time 09:30 AM. Ye sirf local DB ki values hain, production par migration ke defaults chalenge.
+
+2. Poora regression test (local, 15 min)
+
+Sab ek baar chalao, ek bhi fail ho toh mujhe batao:
+
+Day report: naya slot report banao, likho, reload par text aaye, Final Submit karo, read-only ho jaye.
+Purani report: koi purani (legacy) report show aur index par pehle jaisi dikhe.
+Quill: <script>alert(1)</script> paste karke save karo, alert nahi aana chahiye.
+Load Mode: (Load Start abhi se pehle ka rakh kar) slot mein likho, Final Submit karo. Jo user dropdown mein nahi, use Load Mode nazar na aaye.
+Missing Reports aur Dashboard: pehle jaise chalen.
+Reports page: Daily Report Analysis kholo aur export karo, text mein HTML tags na aayein.
+Tickets: ek ticket banao, status badlo, reply do. ticket_activities mein rows aayein.
+Cron: ye dono commands manually chalao, koi error na aaye:
+php artisan daily-reports:auto-lock
+php artisan daily-reports:auto-lock-load
+php artisan schedule:list
+Settings page: save karo, aur auto-lock aur reporter_ids abhi bhi save hon.
+3. Production DB ki copy par migration test (sabse zaroori)
+
+Local DB aur production DB mein farq ho sakta hai (indexes ke naam, data). Production ka backup lo, kisi test database mein restore karo, phir wahan:
+
+SHOW INDEX FROM daily_reports;
+php artisan migrate
+php artisan migrate:rollback --step=7
+php artisan migrate
+
+daily_reports_user_id_report_date_unique naam wahi hona chahiye, aur 7 migrations clean chalni chahiye. Agar naam alag nikle toh mujhe batao.
+
+4. Lead ko ye message bhejo
+Daily Report slot-based feature ready hai (branch: procurement-module, commits: 04554b5c1 se 2E tak).
+
+Deploy steps (is order mein, pull ke foran baad migrate):
+1. DB backup (SHOW INDEX FROM daily_reports; check: daily_reports_user_id_report_date_unique)
+2. git pull
+3. php artisan migrate --force   (7 new migrations)
+4. php artisan optimize:clear
+5. php artisan schedule:list   (daily-reports:auto-lock aur daily-reports:auto-lock-load dikhne chahiye)
+6. Daily Reports, Dashboard, Missing Reports kholkar check karein
+
+Notes:
+- Deploy off-hours mein karein (subah 9 AM se pehle ya raat ko), taake aaj ki koi purani report beech mein na ho.
+- Migrate na chala toh Daily Reports/Dashboard par 500 error aayega.
+- Core files badli hain: app/Observers/TicketObserver.php (ticket activity logging), app/Console/Kernel.php (naya load cron), AutoLockDailyReportsCommand.php (day scope).
+- Deploy ke baad Settings → Daily Report Settings mein slot interval, lunch break aur Load Mode users check karein. Load Mode default OFF hai.
+- Slot form sab users ko deploy ke baad foran dikhega (purana 3-field form replace ho gaya hai). Purani reports pehle jaisi readable hain.
+- Auto-lock setting OFF ho toh users ko khud Final Submit karna padega.
+- Ticket status ki purani history recover nahi ho sakti, sirf deploy ke baad ki milegi. Bulk status change (task/ticket) ka activity log abhi nahi hai.
+
+Ek cheez lead se pooch lena: employees ko pehle se bata diya jaye ke form badal gaya hai, kyunki purana 3-field form ab nahi milega.
+
+Ek zaroori yaad-dehani
+
+Jab tak lead merge na kare, git push mat karna jab tak wo kahe. CLAUDE.md ka rule hai ke bina approval ke push nahi hoga. Branch lead ke kehne par hi push ya merge hogi.
+
+Regression ke dauran kuch fail ho, ya production copy par migration mein masla aaye, toh output yahan bhej do, main dekh lunga.
